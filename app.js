@@ -4037,16 +4037,20 @@
     const name = String(sc.name || '').trim();
     const cls = String(sc.cls || '').trim();
     const today = schoolToday();
+    const neis = (window.FamilySchoolNeis && window.FamilySchoolNeis.get(todayStr())) || null;
     const sub = $('#schoolSub');
     if (sub) sub.textContent = [name, cls].filter(Boolean).join(' · ') || '시간표 · 준비물 · 급식';
     const card = $('#cardSchool');
-    if (!name && !today) {
+    if (!name && !today && !neis) {
       if (card) card.classList.add('is-empty');
       box.innerHTML = '<div class="shop-empty school-empty">학교 설정에서 오늘 시간표·준비물과 급식을 적으면 보여요</div>';
       return;
     }
-    const meal = today ? listOf(today.meal) : [];
-    const tt = today ? listOf(today.timetable) : [];
+    const mealSaved = today ? listOf(today.meal) : [];
+    const ttSaved = today ? listOf(today.timetable) : [];
+    // 부모가 직접 적은 값이 항상 우선이고, 비어 있는 몫만 나이스 오늘 값으로 채웁니다
+    const meal = mealSaved.length ? mealSaved : (neis ? listOf(neis.meal) : []);
+    const tt = ttSaved.length ? ttSaved : (neis ? listOf(neis.timetable) : []);
     const hasRecords = meal.length > 0 || tt.length > 0;
     if (card) card.classList.toggle('is-empty', !hasRecords);
     if (!hasRecords) {
@@ -4076,6 +4080,8 @@
     save();
     renderSchool();
   }
+  // 나이스 오늘 급식·시간표가 비동기로 도착하면 카드를 다시 그립니다
+  window.addEventListener('school-neis-updated', () => { renderSchool(); });
 
   /* ---- 🏫 오늘 학교 → Firestore child_state/today_school (가족 읽기 · 부모 쓰기) ----
      부모가 급식·시간표를 고쳐 저장하면 아이 기기·태블릿이 그대로 읽어 갑니다.
