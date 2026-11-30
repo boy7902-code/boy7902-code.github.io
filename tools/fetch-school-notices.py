@@ -46,6 +46,57 @@ class Notices(HTMLParser):
             if self.title and not self.skip:
                 self.row['title'].append(data)
 
+class BodyText(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.depth = 0
+        self.parts = []
+        self.images = 0
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == 'div':
+            if self.depth:
+                self.depth += 1
+            elif 'bbsV_cont' in a.get('class', '').split():
+                self.depth = 1
+        if self.depth:
+            if tag in ('p', 'br', 'tr', 'li'):
+                self.parts.append('\n')
+            if tag in ('td', 'th'):
+                self.parts.append(' | ')
+            if tag == 'img':
+                self.images += 1
+                if a.get('alt'):
+                    self.parts.append(a['alt'])
+    def handle_endtag(self, tag):
+        if tag == 'div' and self.depth:
+            self.depth -= 1
+        if self.depth and tag in ('p', 'tr', 'li'):
+            self.parts.append('\n')
+    def handle_data(self, text):
+        if self.depth:
+            self.parts.append(text)
+    def text(self):
+        lines = [re.sub(r'[^\S\n]+', ' ', x).strip() for x in ''.join(self.parts).splitlines()]
+        return '\n'.join(x for x in lines if x)[:12000]
+
+def relevance(title, body):
+    text = title + '\n' + body
+    if re.search(r'중등|고등|중학교|고등학교|교원|교직원', title) and not re.search(r'초등|1학년|전교생|전학년', title):
+        return 'other', '다른 학교급·교직원 대상'
+    grades = re.findall(r'([1-6])\s*학년', text)
+    if grades and '1' not in grades and not re.search(r'전교생|전학년|전체\s*학년|모든\s*학년', text):
+        return 'other', '다른 학년 대상'
+    if re.search(r'전교생|전학년|전체\s*학년|모든\s*학년', text):
+        return 'related', '전교생 대상'
+    if re.search(r'1\s*학년', text):
+        return 'related', '1학년 언급'
+    if re.search(r'거주|이용하는|희망자|해당.*학생', body) and not re.search(r'전교생|전학년|1\s*학년', body):
+        return 'unknown', '특정 대상만 해당, 확인 필요'
+    if re.search(r'급식|식단|안전|예방|학부모|방과후|돌봄', title):
+        return 'related', '가정·학교생활 안내'
+    return 'unknown', '대상 확인 필요'
+
 def refresh(path):
     req = urllib.request.Request(SOURCE, headers={'User-Agent': 'SchoolNoticeReader/1.0'})
     with urllib.request.urlopen(req, timeout=30) as res:
@@ -56,6 +107,24 @@ def refresh(path):
     items.sort(key=lambda r: (r['date'], int(r['url'].split('=')[-1])), reverse=True)
     if not items:
         raise ValueError('No valid notices parsed; previous data kept')
+    previous = {}
+    try:
+        previous = {x['url']: x for x in json.loads(Path(path).read_text(encoding='utf-8'))['items']}
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    for item in items[:8]:
+        old = previous.get(item['url'], {})
+        try:
+            req = urllib.request.Request(item['url'], headers={'User-Agent':'SchoolNoticeReader/1.0'})
+            with urllib.request.urlopen(req, timeout=20) as res:
+                page = res.read(2_000_000).decode('utf-8')
+            parser = BodyText(); parser.feed(page)
+            item.update(body=parser.text(), bodyVersion=1, hasImages=bool(parser.images))
+        except Exception as exc:
+            item['body'] = old.get('body', '')
+            item['bodyStale'] = True
+            print(f'::warning::Notice body unavailable ({type(exc).__name__})')
+        item['relevance'], item['reason'] = relevance(item['title'], item.get('body', ''))
     payload = {'source': SOURCE, 'checkedAt': dt.datetime.now(dt.timezone.utc).isoformat(), 'items': items[:8]}
     target = Path(path)
     target.parent.mkdir(parents=True, exist_ok=True)
