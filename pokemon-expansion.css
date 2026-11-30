@@ -8,7 +8,7 @@
 .dex-cell.dex-info-cell small{font-size:10px;color:#506a87;}
 
 /* Full registry acquisition labels */
-.dex-acquire-label{font-size:10px;color:var(--text-2);display:block}.dex-cell.miss .dex-mini{filter:none;opacity:.7}.dex-cell.miss .dex-nm{color:var(--text-2)}
+.dex-acquire-label{font-size:10px;color:var(--text-2);display:block}.dex-cell.miss .dex-nm{color:var(--text-2)}
 
 .growth-pager{display:flex;align-items:center;justify-content:center;gap:12px;padding:10px}.growth-generation{min-height:44px;max-width:100%;padding:8px;border:1px solid var(--border-strong);border-radius:10px;background:var(--surface-solid);color:var(--text)}
 /* Readable growth route names and usable pick targets across the full registry. */
@@ -27,3 +27,12 @@
 @media(max-width:600px){#dexModal{padding:0}.dex-modal.modal-card.wide{width:100vw;height:100dvh;border-radius:0;padding:16px 14px;max-height:100dvh}.dex-modal .dex-tools{display:flex;flex-wrap:wrap}.dex-modal .dex-tools input{flex:1 0 100%}.dex-modal .dex-filter{flex:1;display:flex}.dex-modal .growth-generation{min-height:40px;max-width:100%}.dex-modal .dex-mine{margin-bottom:8px;padding:6px 8px;max-height:none}.dex-modal .dex-panes{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(150px,1fr) minmax(180px,1.2fr);overflow:hidden;gap:8px}.dex-modal .dex-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-height:none;min-height:0;overflow:auto}.dex-modal .dex-side{overflow:auto;min-height:0;max-height:none;padding:10px 0;border-top:1px solid var(--border)}.dex-modal .dex-cell{min-height:112px}.dex-modal .dex-mini{width:64px;height:64px}.dex-modal .dx-hero{width:136px;height:136px}.dex-modal .modal-actions{margin-top:6px}.dex-modal .dex-modal-head .hint{font-size:12px}}
 
 #dexExtrasToggle{white-space:nowrap;min-height:40px}.dex-extras-open .dex-modal .dex-play{display:block;max-height:140px;flex:none}.dex-extras-open .dp-yard{height:90px}.dex-extras-open .dex-modal .dex-mine .dex-row{display:flex;max-height:70px}.dex-extras-open .dex-modal .dex-mine{max-height:110px;overflow:auto}.dex-extras-open .dex-modal .dex-panes{min-height:140px}
+/* 도감: 아직 못 잡은 포켓몬은 검은 실루엣 + 물음표, 잡으면 색이 들어옵니다 */
+.dex-cell.miss .dex-mini,.dx-hero.miss .dx-hero-img,.dx-stage.miss .dx-stage-img{filter:brightness(0) contrast(1.1);opacity:.82}
+.dex-cell.miss .dex-mini{opacity:.78}
+.dex-cell.miss::after{content:"?";position:absolute;top:3px;right:6px;font-size:13px;line-height:1;font-weight:900;color:#8a7f6a;pointer-events:none}
+.dx-hero.miss{position:relative}
+.dx-hero.miss::after{content:"?";position:absolute;top:2px;right:6px;font-size:26px;line-height:1;font-weight:900;color:#8a7f6a;pointer-events:none}
+.dx-stage.miss{position:relative}
+.dx-stage.miss::after{content:"?";position:absolute;top:0;right:4px;font-size:12px;line-height:1;font-weight:900;color:#8a7f6a;pointer-events:none}
+.dex-cell.got .dex-mini,.dx-hero:not(.miss) .dx-hero-img{filter:none}
