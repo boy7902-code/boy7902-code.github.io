@@ -2632,7 +2632,7 @@
     box.innerHTML = ids.map((id) => {
       const info = pokeInfo(id);
       const got = !!caughtOf(id);
-      return `<button type="button" class="dex-cell ${got ? 'got' : 'miss'}${DEXUI.sel === id ? ' sel' : ''}${curId === id ? ' cur' : ''}" data-dexid="${id}" aria-pressed="${DEXUI.sel === id}" aria-label="${esc(info.name)} ${got ? '획득' : '미획득'}" title="${esc(info.name)}${got ? ` · ${esc(caughtOf(id))} 만남` : ' · 아직 만나지 못했어요'}">
+      return `<button type="button" class="dex-cell ${got ? 'got' : 'miss'}${DEXUI.sel === id ? ' sel' : ''}${curId === id ? ' cur' : ''}" data-dexid="${id}" aria-pressed="${DEXUI.sel === id}" aria-label="${got ? esc(info.name) : '???'} ${got ? '획득' : '미획득'}" title="${got ? esc(info.name) : '???'}${got ? ` · ${esc(caughtOf(id))} 만남` : ' · 아직 만나지 못했어요'}">
         <span class="dex-no">${pad(id)}</span>
         <img class="dex-mini" src="${POKE_ART(id)}" alt="" loading="lazy" decoding="async" draggable="false"
           data-fallback="${esc(POKE_ART(id))}" data-fallback2="${esc(pokeFallback({ id, name: info.name }, pokeTint(id)))}">
@@ -2650,7 +2650,7 @@
       const has = !!caughtOf(s.id);
       return `<span class="dx-stage${on ? ' on' : ''}${has ? '' : ' miss'}${curLine ? ' mine' : ''}">
         ${pokeImg(s, 'dx-stage-img', s.tint || line.tint, { mini: true, shiny: !!s.shiny })}
-        <em>${esc(s.name)}</em>
+        <em>${has ? esc(s.name) : '???'}</em>
         <b>${s.min}P</b>
       </span>`;
     }).join('<i class="pstage-arrow">›</i>');
@@ -2676,7 +2676,7 @@
       <div class="dx-hero${got ? '' : ' miss'}">${pokeImg(stageLike, 'dx-hero-img', tint, { eager: true })}</div>
       <div class="dx-title">
         <span class="dx-no">${id <= 151 ? 'No.' + pad(id) : '특별한 친구'}</span>
-        <b class="dx-name">${esc(info.name)}</b>
+        <b class="dx-name">${got ? esc(info.name) : '???'}</b>
       </div>
       <div class="dx-types">${(info.types.length ? info.types : ['???']).map((t) => `<span class="dx-type" style="--tc:${esc(POKE_TYPE_TINT[t] || '#9aa4bd')}">${esc(t)}</span>`).join('')}</div>
       <div class="dx-state ${got ? 'got' : 'miss'}">
