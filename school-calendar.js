@@ -96,21 +96,39 @@
       head.className = 'school-month-head';
       head.textContent = '📬 최근 가정통신문';
       box.append(head);
-      data.items.slice(0, 5).forEach((item) => {
+      head.textContent = '📬 수호 관련 가정통신문';
+      const related = data.items.filter(i => i.relevance === 'related');
+      function appendNotice(item, parent) {
         const url = new URL(item.url);
         if (url.origin !== 'https://www.goeyi.kr' || url.pathname !== '/eojeong-e/na/ntt/selectNttInfo.do') return;
-        const row = document.createElement('div');
-        row.style.cssText = 'font-size:13px;margin:6px 0;line-height:1.5';
+        const row = document.createElement('details'); row.className = 'school-notice';
+        const summary = document.createElement('summary');
+        summary.textContent = String(item.date).slice(5) + ' · ' + String(item.title);
+        const reason = document.createElement('div'); reason.className = 'school-month-empty';
+        reason.textContent = (item.reason || '대상 확인 필요') + (item.bodyStale ? ' · 본문 갱신 실패, 이전 내용일 수 있어요' : '');
+        const body = document.createElement('div'); body.className = 'school-notice-body';
+        body.textContent = item.body || '게시글에 추출 가능한 본문이 없어요. 첨부파일은 원문에서 확인해 주세요.';
+        const warning = document.createElement('div'); warning.className = 'school-month-empty';
+        warning.textContent = item.hasImages ? '이미지·첨부 내용은 원문에서 확인해 주세요.' : '첨부파일·상세 대상·신청 마감은 원문을 확인해 주세요.';
         const a = document.createElement('a');
-        a.href = url.href; a.target = '_blank'; a.rel = 'noopener noreferrer';
-        a.textContent = String(item.date).slice(5) + ' · ' + String(item.title);
-        row.append(a); box.append(row);
-      });
+        a.href = url.href; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = '학교 원문 · 첨부파일 ↗';
+        row.append(summary, reason, body, warning, a); parent.append(row);
+      }
+      if (!related.length) {
+        const empty = document.createElement('div'); empty.className = 'school-month-empty'; empty.textContent = '현재 수집한 글 중 관련 글을 찾지 못했어요.'; box.append(empty);
+      }
+      related.slice(0, 5).forEach(item => appendNotice(item, box));
+      const others = data.items.filter(i => i.relevance !== 'related');
+      if (others.length) {
+        const all = document.createElement('details'); all.className = 'school-notice';
+        const summary = document.createElement('summary'); summary.textContent = '다른 대상 · 대상 확인 필요한 글 (' + others.length + ')'; all.append(summary);
+        others.forEach(item => appendNotice(item, all)); box.append(all);
+      }
       const note = document.createElement('div');
       note.className = 'school-month-empty';
       const stamp = new Date(data.checkedAt);
       const checked = Number.isNaN(stamp.getTime()) ? '' : ' · ' + stamp.toLocaleDateString('ko-KR', {timeZone:'Asia/Seoul'}) + ' 확인';
-      note.textContent = '학교 전체 공개 게시판 · 매일 갱신' + checked;
+      note.textContent = '학교 공개 글 8건 · 1학년/전교생·가정 안내 기준 자동 분류(누락 가능) · 매일 갱신' + checked;
       box.append(note);
       return box;
     } catch (_) { return null; }
@@ -128,9 +146,74 @@
     if (items) slot.append(section(items, t));
     if (noticeBox) slot.append(noticeBox);
   }
+  // Read-only calendar overlay: never write school events to family state.
+  const calendarMonths = new Map();
+  const pendingMonths = new Set();
+  let calendarQueued = false;
+  function queueCalendar() {
+    if (calendarQueued) return;
+    calendarQueued = true;
+    requestAnimationFrame(() => { calendarQueued = false; paintCalendar(); });
+  }
+  function calendarItems(ds) {
+    return (calendarMonths.get(ds.slice(0, 7)) || []).filter(i => i.ymd === ds.replaceAll('-', ''));
+  }
+  function paintCalendar() {
+    const grid = document.getElementById('calGrid');
+    if (!grid) return;
+    const cells = [...grid.querySelectorAll('[data-date]')];
+    const months = new Set(cells.map(c => c.dataset.date.slice(0, 7)));
+    months.forEach(month => {
+      if (calendarMonths.has(month) || pendingMonths.has(month)) return;
+      pendingMonths.add(month);
+      const [y, m] = month.split('-').map(Number);
+      load({y, m, d:1}).then(items => {
+        calendarMonths.set(month, items || []);
+        pendingMonths.delete(month);
+        queueCalendar();
+      });
+    });
+    cells.forEach(cell => {
+      const items = calendarItems(cell.dataset.date);
+      if (!items.length || cell.querySelector('[data-school-calendar]')) return;
+      cell.classList.add('has');
+      const host = cell.querySelector('.reference-cal-events') || cell;
+      const chip = document.createElement('span');
+      chip.className = 'reference-cal-chip reference-cal-school';
+      chip.dataset.schoolCalendar = 'true';
+      const title = items.flatMap(i => i.names).join(', ');
+      chip.textContent = '🏫 ' + title;
+      host.append(chip);
+      cell.setAttribute('aria-label', cell.getAttribute('aria-label') + ' · 학교 ' + title);
+    });
+    const selected = grid.querySelector('[aria-pressed="true"]');
+    const day = document.getElementById('calDay');
+    if (!selected || !day || day.querySelector('[data-school-calendar]')) return;
+    const items = calendarItems(selected.dataset.date);
+    if (!items.length) return;
+    const list = day.querySelector('.cal-day-list');
+    if (!list) return;
+    const empty = list.querySelector('.cal-empty');
+    if (empty) empty.remove();
+    items.forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'event'; row.dataset.schoolCalendar = 'true';
+      const time = document.createElement('div'); time.className = 'event-time'; time.textContent = '종일';
+      const main = document.createElement('div'); main.className = 'event-main';
+      const title = document.createElement('div'); title.className = 'event-title'; title.textContent = item.names.join(', ');
+      const sub = document.createElement('div'); sub.className = 'event-sub'; sub.textContent = '🏫 어정초등학교 · 나이스';
+      main.append(title, sub); row.append(time, main); list.append(row);
+    });
+    const count = day.querySelector('.cal-day-count');
+    if (count) count.textContent = list.querySelectorAll('.event').length + '개';
+  }
   function init() {
     const btn = document.getElementById('schoolDetailsBtn');
     if (btn) btn.addEventListener('click', () => setTimeout(fill, 0));
+    const grid = document.getElementById('calGrid'), day = document.getElementById('calDay');
+    if (grid) new MutationObserver(queueCalendar).observe(grid, {childList:true});
+    if (day) new MutationObserver(queueCalendar).observe(day, {childList:true});
+    queueCalendar();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   root.FamilySchoolCalendar = Object.freeze({ parseRows, section });
