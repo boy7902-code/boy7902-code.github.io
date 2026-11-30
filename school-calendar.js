@@ -175,7 +175,8 @@
     });
     cells.forEach(cell => {
       const items = calendarItems(cell.dataset.date);
-      if (!items.length || cell.querySelector('[data-school-calendar]')) return;
+      if (!items.length || cell.dataset.schoolCalendar) return;
+      cell.dataset.schoolCalendar = 'true';
       cell.classList.add('has');
       const host = cell.querySelector('.reference-cal-events') || cell;
       const chip = document.createElement('span');
@@ -183,7 +184,12 @@
       chip.dataset.schoolCalendar = 'true';
       const title = items.flatMap(i => i.names).join(', ');
       chip.textContent = '🏫 ' + title;
-      host.append(chip);
+      if (host.querySelector('.reference-cal-chip')) {
+        let more = host.querySelector('.reference-cal-more');
+        if (!more) { more = document.createElement('span'); more.className = 'reference-cal-more'; host.append(more); }
+        const count = Number((more.textContent.match(/\d+/) || ['0'])[0]);
+        more.textContent = '+' + (count + items.length);
+      } else host.append(chip);
       cell.setAttribute('aria-label', cell.getAttribute('aria-label') + ' · 학교 ' + title);
     });
     const selected = grid.querySelector('[aria-pressed="true"]');
