@@ -6,3 +6,8 @@
 .school-month-chip b { margin-right: 2px; }
 .school-month-chip.today { background: #e6f4ea; border-color: #b9dcc4; }
 .school-month-empty { font-size: 13px; color: var(--text-3); }
+
+.school-notice { font-size:13px; line-height:1.6; margin:8px 0; }
+.school-notice summary { cursor:pointer; color:var(--text-2); text-decoration:underline; text-underline-offset:3px; }
+.school-notice-body { white-space:pre-wrap; margin:8px 0; line-height:1.8; overflow-wrap:anywhere; }
+.school-notice > details { margin-left:10px; }
