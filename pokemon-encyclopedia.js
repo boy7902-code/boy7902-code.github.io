@@ -15,7 +15,17 @@
   function valueRow(list, label, value) {
     list.append(element('dt', '', label), element('dd', '', value == null || value === '' ? '자료 확인 중' : String(value)));
   }
-  function renderFacts(mount, id) {
+  // 아직 못 잡은 포켓몬: 설명은 앞뒤 1/3만 보이고 가운데를 ??로, 타입은 ??로 가립니다.
+  function maskMiddle(text) {
+    const s = String(text || ''), words = s.split(/\s+/).filter(Boolean);
+    if (words.length >= 3) { const k = Math.max(1, Math.floor(words.length / 3)); return words.slice(0, k).join(' ') + ' ?? ' + words.slice(-k).join(' '); }
+    const n = Math.max(1, Math.floor(s.length / 3)); return s.slice(0, n) + ' ?? ' + s.slice(-n);
+  }
+  function isUncaughtView() {
+    const a = document.activeElement;
+    return !!(a && a.closest && a.closest('#dexSide') && document.querySelector('#dexSide .dx-state.miss'));
+  }
+  function renderFacts(mount, id, hide) {
     if (!mount) return;
     mount.replaceChildren();
     const dataset = root.PokemonEncyclopediaData;
@@ -43,7 +53,7 @@
     if (entry.description && entry.description.text) {
       const text = element('div', 'pdx-description');
       text.append(element('h4', '', `도감 설명${entry.description.version ? ` · ${(dataset.versionLabelLegend || {})[entry.description.version] || entry.description.version}` : ''}`));
-      text.append(element('p', '', entry.description.text)); section.append(text);
+      text.append(element('p', '', hide ? maskMiddle(entry.description.text) : entry.description.text)); section.append(text);
     }
     const evolution = Array.isArray(entry.evolution) ? entry.evolution : [];
     if (evolution.length) {
@@ -55,7 +65,7 @@
         const item = element('li');
         const art = element('img');art.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/'+Number(stage.id)+'.png';art.alt='';art.loading='lazy';art.width=64;art.height=64;art.addEventListener('error',()=>{art.hidden=true;const fallback=element('span','pdx-image-fallback',String(stage.name || '?').slice(0,1));fallback.setAttribute('aria-label','그림을 불러오지 못했어요');art.after(fallback);},{once:true});
         item.append(art,element('b', '', stage.name));
-        if (stage.types && stage.types.length) item.append(element('span', '', stage.types.join(' · ')));
+        if (stage.types && stage.types.length) item.append(element('span', '', hide ? '??' : stage.types.join(' · ')));
         list.append(item);
       });
       block.append(list); section.append(block);
@@ -82,7 +92,7 @@
   function show(id, basic = {}) {
     const entry = root.PokemonEncyclopediaData && root.PokemonEncyclopediaData.species[String(id)];
     if (!entry && !basic.name) return;
-    close(); returnFocus = document.activeElement;
+    const hide = isUncaughtView(); close(); returnFocus = document.activeElement;
     const dialog = element('dialog','pdx-dialog'); activeDialog = dialog;
     dialog.setAttribute('aria-labelledby','pdx-detail-title');
     const header = element('header','pdx-detail-header');
@@ -91,8 +101,8 @@
     const body = element('div','pdx-detail-body'); const hero = element('div','pdx-detail-hero');
     hero.append(element('p','pdx-detail-number',`도감 No.${String((entry && entry.nationalDexId) || id).padStart(3,'0')}${entry && entry.displayForm ? ' · '+entry.displayForm : ''}`),element('h2','',(entry && entry.name) || basic.name));
     const img = element('img','pdx-detail-art');img.src=basic.art;img.alt=(entry && entry.name) || basic.name;img.decoding='async';img.addEventListener('error',()=>{img.hidden=true;const fallback=element('p','pdx-image-fallback pdx-image-large','그림을 불러오지 못했어요');img.after(fallback);},{once:true});hero.append(img);
-    hero.append(element('p','pdx-detail-types',((entry && entry.types) || basic.types || []).join(' · ')));
-    const facts = element('div'); renderFacts(facts,id);body.append(hero,facts);dialog.append(header,body);
+    hero.append(element('p','pdx-detail-types',hide ? '??' : ((entry && entry.types) || basic.types || []).join(' · ')));
+    const facts = element('div'); renderFacts(facts,id,hide);body.append(hero,facts);dialog.append(header,body);
     dialog.addEventListener('keydown',e=>{if(e.key === 'Escape') e.stopPropagation();});
     dialog.addEventListener('cancel',e=>{e.preventDefault();close();});
     dialog.addEventListener('click',e=>{if(e.target===dialog)close();});
