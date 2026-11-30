@@ -271,7 +271,7 @@
 +    const curId = typeEggSecret()?null:(stagesOf()[stageIndex(S.pokemon.xp)] || {}).id;
 @@ -2639 +2711 @@
 -        <span class="dex-nm">${got ? esc(info.name) : '???'}</span>
-+        <span class="dex-nm">${esc(info.name)}</span><span class="dex-acquire-label">${got?'획득':'미획득'}</span>
++        <span class="dex-nm">${got?esc(info.name):'???'}</span><span class="dex-acquire-label">${got?'획득':'미획득'}</span>
 @@ -2647 +2719 @@
 -    const curLine = resolvePartnerKey(S.pokemon.key) === line.key;
 +    const curLine = !typeEggSecret()&&resolvePartnerKey(S.pokemon.key) === line.key;
