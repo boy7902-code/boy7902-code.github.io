@@ -35,6 +35,7 @@ jobs:
           git add data/kr-holidays.json data/school-notices.json
           if ! git diff --cached --quiet; then
             git commit -m 'Refresh public holiday and school notice data'
+            git pull --rebase origin main
             git push
           fi
       - name: Syntax and unit checks
