@@ -21,10 +21,6 @@
     if (words.length >= 3) { const k = Math.max(1, Math.floor(words.length / 3)); return words.slice(0, k).join(' ') + ' ?? ' + words.slice(-k).join(' '); }
     const n = Math.max(1, Math.floor(s.length / 3)); return s.slice(0, n) + ' ?? ' + s.slice(-n);
   }
-  function isUncaughtView() {
-    const a = document.activeElement;
-    return !!(a && a.closest && a.closest('#dexSide') && document.querySelector('#dexSide .dx-state.miss'));
-  }
   function renderFacts(mount, id, hide) {
     if (!mount) return;
     mount.replaceChildren();
@@ -89,10 +85,10 @@
     if (activeDialog) { activeDialog.remove(); activeDialog = null; }
     if (returnFocus && returnFocus.isConnected) returnFocus.focus({preventScroll:true});
   }
-  function show(id, basic = {}) {
+  function show(id, basic = {}, hide = false) {
     const entry = root.PokemonEncyclopediaData && root.PokemonEncyclopediaData.species[String(id)];
     if (!entry && !basic.name) return;
-    const hide = isUncaughtView(); close(); returnFocus = document.activeElement;
+    close(); returnFocus = document.activeElement;
     const dialog = element('dialog','pdx-dialog'); activeDialog = dialog;
     dialog.setAttribute('aria-labelledby','pdx-detail-title');
     const header = element('header','pdx-detail-header');
@@ -114,7 +110,7 @@
     const block=element('div','pdx-detail-entry');
     if(entry){
       const button=element('button','pdx-open','도감 정보 자세히 보기');button.textContent='도감 정보 자세히 보기';button.type='button';
-      button.addEventListener('click',()=>show(id,basic));block.append(button);
+      button.addEventListener('click',()=>{const side=mount.closest&&mount.closest('#dexSide');show(id,basic,!!(side&&side.querySelector('.dx-state.miss')));});block.append(button);
       block.append(element('p','pdx-note','분류 · 키 · 몸무게 · 특성 · 설명 · 진화 관계'));
     }else block.append(element('p','pdx-note','이 포켓몬의 상세 정보는 확인 중이에요.'));
     mount.append(block);
