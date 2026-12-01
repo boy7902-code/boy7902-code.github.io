@@ -97,6 +97,29 @@ def relevance(title, body):
         return 'related', '가정·학교생활 안내'
     return 'unknown', '대상 확인 필요'
 
+def summarize(body):
+    """Extract up to three source lines, without guessing dates or audience."""
+    choices = []
+    for index, raw in enumerate(body.splitlines()):
+        line = re.sub(r'^\s*(?:[□○●•]|\d+[.)])\s*', '', raw).strip()
+        if not line or len(line) > 240:
+            continue
+        if re.search(r'준비물|신청.*(?:기한|마감|기간)|(?:접수|제출).*(?:기한|마감|기간)|마감\s*[:：]', line):
+            priority = 0
+        elif re.search(r'^(?:일시|일정|행사\s*기간|설문\s*기간|운영\s*기간|기간)\s*[:：]', line):
+            priority = 1
+        elif re.search(r'^(?:대상|설문\s*대상|참여\s*대상)\s*[:：]', line):
+            priority = 2
+        elif re.search(r'^(?:장소|신청\s*방법)\s*[:：]', line):
+            priority = 3
+        elif re.search(r'\d{1,2}\s*월\s*\d{1,2}\s*일', line) and re.search(r'기한|마감|까지', line):
+            priority = 1
+        else:
+            continue
+        if line not in [x[2] for x in choices]:
+            choices.append((priority, index, line))
+    return [line for _, _, line in sorted(choices)[:3]]
+
 def refresh(path):
     req = urllib.request.Request(SOURCE, headers={'User-Agent': 'SchoolNoticeReader/1.0'})
     with urllib.request.urlopen(req, timeout=30) as res:
@@ -124,6 +147,7 @@ def refresh(path):
             item['body'] = old.get('body', '')
             item['bodyStale'] = True
             print(f'::warning::Notice body unavailable ({type(exc).__name__})')
+        item['summary'] = summarize(item.get('body', ''))
         item['relevance'], item['reason'] = relevance(item['title'], item.get('body', ''))
     payload = {'source': SOURCE, 'checkedAt': dt.datetime.now(dt.timezone.utc).isoformat(), 'items': items[:8]}
     target = Path(path)
