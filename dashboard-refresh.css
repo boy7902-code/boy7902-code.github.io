@@ -275,7 +275,7 @@ html[data-theme=dark] .dashboard-refresh .refresh-records,html[data-theme=dark] 
 .dashboard-refresh .footer{display:none;}
 .dashboard-refresh.family-information-open .footer{display:flex;}
 .dashboard-refresh #cardChores .char-stage{display:flex!important;align-items:center!important;justify-content:center!important;overflow:visible!important;}
-.dashboard-refresh #cardChores .char-stage .poke-img{width:auto!important;height:100%!important;min-height:0!important;max-height:100%!important;max-width:100%!important;object-fit:contain!important;animation:none!important;transform:none!important;}
+.dashboard-refresh #cardChores .char-stage .poke-img{width:auto!important;height:100%!important;min-height:0!important;max-height:100%!important;max-width:100%!important;object-fit:contain!important;}
 .dashboard-refresh #cardChores .char-stage::before,.dashboard-refresh #cardChores .char-stage::after{display:none;}
 @media(max-width:620px){
  .dashboard-refresh .refresh-summary-row{display:grid!important;flex:none!important;grid-template-rows:auto auto!important;min-height:0!important;height:auto!important;}
