@@ -106,7 +106,28 @@ service cloud.firestore {
     match /households/{hh}/events/{docId}    { allow read: if isFamily(); allow write: if isParent(); }
     match /households/{hh}/wiki/{docId}      { allow read: if isFamily(); allow write: if isParent(); }
     match /households/{hh}/links/{docId}     { allow read: if isFamily(); allow write: if isParent(); }
-    match /households/{hh}/pointUses/{docId} { allow read: if isFamily(); allow write: if isParent(); }
+    // 부모는 모든 사용 내역을 쓰고, 아이 계정 기기는 '오늘의 경고(kind=warn)'만 새로 만들 수 있습니다.
+    // 부모 PIN을 통과해 남기는 경고(봐주기 포함)가 아이 계정 로그인 기기에서도 저장되게 하는 범위입니다.
+    // 수정·삭제와 '사용(kind=use)'·'정정(kind=fix)' 은 여전히 부모만 가능합니다.
+    match /households/{hh}/pointUses/{docId} {
+      allow read: if isFamily();
+      allow write: if isParent();
+      allow create: if isChild() && childWarnCreate();
+    }
+
+    function childWarnCreate() {
+      let d = request.resource.data;
+      return d.keys().hasAll(['id', 'date', 'at', 'title', 'amount', 'kind'])
+        && d.keys().hasOnly(['id', 'date', 'at', 'title', 'amount', 'kind', 'reason', 'by', 'forgiven'])
+        && d.kind == 'warn'
+        && isTodayKst(d.date)
+        && d.amount is int && d.amount >= 0 && d.amount <= 50
+        && d.title is string && d.title.size() <= 60
+        && d.at is string && d.at.size() <= 5
+        && (!d.keys().hasAny(['reason']) || (d.reason is string && d.reason.size() <= 100))
+        && (!d.keys().hasAny(['by']) || (d.by is string && d.by.size() <= 10))
+        && (!d.keys().hasAny(['forgiven']) || d.forgiven is bool);
+    }
 
     // 부모가 미션을 쓸 때 due(마감 시각)와 member(담당자)만 모양을 검사합니다.
     // due ''(마감 없음)은 그대로 허용하고, 값이 있으면 00:00~23:59 만 통과합니다.
@@ -443,3 +464,4 @@ service cloud.firestore {
     }
   }
 }
+
