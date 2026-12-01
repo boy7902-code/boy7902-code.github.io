@@ -356,3 +356,18 @@ body.dashboard-refresh.family-information-open #mainGrid>.col-left>*{width:100%;
 body.dashboard-refresh.records-open .refresh-record-details{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;flex:none!important;}
 
 @media(max-width:767px){.display-menu{position:static!important;}.dashboard-refresh .display-menu-controls{top:calc(100% + 8px)!important;right:0!important;left:auto!important;width:min(320px,calc(100vw - 16px))!important;max-width:none!important;}}
+
+/* 파트너 카드 경고 배지 + 부모 PIN 숫자패드 (2026-12-02) */
+.warn-badge{order:5;width:100%;box-sizing:border-box;background:#fff6e8;border:1.5px solid #f0cf96;border-radius:14px;padding:8px 12px;text-align:center;}
+.warn-badge>span{display:block;font-size:14px;font-weight:800;color:#8a5a10;line-height:1.4;}
+.warn-badge>span+span{font-size:12px;font-weight:700;color:#a07a2e;}
+.pinpad-card{max-width:360px;text-align:center;}
+.pinpad-card .hint{margin-bottom:10px;}
+.pin-dots{display:flex;justify-content:center;gap:10px;margin:2px 0 14px;}
+.pin-dots i{width:14px;height:14px;border-radius:50%;border:2px solid #d8c9a8;background:#fff;box-sizing:border-box;}
+.pin-dots i.on{background:#e8a13c;border-color:#e8a13c;}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px;}
+.pin-key{font:inherit;font-size:22px;font-weight:800;padding:14px 0;border-radius:16px;border:1.5px solid #e4d9c2;background:#fffdf6;color:#5a4a26;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;}
+.pin-key:active{background:#ffe9c4;transform:scale(.96);}
+.pin-field-row{display:block;margin-top:2px;font-size:12px;font-weight:600;color:#8a93a6;text-align:left;}
+.pin-field-row input{width:100%;box-sizing:border-box;margin-top:4px;text-align:center;letter-spacing:6px;font-size:18px;padding:8px;border-radius:12px;border:1.5px solid #e4d9c2;background:#fff;}
