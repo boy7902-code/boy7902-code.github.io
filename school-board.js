@@ -214,7 +214,7 @@
     label.append(el('span', 'sb-bell', '🔔'), doc.createTextNode('알림판'));
     const badge = el('span', 'sb-badge', 'NEW');
     badge.hidden = true;
-    btn.append(label, badge);
+    btn.append(badge, label);
     btn.addEventListener('click', open);
     card.append(btn);
     const title = doc.getElementById('tSchool');
