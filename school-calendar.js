@@ -112,7 +112,17 @@
         warning.textContent = item.hasImages ? '이미지·첨부 내용은 원문에서 확인해 주세요.' : '첨부파일·상세 대상·신청 마감은 원문을 확인해 주세요.';
         const a = document.createElement('a');
         a.href = url.href; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = '학교 원문 · 첨부파일 ↗';
-        row.append(summary, reason, body, warning, a); parent.append(row);
+        row.append(summary, reason);
+        const lines = Array.isArray(item.summary) ? item.summary.filter(x => typeof x === 'string').slice(0, 3) : [];
+        if (lines.length) {
+          const digest = document.createElement('div'); digest.className = 'school-notice-summary';
+          const label = document.createElement('b'); label.textContent = '자동 요약 · 원문 핵심 문장'; digest.append(label);
+          lines.forEach(line => { const p = document.createElement('div'); p.textContent = '• ' + line; digest.append(p); });
+          const note = document.createElement('div'); note.className = 'school-month-empty'; note.textContent = '첨부파일은 제외돼요. 정확한 내용은 아래 원문을 확인해 주세요.'; digest.append(note);
+          row.append(digest);
+          const full = document.createElement('b'); full.className = 'school-notice-full-label'; full.textContent = '전체 본문'; row.append(full);
+        }
+        row.append(body, warning, a); parent.append(row);
       }
       if (!related.length) {
         const empty = document.createElement('div'); empty.className = 'school-month-empty'; empty.textContent = '현재 수집한 글 중 관련 글을 찾지 못했어요.'; box.append(empty);
@@ -137,13 +147,11 @@
     const slot = document.getElementById('screenDetailBody');
     const title = document.getElementById('screenDetailTitle');
     if (!slot || !title || !/학교/.test(title.textContent)) return;
-    const t = today();
-    const [items, noticeBox] = await Promise.all([load(t), notices()]);
+    const noticeBox = await notices();
     if (!slot.isConnected || !/학교/.test(title.textContent)) return;
     const dlg = document.getElementById('screenDetail');
     if (dlg && !dlg.open) return;
     slot.querySelectorAll('.school-month-events').forEach((n) => n.remove());
-    if (items) slot.append(section(items, t));
     if (noticeBox) slot.append(noticeBox);
   }
   // Read-only calendar overlay: never write school events to family state.
@@ -214,8 +222,6 @@
     if (count) count.textContent = list.querySelectorAll('.event').length + '개';
   }
   function init() {
-    const btn = document.getElementById('schoolDetailsBtn');
-    if (btn) btn.addEventListener('click', () => setTimeout(fill, 0));
     const grid = document.getElementById('calGrid'), day = document.getElementById('calDay');
     if (grid) new MutationObserver(queueCalendar).observe(grid, {childList:true});
     if (day) new MutationObserver(queueCalendar).observe(day, {childList:true});
