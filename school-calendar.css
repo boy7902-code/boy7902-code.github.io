@@ -11,3 +11,7 @@
 .school-notice summary { cursor:pointer; color:var(--text-2); text-decoration:underline; text-underline-offset:3px; }
 .school-notice-body { white-space:pre-wrap; margin:8px 0; line-height:1.8; overflow-wrap:anywhere; }
 .school-notice > details { margin-left:10px; }
+
+.school-notice-summary { margin:10px 0; padding:10px 0; border-top:1px dashed #dfceb0; border-bottom:1px dashed #dfceb0; line-height:1.8; }
+.school-notice-summary > b { display:block; font-size:13px; color:#795c2f; }
+.school-notice-full-label { display:block; margin-top:10px; font-size:13px; }
