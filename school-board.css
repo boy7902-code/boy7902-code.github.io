@@ -1,0 +1,77 @@
+/* 오늘 학교 카드: 알림판 입구 + 급식/시간표 글자 겹침 수정 (고정 높이 해제, 카드 크기는 그대로, 넘치면 카드 안에서 스크롤) */
+html body #cardSchool.sb-host { position: relative !important; }
+html body #cardSchool.sb-host > .card-head { padding-right: 138px !important; box-sizing: border-box !important; }
+html body #cardSchool .sb-title-link { cursor: pointer; }
+html body #cardSchool .sb-title-link::after { content: " ›"; }
+html body #cardSchool .sb-title-link:focus-visible { outline: 2px solid #b8860b; outline-offset: 2px; border-radius: 4px; }
+
+html body #cardSchool .sb-entry {
+  position: absolute !important; top: 0 !important; right: 4px !important; z-index: 3;
+  display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important; align-items: center !important; justify-content: flex-end !important; gap: 6px !important;
+  width: max-content !important; min-width: 132px !important; max-width: none !important;
+  height: 44px !important; min-height: 44px !important; margin: 0 !important; padding: 0 4px !important;
+  background: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: 8px;
+  color: inherit; font: inherit; font-size: 14px !important; font-weight: 800; white-space: nowrap !important; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+html body #cardSchool .sb-entry:focus-visible { outline: 2px solid #b8860b; outline-offset: -2px; }
+html body #cardSchool .sb-entry-label { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; white-space: nowrap; }
+html body #cardSchool .sb-badge {
+  flex: 0 0 auto; white-space: nowrap; background: #d93025; color: #fff; font-size: 12px; font-weight: 900; line-height: 1;
+  padding: 4px 7px; border-radius: 999px;
+}
+html body #cardSchool .sb-badge[hidden] { display: none !important; }
+
+html body #cardSchool #schoolBody { overflow-x: hidden !important; overflow-y: auto !important; min-height: 0 !important; }
+html body #cardSchool #schoolBody .sch-row {
+  height: auto !important; min-height: 0 !important; max-height: none !important; overflow: visible !important;
+  line-height: 1.5 !important; flex: 0 0 auto !important;
+}
+html body #cardSchool #schoolBody .sch-chips {
+  display: flex !important; flex-wrap: wrap !important; gap: 2px 6px !important; height: auto !important; max-height: none !important; overflow: visible !important;
+}
+html body #cardSchool #schoolBody .sch-chip,
+html body #cardSchool #schoolBody .sch-tag {
+  height: auto !important; max-height: none !important; line-height: 1.5 !important; overflow: visible !important; white-space: normal !important; overflow-wrap: anywhere;
+}
+
+html body #cardSchool #schoolBody { scrollbar-width: thin !important; scrollbar-color: #c9a85a transparent !important; }
+html body #cardSchool #schoolBody::-webkit-scrollbar { display: block !important; width: 5px !important; height: 0 !important; }
+html body #cardSchool #schoolBody::-webkit-scrollbar-thumb { background: #c9a85a; border-radius: 3px; }
+
+/* 전체화면 알림판 */
+.sb-dialog { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #fffdf8; color: #2b2418; overflow-y: auto; box-sizing: border-box; }
+.sb-dialog:not([open]) { display: none; }
+.sb-dialog::backdrop { background: rgba(0, 0, 0, .4); }
+.sb-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 16px; background: #fffdf8; border-bottom: 1px solid #ecd9b0; }
+.sb-head h2 { margin: 0; font-size: 20px; }
+.sb-close { min-width: 64px; min-height: 48px; padding: 0 16px; font-size: 16px; font-weight: 800; border: 1px solid #d8c9a6; border-radius: 12px; background: #fff; color: inherit; }
+.sb-tabs { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 16px 4px; }
+.sb-tab { min-height: 44px; padding: 0 14px; font-size: 15px; font-weight: 800; border-radius: 999px; border: 1px solid #d8c9a6; background: #fff; color: inherit; white-space: nowrap; }
+.sb-tab[aria-pressed="true"] { background: #fff1c9; border-color: #b8860b; }
+.sb-list { display: grid; gap: 12px; padding: 8px 16px 8px; max-width: 760px; margin: 0 auto; }
+.sb-item { padding: 14px; border: 1px solid #ecd9b0; border-radius: 14px; background: #fff; line-height: 1.6; }
+.sb-item.is-read { opacity: .78; }
+.sb-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 6px 8px; font-size: 13px; margin: 0; }
+.sb-top .sb-tag { margin-left: auto; }
+.sb-flag { background: #d93025; color: #fff; font-weight: 900; padding: 3px 8px; border-radius: 999px; }
+.sb-date { color: #6f6350; }
+.sb-tag { background: #e6f4ea; color: #1e5a32; padding: 3px 8px; border-radius: 999px; font-weight: 700; }
+.sb-tag-unk { background: #fff3d6; color: #6b4b00; }
+.sb-tag-other { background: #eee; color: #555; }
+.sb-item > * { margin-top: 0; margin-bottom: 0; }
+.sb-item > * + * { margin-top: 8px; }
+.sb-title { margin: 8px 0 2px; font-size: 17px; line-height: 1.45; overflow-wrap: anywhere; }
+.sb-reason { font-size: 13px; color: #6f6350; }
+.sb-summary { margin: 10px 0; padding: 10px 0; border-top: 1px dashed #dfceb0; border-bottom: 1px dashed #dfceb0; line-height: 1.8; font-size: 15px; overflow-wrap: anywhere; }
+.sb-summary > b { display: block; font-size: 13px; color: #795c2f; }
+.sb-full { margin: 8px 0; font-size: 14px; }
+.sb-full > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: #5b4a2c; text-decoration: underline; text-underline-offset: 3px; }
+.sb-body { white-space: pre-wrap; line-height: 1.8; overflow-wrap: anywhere; }
+.sb-note { margin: 8px 0; font-size: 13px; color: #6f6350; }
+.sb-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-top: 10px; }
+.sb-link { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; color: #1a5fb4; }
+.sb-confirm { min-height: 48px; padding: 0 20px; font-size: 16px; font-weight: 900; border: 0; border-radius: 12px; background: #2e7d32; color: #fff; }
+.sb-done { font-size: 14px; font-weight: 800; color: #2e7d32; }
+.sb-empty { padding: 28px 8px; text-align: center; color: #6f6350; }
+.sb-meta { max-width: 760px; margin: 0 auto; padding: 4px 16px 24px; font-size: 12px; line-height: 1.6; color: #6f6350; }
