@@ -231,6 +231,7 @@ body.dashboard-refresh.selected-dashboard.reference-home-ready #cardChores .sele
 <div class="char-actions">
 <button class="btn sm ghost char-partner-btn parent-only" id="partnerBtn" title="파트너 포켓몬 바꾸기" aria-label="파트너 포켓몬 바꾸기"><span aria-hidden="true">🐾</span><span class="ca-word">파트너</span></button>
 <button class="btn sm ghost char-partner-btn parent-only" id="pointUseBtn" title="부모가 아이 포인트로 물건·보상을 사줄 때 사용합니다" aria-label="포인트 사용 정산"><span aria-hidden="true">🎁</span><span class="ca-word">사용 정산</span></button>
+<button class="btn sm ghost char-partner-btn parent-only" id="pointDeductBtn" title="약속을 어겼을 때 경고를 남기거나, 잘못 준 포인트를 바로잡습니다 (하루 첫 경고는 차감 없음, 2번째부터 -1P씩)" aria-label="경고 · 정정"><span aria-hidden="true">⚠️</span><span class="ca-word">경고·정정</span></button>
 </div>
 <button class="btn sm char-adopt parent-only" id="adoptBtn" disabled="" title="최종 진화(200P)를 마치면 새 포켓몬을 입양할 수 있어요">🔒 새 포켓몬 입양 (200P)</button>
 </div></section><section class="card"><button type="button" class="today-event-preview">가족 일정 · 학교 소식 보기 ›</button></section></div>
@@ -970,7 +971,7 @@ body.dashboard-refresh.selected-dashboard.reference-home-ready #cardChores .sele
 <script src="school-calendar.js?v=20261201-4"></script>
 <script src="school-board.js?v=20261201-2"></script>
 <script src="school-neis.js?v=school-neis-20261130-1"></script>
-<script src="app-dex-integrated.js?v=school-neis-20261130-1"></script>
+<script src="app-dex-integrated.js?v=point-warn-20261201-1"></script>
 <script src="mission-fit.js?v=2"></script>
 <!-- Firebase Auth + Firestore. localhost에서는 demo 에뮬레이터만 사용합니다. -->
 <script type="module" src="firebase-boot.js?v=sealed-20261127-1"></script>
