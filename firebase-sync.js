@@ -1069,9 +1069,7 @@ export function createFamilySync(deps = {}) {
   async function writeBonusLog({ date, at, mid, title, points } = {}) {
     const session = activeSession();
     if (!session || (session.role !== 'parent' && session.role !== 'child')) return { ok: false, cancelled: true, error: sessionChanged() };
-    if (session.role !== 'parent') {
-      return { ok: false, denied: [{ collection: 'logs', reason: '보너스 포인트는 보호자 기기에서 넣을 수 있어요' }] };
-    }
+    // 아이 기기에서도 보너스 '신규 생성'은 허용합니다 (서버 규칙이 당일·모양·문서 ID를 검사하고, 수정·삭제는 부모 전용).
     const day = isDateStr(date) ? date : kstTodayStr(nowFn());
     const when = isHhmm(at) ? at : kstHhmm(nowFn());
     const pts = intOf(points);
