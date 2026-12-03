@@ -381,3 +381,29 @@ body.dashboard-refresh.records-open .refresh-record-details{height:auto!importan
 #eventModal .ev-sec-secret .ev-secret .es-txt span{font-size:12.5px;color:#7a6a45;}
 #eventModal .ev-sec-secret .ev-secret .es-acts{display:flex;flex-direction:column;gap:8px;margin-left:auto;}
 #eventModal .ev-sec-secret .ev-secret .es-acts .btn{font-size:13px;padding:10px 14px;white-space:nowrap;}
+
+/* ===== 미션 성공 포켓몬 획득 팝업 · 놀이방 첫 등장 애니메이션 (2026-12-04) ===== */
+.levelup-card.catch{position:relative;overflow:visible}
+.levelup-card.catch .levelup-poke img{animation:catch-pop .7s cubic-bezier(.2,1.6,.4,1) both;transform-origin:50% 80%}
+@keyframes catch-pop{0%{transform:scale(0) rotate(-10deg);opacity:0}60%{transform:scale(1.18) rotate(3deg);opacity:1}100%{transform:scale(1) rotate(0deg);opacity:1}}
+.levelup-card.catch .catch-sparkle{position:absolute;font-size:20px;line-height:1;opacity:0;pointer-events:none;animation:catch-twinkle 1.1s ease-out .3s both}
+.levelup-card.catch .catch-sparkle.s1{top:16%;left:20%}
+.levelup-card.catch .catch-sparkle.s2{top:12%;right:18%;animation-delay:.5s;font-size:16px}
+.levelup-card.catch .catch-sparkle.s3{bottom:24%;right:24%;animation-delay:.7s;font-size:14px}
+@keyframes catch-twinkle{0%{transform:scale(.2);opacity:0}30%{opacity:1}100%{transform:scale(1.5);opacity:0}}
+.dp-mon.dp-new .dp-img{animation:dp-new-jump 1.3s cubic-bezier(.3,1.4,.4,1) both}
+@keyframes dp-new-jump{0%{transform:translateY(0) scale(.3);opacity:0}35%{transform:translateY(-24px) scale(1.1);opacity:1}60%{transform:translateY(0) scale(1)}80%{transform:translateY(-7px)}100%{transform:translateY(0)}}
+
+/* 획득 팝업 타입 영상 배경 (불꽃·물·전기·얼음·드래곤·에스퍼·고스트만) */
+.levelup-card.catch.has-video{overflow:hidden}
+.levelup-card.catch .catch-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.6;z-index:0}
+.levelup-card.catch .catch-veil{position:absolute;inset:0;background:radial-gradient(circle at 50% 70%,rgba(255,255,255,.15),rgba(20,10,40,.45));z-index:1}
+.levelup-card.catch .catch-sparkle{z-index:3}
+.levelup-card.catch.has-video .lv-emoji,.levelup-card.catch.has-video h4,.levelup-card.catch.has-video p,.levelup-card.catch.has-video .levelup-poke{position:relative;z-index:2}
+.levelup-card.catch.has-video h4,.levelup-card.catch.has-video p{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.55)}
+.levelup-card.catch.has-video .levelup-poke img.catch-late{animation:catch-pop .7s cubic-bezier(.2,1.6,.4,1) 1.3s both}
+
+/* 획득 팝업 크게: 태블릿 기준 화면 대부분 사용 */
+.levelup-card.catch{width:min(88vw,720px);max-width:88vw;padding:40px 32px}
+.levelup-card.catch .levelup-poke{margin-top:8px}
+.levelup-card.catch .levelup-poke img{width:min(60vw,420px);height:auto;max-height:52vh}
