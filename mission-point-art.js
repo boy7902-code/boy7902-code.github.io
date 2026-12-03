@@ -13,7 +13,9 @@
     else if(m.indexOf(id)<0)m.push(id);
    });
   });
-  const cmp=(x,y)=>x-y;b.sort(cmp);m.sort(cmp);f.sort(cmp);return{b,m,f};
+  const cmp=(x,y)=>x-y;b.sort(cmp);m.sort(cmp);f.sort(cmp);
+  const tierOf={};b.forEach(id=>tierOf[id]=1);m.forEach(id=>tierOf[id]=2);f.forEach(id=>tierOf[id]=3);
+  return{b,m,f,tierOf};
  }
  function todayKey(){
   const n=(window.FamilyBoardClock&&window.FamilyBoardClock.now&&window.FamilyBoardClock.now())||new Date();
@@ -36,14 +38,17 @@
     const stored=Math.round(Number(mission.artSpecies||0));
     if(mission.special===true&&stored>0){
      card.dataset.missionArtSpecies=String(stored);
+     card.dataset.missionArtStage=String(pools.tierOf[stored]||3);
      const storedSrc=img.src.replace(/\/\d+\.png$/,'/'+stored+'.png');if(img.src!==storedSrc){img.hidden=false;img.src=storedSrc;}
      return;
     }
     // Match original basePtsOf rounding, not earned total or early bonus.
     const points=Math.max(0,Math.round(Number(mission.points)||0));
-    const pool=points>=3?pools.f:points===2?pools.m:pools.b;
+    const tier=points>=3?3:points===2?2:1;
+    const pool=tier===3?pools.f:tier===2?pools.m:pools.b;
     const id=pool.length?pool[hashOf((mission.id||mission.title)+'|'+day)%pool.length]:1;
     card.dataset.missionArtSpecies=String(id);
+    card.dataset.missionArtStage=String(tier);
     const src=img.src.replace(/\/\d+\.png$/,'/'+id+'.png');if(img.src!==src){img.hidden=false;img.src=src;}
    });
   }
