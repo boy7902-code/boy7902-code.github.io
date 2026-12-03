@@ -407,3 +407,7 @@ body.dashboard-refresh.records-open .refresh-record-details{height:auto!importan
 .levelup-card.catch{width:min(88vw,720px);max-width:88vw;padding:40px 32px}
 .levelup-card.catch .levelup-poke{margin-top:8px}
 .levelup-card.catch .levelup-poke img{width:min(60vw,420px);height:auto;max-height:52vh}
+
+/* 획득 팝업: 포켓몬 상자를 이미지 크기에 맞춰 카드 안에 담기 */
+.levelup-card.catch .levelup-poke{width:auto;height:auto;display:flex;justify-content:center;align-items:center}
+.levelup-card.catch .levelup-poke img.poke-img{width:min(60vw,420px);height:auto;max-height:52vh;object-fit:contain}
