@@ -15,18 +15,21 @@ const TYPES = [
   ['고스트', 'ghost']
 ];
 
-test('type evolution media is mapped and loaded before the effect', () => {
+test('evolution scene uses the 18 catch videos loaded lazily by the type media loader', () => {
   const effect = fs.readFileSync(path.join(ROOT, 'pokemon-evolution-effect.js'), 'utf8');
+  const loader = fs.readFileSync(path.join(ROOT, 'type-media-loader.js'), 'utf8');
   const index = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const loaderIndex = index.indexOf('type-media-loader.js');
   const effectIndex = index.indexOf('pokemon-evolution-effect.js');
-  assert.notEqual(effectIndex, -1);
-
-  for (const [type, key] of TYPES) {
-    assert.ok(effect.includes(`${type}:'${key}'`), `${type} should map to ${key}`);
-    const mediaIndex = index.indexOf(`evolution-${key}.js`);
-    assert.notEqual(mediaIndex, -1, `${key} script should be loaded`);
-    assert.ok(mediaIndex < effectIndex, `${key} media should load before the effect`);
+  assert.notEqual(loaderIndex, -1);
+  assert.ok(loaderIndex < effectIndex, 'loader should load before the effect');
+  assert.ok(effect.includes('TypeCatchMedia'), 'effect should read the catch videos');
+  const ALL = ['normal','fire','water','electric','grass','ice','fighting','poison','ground','flying','psychic','bug','rock','ghost','dragon','dark','steel','fairy'];
+  for (const key of ALL) {
+    assert.ok(new RegExp(`\\b${key}:1\\b`).test(loader), `${key} should be in the loader catch list`);
+    assert.ok(fs.existsSync(path.join(ROOT, `catch-${key}.js`)), `catch-${key}.js should exist`);
   }
+  for (const [type, key] of TYPES) assert.ok(effect.includes(`${type}:'${key}'`), `${type} should map to ${key}`);
 });
 
 test('type evolution media files contain playable mp4 data', () => {
@@ -40,3 +43,4 @@ test('type evolution media files contain playable mp4 data', () => {
     assert.equal(bytes.subarray(4, 8).toString('ascii'), 'ftyp', `${key} should decode as an mp4`);
   }
 });
+
