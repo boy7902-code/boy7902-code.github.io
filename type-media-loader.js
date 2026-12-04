@@ -15,7 +15,7 @@ function ensure(key){
 }
 function warm(){
   const c=navigator.connection;
-  if(c&&(c.saveData||/(^|-)2g$/.test(c.effectiveType||"")))return;
+  if(c&&c.saveData)return;
   const order=["fire","water","electric","grass","rock","normal","fighting","flying","poison","ice","dragon","psychic","ghost"];
   let i=0;
   const next=()=>{
