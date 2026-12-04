@@ -38,7 +38,8 @@
     if (!data || !data.from || !data.to || !(Number(data.to.id) > 0)) return;
     close(); previousFocus = document.activeElement;
     const reduced = root.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const type=mediaType(data), cinematic=!!type&&!reduced;
+    const type=mediaType(data), have=!!(type&&root.TypeEvolutionMedia&&root.TypeEvolutionMedia[VIDEO[type]]), cinematic=!!type&&!reduced&&have;
+    if(type&&!reduced&&!have&&root.TypeMediaLazy)root.TypeMediaLazy.ensure(VIDEO[type]).catch(()=>{});
     dialog = node('dialog', 'pe-dialog');
     dialog.setAttribute('aria-labelledby', 'pe-title');
     dialog.setAttribute('aria-describedby', 'pe-description');
