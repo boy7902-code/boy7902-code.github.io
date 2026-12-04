@@ -104,16 +104,29 @@
     dialog.addEventListener('click',e=>{if(e.target===dialog)close();});
     document.body.append(dialog);dialog.showModal();exit.focus();
   }
+  const FULL_FILES=['pokemon-encyclopedia-data.js?v=integrated-20261121','pokemon-partner-details-data.js?v=family-refresh-20261121-1','pokemon-info-1.js?v=integrated-20261121','pokemon-info-2.js?v=integrated-20261121','pokemon-info-3.js?v=integrated-20261121','pokemon-info-4.js?v=integrated-20261121'];
+  let fullPromise=null;
+  function isFull(){const d=root.PokemonEncyclopediaData;return !!(d&&!d.lite);}
+  function loadScript(src){return new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.async=false;s.onload=resolve;s.onerror=()=>reject(new Error('load '+src));document.head.append(s);});}
+  function loadFull(){
+    if(isFull())return Promise.resolve();
+    if(!fullPromise){fullPromise=(async()=>{for(const f of FULL_FILES)await loadScript(f);if(!isFull())throw new Error('full data missing');})();fullPromise.catch(()=>{fullPromise=null;});}
+    return fullPromise;
+  }
   function render(mount,id,basic={}) {
     if(!mount)return;mount.replaceChildren();
     const entry=root.PokemonEncyclopediaData && root.PokemonEncyclopediaData.species[String(id)];
     const block=element('div','pdx-detail-entry');
     if(entry){
       const button=element('button','pdx-open','도감 정보 자세히 보기');button.textContent='도감 정보 자세히 보기';button.type='button';
-      button.addEventListener('click',()=>{const side=mount.closest&&mount.closest('#dexSide');show(id,basic,!!(side&&side.querySelector('.dx-state.miss')));});block.append(button);
+      button.addEventListener('click',()=>{const side=mount.closest&&mount.closest('#dexSide');const hide=!!(side&&side.querySelector('.dx-state.miss'));
+        if(isFull()){show(id,basic,hide);return;}
+        button.disabled=true;button.textContent='불러오는 중…';
+        loadFull().then(()=>{button.disabled=false;button.textContent='도감 정보 자세히 보기';show(id,basic,hide);},()=>{button.disabled=false;button.textContent='불러오지 못했어요. 다시 눌러 주세요';});});block.append(button);
       block.append(element('p','pdx-note','분류 · 키 · 몸무게 · 특성 · 설명 · 진화 관계'));
     }else block.append(element('p','pdx-note','이 포켓몬의 상세 정보는 확인 중이에요.'));
     mount.append(block);
   }
   root.PokemonEncyclopedia = Object.freeze({render,show,close});
 })(window);
+
