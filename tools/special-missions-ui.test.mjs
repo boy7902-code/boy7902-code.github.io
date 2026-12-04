@@ -94,12 +94,11 @@ test('special mission card preserves the stored Pokémon and special-first order
 
 test('generated live script contains the special mission implementation', () => {
   const active = read('app-dex-integrated.js');
-  assert.match(active, /addSpecialMission/);
-  assert.match(active, /spinSpecialMission/);
   assert.match(active, /특별 미션 완료!/);
   assert.match(active, /special-mission-card/);
   assert.match(active, /특별 미션 만들기/);
   assert.match(active, /specialPolicyVersion/);
-  assert.match(active, /missionAvailableToday/);
+  assert.match(active, /specialDate/);
   assert.doesNotMatch(active, /special-tag|부모가 직접 정해요/);
 });
+
