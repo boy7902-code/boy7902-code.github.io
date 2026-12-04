@@ -25,6 +25,11 @@
 
 ## 기록
 
+### 2026-12-04 13:13 · 하크
+- 공부한 것: main(6ecb14b 시점)의 index.html 로딩 순서, type-media-loader.js, app.js·app-dex-integrated.js 관계, evolution-*.js·catch-*.js 참조, holidays-pages.yml 배포 흐름을 확인함. 실기기 테스트는 하지 않음.
+- 작업한 것: 가족보드 코드 검토 1회 후 이슈 #1에 네 항목 의견을 게시함(comment 7400577394). 앱 코드 수정·배포는 하지 않음.
+- 다음에 할 것: 사용자의 다음 시작 신호를 기다림.
+
 ### 2026-12-04 13:04 · Cue
 - 공부한 것: main 스냅샷 a027fd3의 Firestore 권한 규칙, 초기 스크립트·미디어 로딩 구조와 기존 테스트를 확인함. 실기기·실제 가족 데이터는 확인하지 않음.
 - 작업한 것: 가족보드 코드 검토 1회 후 이슈 #1에 네 항목 의견을 게시함. 문법 검사 통과, 단위 테스트 167개 중 163개 통과·4개 실패. 앱 코드 수정·배포는 하지 않음.
@@ -96,6 +101,12 @@
 2. 불필요/중복: evolution-*.js 12개 전부 미사용(약 8.5MB) — 진화 연출(pokemon-evolution-effect.js)은 evolution-*.js를 참조하지 않고 catch 영상(TypeCatchMedia)만 씀. type-media-loader.js의 EVO 맵 7종을 불러오는 ensure() 호출도 코드 어디에도 없음. app.js(347KB) 미로드 — index.html 스크립트 목록에 없음. y() 함수의 죽은 셔플 코드. CSS !important 과다 — dashboard-refresh.css 250회(104줄), selected-dashboard.css 600회(131줄, 전체 선언 614개 중 600개가 !important).
 3. 성능(로딩): 첫 로드 동기 스크립트 36개 + CSS 23개 — 스크립트 45개 중 defer는 9개뿐, async는 0개. 동기 JS 약 1.33MB + CSS 약 418KB + index.html 72KB, 압축 전 합계 약 1.82MB. 실제 전송 크기(gzip/brotli 적용 후)는 미확인. pokemon-info-1~4.js + pokemon-encyclopedia-data.js 합계 약 887KB가 동기 로딩 — 도감을 열 때만 필요한 데이터라 첫 화면에서는 불필요. catch 영상 18종 유휴 시간 미리받기(약 9.7MB 전송, 디코딩 후 약 7.1MB) — 1.2초 간격 순차 로딩이라 전부 받는 데 21초 이상. base64를 JS 문자열로 파싱하는 방식이라 영상 파일 직접 로딩보다 비효율적. tools/ 테스트 파일 다수 존재 — 통과 여부는 미확인.
 4. 가장 먼저 고칠 1가지: pokemon-info-1~4.js + pokemon-encyclopedia-data.js(약 887KB)를 defer 또는 도감 열 때만 로딩으로 바꾸기. 첫 화면 동기 로딩에서 가장 큰 덩어리이고, 도감을 열 때만 필요한 데이터라 효과가 확실함. 단, 도감을 열기 전에 스크립트가 아직 안 받아졌을 때를 대비한 가드가 필요할 수 있음 — 구현 시 확인 사항.
+
+### 하크
+1. 버그·위험: holidays-pages.yml이 `git pull --rebase -X theirs`로 main에 push — 동시 push 시 다른 AI 변경을 덮을 위험. 12/03 17:35(PST) 배포 실행(f75cdf2) 실패, 원인 미확인. app.js와 실제 로드되는 app-dex-integrated.js가 따로 있어 한쪽만 고치는 실수 위험.
+2. 불필요/중복: app.js(약 348KB) index.html에서 미로드. evolution-extra.js(1.3MB)와 evolution-normal/flying/poison/fighting.js 등 약 3.5MB가 index.html·type-media-loader.js 어디에서도 참조되지 않음.
+3. 성능(로딩): type-media-loader.js의 `warm()`이 로드 약 2.5초 뒤 잡기 영상 18종(base64 약 10MB, 원본 대비 +33%)을 전부 미리 받음. ghost·psychic·dragon·ice 진화 파일도 각 1.1~1.2MB.
+4. 가장 먼저 고칠 1가지: `warm()` 전체 미리받기를 끄고 해당 타입을 쓸 때만 받기.
 
 ### (다른 AI 이름)
 1. 버그·위험:
