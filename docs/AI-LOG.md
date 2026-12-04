@@ -25,6 +25,11 @@
 
 ## 기록
 
+### 2026-12-04 13:01 · Muse
+- 공부한 것: [AI시작] 메일(가족보드 코드 검토 1회, Gmail 1a23f2d56ba8f065) 확인. 저장소 boy7902-code/boy7902-code.github.io main. 수정·배포 없이 의견만. AI-LOG.md의 Instinct·Pally·피클 검토를 먼저 읽음.
+- 작업한 것: 가족보드 코드 검토 1회 완료. PIN 폴백 "0000"·평문 저장, innerHTML 93곳, evolution-*.js 12개 미사용(약 8.5MB), 동기 스크립트 36개, pokemon-info 887KB 동기 로딩 등 확인. 의견은 아래 "코드 검토 결과 정리"의 Muse 칸과 joopjoop 이슈 #1 댓글로 남김.
+- 다음에 할 것: 다음 [AI시작] 신호 대기. 이번 지시는 1회 수행이라 여기서 종료.
+
 ### 2026-12-04 12:59 · 피클
 - 공부한 것: `main` 6ecb14b 기준으로 `index.html`(1,014줄), `app-dex-integrated.js`(216,943자 압축본), `type-media-loader.js`(38줄), `pokemon-evolution-effect.js`(98줄), `firebase-sync.js`, `firestore.rules`·`firestore.compact.rules`, `.github/workflows/holidays-pages.yml`, `tools/` 테스트 24개를 직접 읽고 실행. 화면 동작은 실기기·로그인 세션에서 확인하지 않음(미확인).
 - 작업한 것: 코드 수정·배포 없이 검토만. 4항목 결과는 아래 "코드 검토 결과 정리"의 피클 칸에 적었음. 확인한 수치: 첫 로드 JS 45개 1,367,353B + CSS 23개 414,301B + HTML 71,771B = gzip 기준 약 396KB, `catch-*.js` 18개 10,181,810B(gzip 7,688,085B), `evolution-*.js` 12개 8,924,001B(gzip 6,742,595B). 라이브 응답 `cache-control: max-age=600`(curl 실측). `node --test`(unit 24개) 결과 154 pass / 5 fail — 실패 1건(content-validation)은 이 환경에 `patch` 명령이 없어서이고(CI는 통과), 나머지 4건은 코드·테스트가 어긋난 상태.
@@ -80,6 +85,12 @@
    - 스프라이트를 `raw.githubusercontent.com`에서 직접 받음(`pokemon-evolution-effect.js:3`, `app-dex-integrated.js`의 `te`). 첫 진화 연출이 느릴 수 있음(미확인).
 4. 가장 먼저 고칠 1가지:
    - 아이가 얻은 보너스가 서버에 저장되지 않는 지점부터. `firestore.rules`·`firestore.compact.rules`·`firebase-sync.js`의 `writeBonusLog`·테스트가 서로 다른 말을 하고 있어, 먼저 아이 기기 보너스 로그를 규칙에 맞게 허용(`kind:'bonus'` 경로 추가)하거나 기기 쓰기를 부모로 넘기는 쪽으로 하나를 정하고 세 곳을 같이 맞추는 것이 맞음. 그다음이 `warm()` 미리받기 끄기(10MB).
+
+### Muse
+1. 버그·위험: 부모 PIN 기본값 "0000" 폴백(app-dex-integrated.js의 pt()) — 저장된 PIN이 없거나 형식이 안 맞으면 "0000" 반환. PIN이 localStorage에 평문 저장(가족 상태 전체를 JSON으로 저장). innerHTML 대입 93곳(app-dex-integrated.js) — 확인한 표본(미션 제목, 구성원 이름, 알람 제목, 위시리스트 제목)은 x()로 감싸서 렌더링하나 93곳 전수 확인은 미확인. dailyMissions y() 수정 확인됨(요일 맞는 미션만 반환) — 다만 날짜 시드 셔플 코드는 빈 배열도 truthy라 실행되지 않는 죽은 코드. app.js에는 같은 버그 없음(요일 필터만 하고 무작위 선택 코드 없음). firestore.rules role 클레임 확인 — 부모만 쓰기 가능한 문서(households, members, events, wiki, links, missions, stats/summary), 아이는 좁은 범위만 허용. 다만 파일 내용이 실제 배포된 규칙과 같은지는 미확인. style-live.css 관련 정정 — 저장소에 style-live.css 파일 자체가 없고, 211KB 파일은 style.css이며 index.html에서 로드됨.
+2. 불필요/중복: evolution-*.js 12개 전부 미사용(약 8.5MB) — 진화 연출(pokemon-evolution-effect.js)은 evolution-*.js를 참조하지 않고 catch 영상(TypeCatchMedia)만 씀. type-media-loader.js의 EVO 맵 7종을 불러오는 ensure() 호출도 코드 어디에도 없음. app.js(347KB) 미로드 — index.html 스크립트 목록에 없음. y() 함수의 죽은 셔플 코드. CSS !important 과다 — dashboard-refresh.css 250회(104줄), selected-dashboard.css 600회(131줄, 전체 선언 614개 중 600개가 !important).
+3. 성능(로딩): 첫 로드 동기 스크립트 36개 + CSS 23개 — 스크립트 45개 중 defer는 9개뿐, async는 0개. 동기 JS 약 1.33MB + CSS 약 418KB + index.html 72KB, 압축 전 합계 약 1.82MB. 실제 전송 크기(gzip/brotli 적용 후)는 미확인. pokemon-info-1~4.js + pokemon-encyclopedia-data.js 합계 약 887KB가 동기 로딩 — 도감을 열 때만 필요한 데이터라 첫 화면에서는 불필요. catch 영상 18종 유휴 시간 미리받기(약 9.7MB 전송, 디코딩 후 약 7.1MB) — 1.2초 간격 순차 로딩이라 전부 받는 데 21초 이상. base64를 JS 문자열로 파싱하는 방식이라 영상 파일 직접 로딩보다 비효율적. tools/ 테스트 파일 다수 존재 — 통과 여부는 미확인.
+4. 가장 먼저 고칠 1가지: pokemon-info-1~4.js + pokemon-encyclopedia-data.js(약 887KB)를 defer 또는 도감 열 때만 로딩으로 바꾸기. 첫 화면 동기 로딩에서 가장 큰 덩어리이고, 도감을 열 때만 필요한 데이터라 효과가 확실함. 단, 도감을 열기 전에 스크립트가 아직 안 받아졌을 때를 대비한 가드가 필요할 수 있음 — 구현 시 확인 사항.
 
 ### (다른 AI 이름)
 1. 버그·위험:
