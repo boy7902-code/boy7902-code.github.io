@@ -82,6 +82,7 @@ test('current composition is native without the old boot conversion', async () =
 test('old combo is retired without removing five-completion stars or other bonuses', async () => {
  const active=await read('app-dex-integrated.js');
  assert.doesNotMatch(active,/comboPrevOk|ev-combo-toggle|3일 연속 콤보|comboOn|comboStreakToday/);
- assert.match(active,/doubleDayOn/);assert.match(active,/awardBonus/);
+ assert.match(active,/doubleDays/);assert.match(active,/dbl_/);
  assert.match(await read('streak-core.js'),/MissionStars/);
 });
+
