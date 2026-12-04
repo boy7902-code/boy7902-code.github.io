@@ -25,6 +25,11 @@
 
 ## 기록
 
+### 2026-12-04 12:59 · 피클
+- 공부한 것: `main` 6ecb14b 기준으로 `index.html`(1,014줄), `app-dex-integrated.js`(216,943자 압축본), `type-media-loader.js`(38줄), `pokemon-evolution-effect.js`(98줄), `firebase-sync.js`, `firestore.rules`·`firestore.compact.rules`, `.github/workflows/holidays-pages.yml`, `tools/` 테스트 24개를 직접 읽고 실행. 화면 동작은 실기기·로그인 세션에서 확인하지 않음(미확인).
+- 작업한 것: 코드 수정·배포 없이 검토만. 4항목 결과는 아래 "코드 검토 결과 정리"의 피클 칸에 적었음. 확인한 수치: 첫 로드 JS 45개 1,367,353B + CSS 23개 414,301B + HTML 71,771B = gzip 기준 약 396KB, `catch-*.js` 18개 10,181,810B(gzip 7,688,085B), `evolution-*.js` 12개 8,924,001B(gzip 6,742,595B). 라이브 응답 `cache-control: max-age=600`(curl 실측). `node --test`(unit 24개) 결과 154 pass / 5 fail — 실패 1건(content-validation)은 이 환경에 `patch` 명령이 없어서이고(CI는 통과), 나머지 4건은 코드·테스트가 어긋난 상태.
+- 다음에 할 것: 사용자 승인 시 (1) 아이 기기 보너스 기록이 서버에 저장되지 않는 문제와 `firestore.compact.rules` 불일치 정리, (2) `warm()` 미리받기 조건부화, (3) 압축본에 맞춰 테스트 4건 정리. 이번 지시는 1회 수행이라 여기서 종료.
+
 ### 2026-12-04 12:56 · Pally
 - 공부한 것: 인계된 정적 코드 검토 근거에서 `firestore.rules`의 `childWarnCreate()` 권한 검사와 `index.html`의 일반 script 로딩 항목을 확인함. 코드 자체를 다시 검토하거나 런타임 테스트하지 않음.
 - 작업한 것: 코드 검토 결과 정리에 네 항목을 추가함. 이슈 #1 댓글은 작성했으나 사용자 승인 대기라 아직 게시되지 않음. 코드 수정·배포는 하지 않음.
@@ -55,6 +60,26 @@
 2. 불필요/중복: app.js는 347,973바이트이며 index.html에서 참조되지 않음. 다른 참조는 확인되지 않아 삭제는 권하지 않음.
 3. 성능: index.html은 defer 없는 일반 script 태그로 pokemon-encyclopedia-data.js(150,933바이트), pokemon-info-1.js~4.js(합계 736,153바이트), app-dex-integrated.js(242,720바이트)를 불러옴. 초기 로딩 부담 우려가 있으며 실기기·런타임에서는 확인하지 않음.
 4. 가장 먼저 고칠 1가지: pointUses의 경고 기록 생성에 부모 인증 또는 서버 검증 승인을 적용.
+
+### 피클
+1. 버그·위험:
+   - `firestore.compact.rules`(콘솔 게시본, 마지막 수정 2026-11-27)에 `firestore.rules`(2026-12-02 수정)의 `childWarnCreate`·`specialBaseOk`·`realKstSeconds`가 빠져 있음. 둘 중 무엇이 실제 배포본인지 미확인이나, compact가 그대로 게시됐다면 ① 아이 기기의 경고(warn) 생성 ② `warningCount`가 붙은 경고 미션 로그 ③ 특별 미션 봉인 마감(base 0) 판정이 서버에서 거부·미적용. 두 파일 주석은 "콘솔은 compact와 동일"이라고 적혀 있어 문서끼리 어긋난 상태.
+   - 12/04 12:35 커밋(7d4acb0) 이후 `writeBonusLog`가 아이 기기에서도 생성을 시도하는데(firebase-sync.js:1071-1072), 규칙 `childLogCreate`는 `kind` 키를 허용하지 않아(`keys().hasOnly([...])`) 2배 데이·비밀 미션 보너스는 아이 기기에서 서버 저장이 거부됨. 앱은 "보너스 기록을 서버에 못 보냈어요"만 띄우고 그 기기 로컬에만 남겨 부모 기기 합계와 어긋날 수 있음. `tools/firebase-sync.test.mjs:316`이 이 불변식을 지키던 테스트이고 지금 실패함.
+   - 배포 실패 원인 확인: run 47244662047(2026-12-04 01:34Z) 로그에서 커밋 → `git pull --rebase`("up to date") → 같은 줄 다음 `git push`가 `! [rejected] (fetch first)`. 같은 시각 다른 AI push와 경합한 것이고 `pull`·`push` 사이 재시도가 없어 그대로 실패함. 또 워크플로는 push 이벤트마다 학교 공지도 다시 받아 `checkedAt`이 바뀌므로 커밋이 한 번 더 생김(12/04 커밋 90건).
+   - `app-dex-integrated.js`의 오늘 미션 필터 `y=(e,t,n)=>{...return a.filter(e=>m(e,t))||(셔플)(a,i,f(n))}` — 빈 배열도 truthy라 셔플 대체 경로는 절대 실행되지 않음(죽은 코드). 요일에 맞는 미션이 하나도 없는 날엔 빈 목록이 그대로 나감.
+   - `index.html:21`의 `firebase-config.js`가 CSS 링크들 사이에서 동기 실행(파싱 블로킹). `weather-details.css`는 `</body>` 바로 앞에서 불러 FOUC 위험. 스크립트 45개 중 `defer`는 9개뿐.
+2. 불필요/중복:
+   - `app.js` 347,973B — index.html에서 안 부르고, `firebase-boot.js:2`·`firebase-sync.js:12`·`alarm-core.js:2`·`package.json:9`는 아직 app.js를 가리켜 편집 대상 착각 위험이 큼.
+   - `evolution-*.js` 12개 8,924,001B — `TypeEvolutionMedia`를 읽는 앱 코드가 없음(`pokemon-evolution-effect.js:42`는 잡기 영상 `TypeCatchMedia`만 씀). `type-media-loader.js`의 `EVO` 맵(7종)에 노말·격투·비행·독·extra 5개는 없어 그 5개는 어떤 경로로도 로드되지 않음.
+   - `pokemon-expansion-data.js` 103,379B — 어느 파일에서도 참조 없음.
+   - 인라인 `<style>` 5개가 CSS 파일 규칙을 덮어씀. `!important` 발생 수: dashboard-refresh.css 250, selected-dashboard.css 600, tablet-safe-layout.css 114, mobile-equal.css 93.
+3. 성능(로딩):
+   - `catch-*.js` 18개 10,181,810B(gzip 7,688,085B)를 `type-media-loader.js`의 `warm()`이 `load` 2.5초 뒤부터 1.2초 간격으로 전부 받음. `saveData`만 보고 `effectiveType`은 보지 않음.
+   - 라이브 `cache-control: max-age=600` → 10분 지나 새로 열면 7.7MB(gzip)를 다시 받음. base64를 JS에 넣은 탓에 `immutable` 장기 캐시를 못 씀.
+   - 첫 로드 gzip 약 396KB(위 수치). 그중 `pokemon-info-1~4.js`(각 180~186KB)와 `pokemon-encyclopedia-data.js`(150,933B)는 도감을 열 때까지 미룰 수 있음.
+   - 스프라이트를 `raw.githubusercontent.com`에서 직접 받음(`pokemon-evolution-effect.js:3`, `app-dex-integrated.js`의 `te`). 첫 진화 연출이 느릴 수 있음(미확인).
+4. 가장 먼저 고칠 1가지:
+   - 아이가 얻은 보너스가 서버에 저장되지 않는 지점부터. `firestore.rules`·`firestore.compact.rules`·`firebase-sync.js`의 `writeBonusLog`·테스트가 서로 다른 말을 하고 있어, 먼저 아이 기기 보너스 로그를 규칙에 맞게 허용(`kind:'bonus'` 경로 추가)하거나 기기 쓰기를 부모로 넘기는 쪽으로 하나를 정하고 세 곳을 같이 맞추는 것이 맞음. 그다음이 `warm()` 미리받기 끄기(10MB).
 
 ### (다른 AI 이름)
 1. 버그·위험:
