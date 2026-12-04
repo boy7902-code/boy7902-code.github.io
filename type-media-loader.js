@@ -13,5 +13,20 @@ function ensure(key){
   });
   return loading[f].then(()=>{if(!M[key])throw new Error("missing "+key);return M[key]});
 }
+function warm(){
+  const c=navigator.connection;
+  if(c&&(c.saveData||/(^|-)2g$/.test(c.effectiveType||"")))return;
+  const order=["fire","water","electric","grass","rock","normal","fighting","flying","poison","ice","dragon","psychic","ghost"];
+  let i=0;
+  const next=()=>{
+    if(i>=order.length)return;
+    const k=order[i++];
+    ensure(k).catch(()=>{}).then(()=>setTimeout(()=>idle(next),1200));
+  };
+  idle(next);
+}
+function idle(fn){if(window.requestIdleCallback)requestIdleCallback(fn,{timeout:4000});else setTimeout(fn,1500)}
+function start(){setTimeout(warm,2500)}
+if(document.readyState==="complete")start();else window.addEventListener("load",start,{once:true});
 window.TypeMediaLazy=Object.freeze({ensure,has:k=>!!window.TypeEvolutionMedia[k],files:Object.keys(FILES)});
 })();
