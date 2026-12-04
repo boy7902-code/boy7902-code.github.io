@@ -292,7 +292,7 @@ test('event center is stored in the existing child_state doc path and only a par
   assert.equal(deniedResult.denied[0].id, 'event_center');
 });
 
-test('bonus points are written as a parent-created log document that settlement can count', async () => {
+test('bonus points are written as a log document that settlement can count (parent or child device)', async () => {
   const { sdk, writes } = fakeSdk();
   const auth = { currentUser: userWithRole('parent-user', 'parent') };
   const sync = createFamilySync({ sdk, auth, db: {} });
@@ -312,9 +312,12 @@ test('bonus points are written as a parent-created log document that settlement 
   const childAuth = { currentUser: userWithRole('child-user', 'child') };
   const childSync = createFamilySync({ sdk: childSdk.sdk, auth: childAuth, db: {} });
   await childSync.applyAuthUser(childAuth.currentUser);
-  const denied = await childSync.writeBonusLog({ date: '2026-11-18', mid: 'x', title: 'x', points: 3 });
-  assert.equal(denied.ok, false);
-  assert.equal(childSdk.writes.length, 0);
+  const childRes = await childSync.writeBonusLog({ date: '2026-11-18', at: '19:05', mid: 'dbl_m-1_2026-11-18', title: 'x', points: 3 });
+  assert.equal(childRes.ok, true);
+  assert.equal(childSdk.writes.length, 1);
+  assert.equal(childSdk.writes[0].data.kind, 'bonus');
+  assert.equal(childSdk.writes[0].data.earned, 3);
+  assert.equal(childSdk.writes[0].data.settled, false);
 });
 
 test('every signed-in role subscribes to the event center document', async () => {
@@ -625,3 +628,4 @@ test('mission documents preserve approved special-mission fields for family sync
   assert.equal(doc.due, '');
   assert.equal(doc.weekendDue, '');
 });
+
