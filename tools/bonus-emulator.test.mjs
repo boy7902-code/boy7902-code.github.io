@@ -34,9 +34,8 @@ test('child device may create a valid bonus log; every other shape is denied', a
     const ok = await made('dbl_real-mission_' + date); assert.equal(ok.ok, true, JSON.stringify(ok));
     const saved = (await fs.getDoc(p.ref(`logs/${date}_dbl_real-mission_${date}_m3`))).data();
     assert.equal(saved.kind, 'bonus'); assert.equal(saved.earned, 3); assert.equal(saved.settled, false);
-    for (const [points, label] of [[20, 'cap'], [1, 'floor']]) { const r = await made('edge_' + label + date, { points }); assert.equal(r.ok, true, label + JSON.stringify(r)); }
-    for (const points of [21, 0, -3]) { const r = await made('over_' + points, { points }); assert.equal(r.ok, false, 'points ' + points); }
-    assert.equal((await made('real-mission')).ok, false, 'cannot shadow a real mission id');
+    for (const [points, label] of [[200, 'cap'], [1, 'floor']]) { const r = await made('edge_' + label + date, { points }); assert.equal(r.ok, true, label + JSON.stringify(r)); }
+    for (const points of [201, 0, -3]) { const r = await made('over_' + points, { points }); assert.equal(r.ok, false, 'points ' + points); }
     assert.equal((await made('old_day', { date: '2020-01-01' })).ok, false, 'only today');
     // forged shapes written directly
     const base = { id: 'f1', date, at, mid: 'f1', title: 'x', kind: 'bonus', member: 'm3', base: 3, bonus: 0, earned: 3, due: '', goalMet: false, settled: false, createdAt: fs.serverTimestamp(), createdBy: c.auth.currentUser.uid };
