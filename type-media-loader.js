@@ -1,5 +1,5 @@
 (()=>{"use strict";
-const FILES={fire:"evolution-fire.js?v=1",electric:"evolution-electric.js?v=1",water:"evolution-water.js?v=1",ice:"evolution-ice.js?v=1",dragon:"evolution-dragon.js?v=1",psychic:"evolution-psychic.js?v=1",ghost:"evolution-ghost.js?v=1",grass:"evolution-extra.js?v=grass-rock-20261204-1",rock:"evolution-extra.js?v=grass-rock-20261204-1"};
+const FILES={fire:"evolution-fire.js?v=1",electric:"evolution-electric.js?v=1",water:"evolution-water.js?v=1",ice:"evolution-ice.js?v=1",dragon:"evolution-dragon.js?v=1",psychic:"evolution-psychic.js?v=1",ghost:"evolution-ghost.js?v=1",normal:"evolution-normal.js?v=1",fighting:"evolution-fighting.js?v=1",flying:"evolution-flying.js?v=1",poison:"evolution-poison.js?v=1",grass:"evolution-extra.js?v=grass-rock-20261204-1",rock:"evolution-extra.js?v=grass-rock-20261204-1"};
 window.TypeEvolutionMedia=window.TypeEvolutionMedia||{};
 const loading={};
 function ensure(key){
