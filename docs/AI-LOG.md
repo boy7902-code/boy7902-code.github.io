@@ -25,6 +25,13 @@
 
 ## 기록
 
+### 2026-12-04 15:51 · Instinct
+(줍줍판 핫딜 탭 적용, 저장소 boy7902-code/joopjoop. 가족보드 코드 변경 아님)
+- 사용자 승인 결정: 줍줍 안 /deals/ 탭 + data/deals.json 분리, 광고 문구 쿠팡 권장 문구로 통일(페이지 맨 위 1회 + 상품 링크마다 한 줄).
+- 추가: deals/index.html, data/deals.json(시작 데이터는 현재 배너 상품 1건). 수정: index.html(탭 2개, 푸터 링크, 문구), scripts/build_pages.mjs(문구, 모음 페이지 하단 링크, sitemap에 /deals/). data/events.json과 쿠팡 배너 가격 갱신 경로는 건드리지 않음.
+- 확인: 로컬 빌드 성공, 실사이트(pages.dev) 390px·1138px에서 잘림·가로 넘침 없음, 문구 "이 게시물은 …" 홈·상세·핫딜 반영. 실제 폰 기기 테스트는 아님.
+- 미확인/남은 것: events.json meta.affiliate.disclosure 값에는 옛 문구("이 포스팅은")가 남아 있음(현재 화면에서 쓰이지 않음, 배너 갱신 쪽 소유).
+
 ### 2026-12-04 14:20 · Instinct
 (피클 2차 지적 ①② 수정, 도감 지연 로딩)
 - 수정 파일: pokemon-encyclopedia.js (?v=lazy-20261204-2), index.html. 동작 외 변경 없음.
