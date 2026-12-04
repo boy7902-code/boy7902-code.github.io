@@ -150,7 +150,7 @@ service cloud.firestore {
        문서 ID 규칙: {date}_{mid}_m3 → 같은 날 같은 미션 중복 생성을 원천 차단 */
     match /households/{hh}/logs/{logId} {
       allow read: if isFamily();
-      allow create: if isParent() || (isChild() && (('giftId' in request.resource.data && praiseLogCreate(hh, logId)) || childLogCreate(hh, logId)));
+      allow create: if isParent() || (isChild() && (('giftId' in request.resource.data && praiseLogCreate(hh, logId)) || childLogCreate(hh, logId) || childBonusCreate(hh, logId)));
       allow update: if isParent();
       allow delete: if isParent()
         || (isChild() && childLogDelete());
@@ -180,6 +180,33 @@ service cloud.firestore {
             ? d.base == m.get('points', 0)
             : d.base == 0)
         : d.base == m.get('points', 0);
+    }
+
+    // 보너스 기록(kind='bonus'): 2배 데이·비밀 미션·부모 깜짝/사유 보너스가 아이 계정 기기에서도 저장되게 하는 범위입니다.
+    // 서버는 PIN을 알 수 없으므로 형식만 검사합니다: 오늘 날짜 · 미정산 · 서버 시각 · 본인 uid · 1~20P,
+    // 문서 ID = 날짜_보너스ID_m3, 실제 미션 ID와 겹치면 안 됩니다(미션 완료 기록을 가로채지 못하게).
+    // 생성만 허용하고 수정·삭제는 부모 전용입니다.
+    function childBonusCreate(hh, logId) {
+      let d = request.resource.data;
+      return d.keys().hasAll(['id', 'date', 'at', 'mid', 'title', 'kind', 'member', 'base', 'bonus', 'earned', 'due', 'goalMet', 'settled', 'createdAt', 'createdBy'])
+        && d.keys().hasOnly(['id', 'date', 'at', 'mid', 'title', 'kind', 'member', 'base', 'bonus', 'earned', 'due', 'goalMet', 'settled', 'createdAt', 'createdBy'])
+        && d.kind == 'bonus'
+        && d.member == 'm3'
+        && d.mid is string && d.mid.size() > 0 && d.mid.size() <= 60
+        && d.id == d.mid
+        && logId == d.date + '_' + d.mid + '_' + d.member
+        && !exists(/databases/$(database)/documents/households/$(hh)/missions/$(d.mid))
+        && isTodayKst(d.date)
+        && d.title is string && d.title.size() <= 60
+        && d.at is string && d.at.size() <= 5
+        && d.base is int && d.base >= 1 && d.base <= 20
+        && d.bonus is int && d.bonus == 0
+        && d.earned == d.base
+        && d.due == ''
+        && d.goalMet == false
+        && d.settled == false
+        && d.createdAt == request.time
+        && d.createdBy == request.auth.uid;
     }
 
     function childLogCreate(hh, logId) {
@@ -464,4 +491,5 @@ service cloud.firestore {
     }
   }
 }
+
 
