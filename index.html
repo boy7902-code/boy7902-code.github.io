@@ -16,19 +16,19 @@
 <link rel="manifest" href="manifest.webmanifest"/>
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml"/>
 <link rel="apple-touch-icon" href="icons/icon-192.png"/>
-<link rel="stylesheet" href="style.css?v=secret-purple-20261205-1"/>
+<link rel="stylesheet" href="style.css?v=secret-card-20261205-1"/>
 <!-- 🔥 Firebase 공개 설정(공개되어도 되는 식별자만) — 비밀키·가족 이메일 없음 -->
 <script src="firebase-config.js?v=1"></script>
 <link rel="stylesheet" href="single-screen.css?v=1"/>
 <link rel="stylesheet" href="quiz-battle.css?v=2"/>
-<link rel="stylesheet" href="dashboard-refresh.css?v=secret-purple-20261205-2"/>
+<link rel="stylesheet" href="dashboard-refresh.css?v=secret-card-20261205-1"/>
 <link rel="stylesheet" href="pokemon-evolution-effect.css?v=type-video-20261124-2"/>
 <link rel="stylesheet" href="pokemon-encyclopedia.css?v=integrated-20261121"/>
 <link rel="stylesheet" href="pokemon-expansion.css?v=dex-silhouette-20261201-1"/>
 <link rel="stylesheet" href="selected-dashboard.css?v=current-default-20261122-1"/>
 <link rel="stylesheet" href="standby-clock.css?v=standby-layout-20261125-3"/>
 <link rel="stylesheet" href="praise-gifts.css?v=family-final-20261122-1"/>
-<link rel="stylesheet" href="special-missions.css?v=secret-purple-20261205-1"/>
+<link rel="stylesheet" href="special-missions.css?v=secret-card-20261205-1"/>
 <link rel="stylesheet" href="stamp-gift.css?v=20261121-1"/>
 <style>.mission-stage-note{font-size:11px;line-height:1.35;color:#626c85;white-space:normal;text-align:center;flex:none;max-width:100%;font-weight:600}.mission-stage-note[hidden]{display:none}</style>
 <style>.safe-refresh{font-size:12px!important;padding:7px 9px!important;min-height:34px}.safe-refresh-note{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);max-width:calc(100vw - 32px);padding:14px 18px;border-radius:14px;background:#3b4260;color:white;z-index:30000;font-size:14px;text-align:center;box-shadow:0 4px 20px #0003}.top-actions{flex-wrap:wrap}</style>
@@ -247,7 +247,7 @@ body.dashboard-refresh.selected-dashboard.reference-home-ready #cardChores .sele
 <div class="card-tools"><div class="mission-pager"><button class="btn sm" id="missionPrev" aria-label="이전 미션">‹</button><span id="missionPageLabel"></span><button class="btn sm" id="missionNext" aria-label="다음 미션">›</button><button class="btn sm ghost" id="allMissionsBtn">미션 전체</button></div>
 <button type="button" class="dex-open-btn" id="dexOpenBtn" title="1,025종 도감과 내 포켓몬 도감을 엽니다"><span class="dex-word">도감</span><b class="dex-open-num">1025</b></button>
 <button class="btn icon sm parent-only" id="specialChoreAddBtn" title="특별 미션" aria-label="특별 미션 추가">특별</button>
-<button class="btn icon sm parent-only" id="secretChoreAddBtn" type="button" data-act="open-event" title="비밀 미션 등록 (비밀 미션 상자)" aria-label="비밀 미션 추가">비밀</button>
+<button class="btn icon sm parent-only" id="secretChoreAddBtn" type="button" title="비밀 미션 만들기" aria-label="비밀 미션 추가">비밀</button>
 <button class="btn icon sm parent-only" id="choreAddBtn" title="미션 추가" aria-label="미션 추가">＋</button>
 </div>
 <div class="width-access-tools"><button type="button" aria-label="왼쪽 미션">◀</button><span>미완료는 포인트 높은 순 · 완료한 카드는 맨 뒤로</span><button type="button" aria-label="오른쪽 미션">▶</button></div></div>
@@ -259,11 +259,6 @@ body.dashboard-refresh.selected-dashboard.reference-home-ready #cardChores .sele
 <span class="fd-sub">숙제가 없어요 — 마음껏 놀아요 🎈</span>
 </span>
 </div>
-<button type="button" class="secret-box" id="secretBox" hidden="" data-act="open-event" title="오늘의 비밀 미션 상자를 엽니다">
-<span class="sk-ico" aria-hidden="true">🎁</span>
-<b class="sk-title">비밀 미션 도착!</b>
-<span class="sk-go" aria-hidden="true">톡 눌러 열기</span>
-</button>
 <div class="chore-wrap">
 <div class="char-panel"><div class="partner-art-summary"><div class="char-stage" id="charStage"></div><div class="char-nameline">
 <div class="char-level" id="charLevel">피츄</div>
@@ -967,7 +962,7 @@ body.dashboard-refresh.selected-dashboard.reference-home-ready #cardChores .sele
 <script src="school-calendar.js?v=20261201-4"></script>
 <script src="school-board.js?v=20261201-2"></script>
 <script src="school-neis.js?v=school-neis-20261130-1"></script>
-<script src="app-dex-integrated.js?v=catch-rate-20261205-1"></script>
+<script src="app-dex-integrated.js?v=secret-card-20261205-1"></script>
 <script src="mission-fit.js?v=2"></script>
 <!-- Firebase Auth + Firestore. localhost에서는 demo 에뮬레이터만 사용합니다. -->
 <script type="module" src="firebase-boot.js?v=bonus-child-20261202-1"></script>
