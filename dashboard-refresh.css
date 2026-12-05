@@ -401,3 +401,12 @@ body.dashboard-refresh.records-open .refresh-record-details{height:auto!importan
 /* 획득 팝업: 포켓몬 상자를 이미지 크기에 맞춰 카드 안에 담기 */
 .levelup-card.catch .levelup-poke{width:auto;height:auto;display:flex;justify-content:center;align-items:center}
 .levelup-card.catch .levelup-poke img.poke-img{width:min(60vw,420px);height:auto;max-height:52vh;object-fit:contain}
+
+/* 일반(별표) 미션 카드 포켓몬도 특별 카드와 같은 큰 크기로 (2026-12-05, 사용자 지시: 별표 카드 그림이 작음) */
+@media(min-width:768px) and (max-width:1023px){
+body.dashboard-refresh #cardChores .chore:not(.special-mission-card) .mission-art{width:88px!important;height:80px!important;}
+body.dashboard-refresh #cardChores .chore:not(.special-mission-card){grid-template-columns:88px minmax(0,1fr)!important;}
+}
+@media(max-width:767px){
+body.dashboard-refresh #cardChores .chore:not(.special-mission-card) .mission-art{width:124px!important;height:114px!important;justify-self:center;}
+}
