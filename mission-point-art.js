@@ -25,6 +25,19 @@
   let h=Array.from(String(text)).reduce((x,ch)=>(x*31+ch.codePointAt(0))>>>0,0);
   h=Math.imul(h^h>>>16,2246822519);h=Math.imul(h^h>>>13,3266489917);return(h^h>>>16)>>>0;
  }
+ let _cache=null;
+ function getPools(){return _cache||(_cache=buildPools());}
+ window.FamilyMissionArt={
+  pick(points,seed){
+   const p=getPools();
+   const pts=Math.max(0,Math.round(Number(points)||0));
+   const tier=pts>=3?3:pts===2?2:1;
+   const pool=tier===3?p.f:tier===2?p.m:p.b;
+   const id=pool.length?pool[hashOf(String(seed))%pool.length]:1;
+   return{id,tier};
+  },
+  tierOf(id){return getPools().tierOf[id]||3;}
+ };
  function install(){
   const list=document.querySelector('#choreList');if(!list||!window.FamilyDashboard)return;
   const pools=buildPools();
