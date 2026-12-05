@@ -382,6 +382,15 @@ body.dashboard-refresh.records-open .refresh-record-details{height:auto!importan
 #eventModal .ev-sec-secret .ev-secret .es-txt span{font-size:12.5px;color:#6b21a8;}
 #eventModal .ev-sec-secret .ev-secret .es-acts{display:flex;flex-direction:column;gap:8px;margin-left:auto;}
 #eventModal .ev-sec-secret .ev-secret .es-acts .btn{font-size:13px;padding:10px 14px;white-space:nowrap;}
+@media (max-width: 767px) {
+  #eventModal .ev-sec-secret .ev-secret{flex-wrap:wrap;gap:10px;padding:12px;}
+  #eventModal .ev-sec-secret .ev-secret .es-ico{font-size:30px;}
+  #eventModal .ev-sec-secret .ev-secret .es-art{width:38px!important;height:38px!important;flex:none;}
+  #eventModal .ev-sec-secret .ev-secret .es-txt{flex:1 1 auto;min-width:0;}
+  #eventModal .ev-sec-secret .ev-secret .es-txt b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  #eventModal .ev-sec-secret .ev-secret .es-acts{flex-basis:100%;margin-left:0;flex-direction:row;justify-content:flex-end;}
+  #eventModal .ev-sec-secret .ev-secret .es-acts .btn{font-size:13px;padding:9px 16px;}
+}
 
 /* ===== 미션 성공 포켓몬 획득 팝업 · 놀이방 첫 등장 애니메이션 (2026-12-04) ===== */
 .levelup-card.catch{position:relative;overflow:visible}
