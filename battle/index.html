@@ -406,7 +406,7 @@
         min-height: 92px;
       }
       .x-msg.is-big { font-size: 28px; color: #d4561f; }
-      .x-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .x-menu { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
       .x-cmd__btn {
         position: relative;
         min-height: 64px;
@@ -944,7 +944,7 @@
         :where(html:not(.force-port)) .x-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: stretch; }
         :where(html:not(.force-port)) .x-cmd { grid-template-columns: minmax(0, 0.9fr) minmax(0, 2fr); min-height: 0; padding: 8px; gap: 8px; }
         :where(html:not(.force-port)) .x-msg { min-height: 72px; padding: 10px 14px; font-size: 21px; align-items: center; }
-        :where(html:not(.force-port)) .x-menu { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        :where(html:not(.force-port)) .x-menu { grid-template-columns: repeat(3, minmax(0, 1fr)); }
         :where(html:not(.force-port)) .x-cmd__btn { min-height: 76px; text-align: center; padding: 0 8px; }
         :where(html:not(.force-port)) .x-cmd__btn::before { display: none; }
         :where(html:not(.force-port)) .x-sub { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto; }
@@ -986,7 +986,7 @@
       :where(html.force-land) .x-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: stretch; }
       :where(html.force-land) .x-cmd { grid-template-columns: minmax(0, 0.9fr) minmax(0, 2fr); min-height: 0; padding: 8px; gap: 8px; }
       :where(html.force-land) .x-msg { min-height: 72px; padding: 10px 14px; font-size: 21px; align-items: center; }
-      :where(html.force-land) .x-menu { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      :where(html.force-land) .x-menu { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       :where(html.force-land) .x-cmd__btn { min-height: 76px; text-align: center; padding: 0 8px; }
       :where(html.force-land) .x-cmd__btn::before { display: none; }
       :where(html.force-land) .x-sub { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto; }
@@ -1262,7 +1262,6 @@
                 <button class="x-cmd__btn" id="btn-fight" style="--c: #f05a4f">싸운다</button>
                 <button class="x-cmd__btn" id="btn-switch" style="--c: #59b85c">교체</button>
                 <button class="x-cmd__btn" id="btn-bag" style="--c: #f2b33d">가방</button>
-                <button class="x-cmd__btn" id="btn-run" style="--c: #4f8bf0">도망</button>
               </div>
               <div class="x-sub x-hidden" id="sub">
                 <div class="x-moves" id="moves"></div>
@@ -4155,7 +4154,6 @@
         $("btn-switch-cancel").addEventListener("click", closeSwitch);
         $("btn-fight").addEventListener("click", function () { if (!state.busy) setView("fight"); });
         $("btn-bag").addEventListener("click", function () { if (!state.busy) setView("bag"); });
-        $("btn-run").addEventListener("click", runAway);
         $("btn-back").addEventListener("click", function () { setView("menu"); });
         $("btn-sound").addEventListener("click", function () {
           state.sound = !state.sound;
