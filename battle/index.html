@@ -1495,7 +1495,7 @@
           wins: 0,
           best: 0, // 최고 기록 (이번 접속 동안만)
           sound: true,
-          easy: false, // 타이밍 쉽게: 10번이면 가득
+          easy: false, // 타이밍 쉽게: 노란 칸 넓고 게이지 느리게
           quiz: true, // 필살기 퀴즈
           quizRight: 0, // 오늘 맞힌 문제 (메모리만)
           quizMath: Math.random() < 0.5 // 다음 문제가 수학인지 (번갈아)
@@ -4367,7 +4367,7 @@
         });
         $("btn-easy").addEventListener("click", function () {
           state.easy = !state.easy;
-          setTool(this, state.easy, "👆", state.easy ? "타이밍 쉽게 켜짐 (10번)" : "타이밍 쉽게 꺼짐");
+          setTool(this, state.easy, "👆", state.easy ? "타이밍 쉽게 켜짐 (노란 칸 넓게)" : "타이밍 쉽게 꺼짐");
         });
         // 화면 크기: 누를 때마다 70 → 80 → 90 → 100 → 115 → 130% (이 기기에 기억)
         (function () {
