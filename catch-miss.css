@@ -1,26 +1,30 @@
-/* 잡기 실패(놓쳤다!) 연출: 볼이 흔들리다 열리고 포켓몬이 도망간다. CSS만 사용. */
-.levelup-card.miss.anim{position:relative;overflow:hidden;min-height:300px}
-.miss-stage{position:relative;height:170px;margin:4px auto 0;width:100%}
-.miss-ball{position:absolute;left:50%;bottom:18px;width:58px;height:58px;margin-left:-29px;border-radius:50%;
-  background:linear-gradient(#ef4444 0 47%,#1f2937 47% 53%,#fff 53% 100%);border:3px solid #1f2937;box-sizing:border-box;box-shadow:inset 0 -4px 0 rgba(0,0,0,.08),0 6px 10px rgba(0,0,0,.12);
+/* 잡기 실패(놓쳤다!) 연출. 잡기 카드와 같은 타입 영상 배경 위에서 볼이 흔들리다 열리고 포켓몬이 도망간다. */
+.levelup-card.miss.anim{position:relative;overflow:hidden;width:min(88vw,720px);max-width:88vw;padding:40px 32px;box-sizing:border-box}
+.levelup-card.miss .catch-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55;z-index:0;filter:saturate(.55) brightness(.85);animation:mvDim 1s 2.1s ease-out forwards}
+.levelup-card.miss .catch-veil{position:absolute;inset:0;z-index:1;background:radial-gradient(circle at 50% 70%,rgba(255,255,255,.12),rgba(20,24,48,.55))}
+.miss-stage{position:relative;z-index:2;height:clamp(220px,40vh,380px);width:100%}
+.miss-ball{position:absolute;left:50%;bottom:18px;width:84px;height:84px;margin-left:-42px;border-radius:50%;border:4px solid #1f2937;box-sizing:border-box;
+  background:linear-gradient(#ef4444 0 46%,#1f2937 46% 54%,#fff 54% 100%);box-shadow:inset 0 -6px 0 rgba(0,0,0,.1),0 8px 16px rgba(0,0,0,.3);
   transform-origin:50% 100%;animation:mbDrop .45s cubic-bezier(.3,1.5,.6,1) both,mbShake 1.5s .5s ease-in-out both,mbPop .35s 2.05s ease-out forwards}
-.miss-ball::after{content:"";position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#fff;border:4px solid #1f2937;box-sizing:border-box}
-.miss-flash{position:absolute;left:50%;bottom:10px;width:120px;height:120px;margin-left:-60px;border-radius:50%;
-  background:radial-gradient(circle,rgba(255,255,255,1) 0 30%,rgba(253,224,71,.6) 50%,transparent 70%);opacity:0;animation:mbFlash .5s 2.05s ease-out forwards}
-.miss-mon{position:absolute;left:50%;bottom:6px;width:130px;margin-left:-65px;opacity:0;transform:scale(.2);
-  animation:mbOut .45s 2.15s cubic-bezier(.2,1.6,.5,1) forwards,mbRun 1s 2.75s ease-in forwards}
-.miss-mon img,.miss-mon .poke-img{width:100%;height:auto}
-.miss-dust{position:absolute;bottom:14px;left:50%;font-size:26px;opacity:0;animation:mbDust .9s 2.8s ease-out forwards}
-.miss-dust.d2{animation-delay:3.05s;font-size:20px}
-.miss-text{opacity:0;animation:mbText .4s 3.2s ease-out forwards}
-@keyframes mbDrop{from{transform:translateY(-150px)}to{transform:translateY(0)}}
+.miss-ball::after{content:"";position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:#fff;border:5px solid #1f2937;box-sizing:border-box}
+.miss-flash{position:absolute;left:50%;bottom:0;width:220px;height:220px;margin-left:-110px;border-radius:50%;
+  background:radial-gradient(circle,#fff 0 25%,rgba(253,224,71,.65) 45%,transparent 70%);opacity:0;animation:mbFlash .5s 2.05s ease-out forwards}
+.miss-mon{position:absolute;left:50%;bottom:0;width:min(50vw,340px);transform:translateX(-50%) scale(.2);opacity:0;transform-origin:50% 90%;
+  animation:mbOut .5s 2.15s cubic-bezier(.2,1.6,.4,1) forwards,mbRun 1s 2.85s ease-in forwards}
+.miss-mon img,.miss-mon .poke-img{width:100%;height:auto;max-height:36vh;object-fit:contain;display:block;margin:0 auto}
+.miss-dust{position:absolute;bottom:16px;left:50%;font-size:42px;opacity:0;animation:mbDust .9s 2.9s ease-out forwards}
+.miss-dust.d2{animation-delay:3.15s;font-size:30px;bottom:40px}
+.miss-text{position:relative;z-index:2;opacity:0;animation:mbText .45s 3.3s ease-out forwards}
+.levelup-card.miss.has-video h4,.levelup-card.miss.has-video p{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.55)}
+@keyframes mvDim{to{opacity:.35;filter:saturate(.2) brightness(.7)}}
+@keyframes mbDrop{from{transform:translateY(-220px)}to{transform:translateY(0)}}
 @keyframes mbShake{0%,30%,60%,90%,100%{transform:rotate(0)}7%{transform:rotate(-22deg)}15%{transform:rotate(18deg)}22%{transform:rotate(-8deg)}
   37%{transform:rotate(22deg)}45%{transform:rotate(-18deg)}52%{transform:rotate(8deg)}67%{transform:rotate(-24deg)}75%{transform:rotate(20deg)}82%{transform:rotate(-10deg)}}
 @keyframes mbPop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(.2);opacity:0}}
-@keyframes mbFlash{0%{opacity:0;transform:scale(.3)}40%{opacity:1}100%{opacity:0;transform:scale(1.6)}}
-@keyframes mbOut{to{opacity:1;transform:scale(1)}}
-@keyframes mbRun{0%{transform:translate(0,0) scale(1)}20%{transform:translate(20px,-24px) scale(1)}40%{transform:translate(60px,0) scale(1)}
-  60%{transform:translate(110px,-20px) scale(.95)}100%{transform:translate(320px,0) scale(.85);opacity:0}}
-@keyframes mbDust{0%{opacity:0;transform:translate(-10px,0) scale(.6)}30%{opacity:1}100%{opacity:0;transform:translate(-70px,-10px) scale(1.3)}}
-@keyframes mbText{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.miss-ball,.miss-flash,.miss-dust{display:none}.miss-mon{animation:none;opacity:.9;transform:none;filter:grayscale(.55)}.miss-text{animation:none;opacity:1}}
+@keyframes mbFlash{0%{opacity:0;transform:scale(.3)}40%{opacity:1}100%{opacity:0;transform:scale(1.8)}}
+@keyframes mbOut{to{opacity:1;transform:translateX(-50%) scale(1)}}
+@keyframes mbRun{0%{transform:translateX(-50%) scale(1)}20%{transform:translate(-40%,-8%) scale(1)}40%{transform:translate(-20%,0) scale(1)}
+  60%{transform:translate(5%,-6%) scale(.95)}100%{transform:translate(160%,0) scale(.85);opacity:0}}
+@keyframes mbDust{0%{opacity:0;transform:translate(-10px,0) scale(.6)}30%{opacity:1}100%{opacity:0;transform:translate(-120px,-14px) scale(1.4)}}
+@keyframes mbText{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.miss-ball,.miss-flash,.miss-dust{display:none}.miss-mon{animation:none;opacity:.9;transform:translateX(-50%);filter:grayscale(.55)}.miss-text{animation:none;opacity:1}}
