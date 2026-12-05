@@ -1266,7 +1266,10 @@ export function createFamilySync(deps = {}) {
       if (!d.added.length && !d.updated.length && !d.removed.length) continue;
       // 부모 PIN을 통과한 기기에서 남기는 '경고(kind=warn)'는 아이 계정 기기에서도 새로 만들 수 있습니다 (서버 규칙과 같은 범위: 생성만, 수정·삭제는 불가)
       const childWarnOnly = name === 'pointUses' && !d.updated.length && !d.removed.length && d.added.length > 0 && d.added.every((u) => u && u.kind === 'warn');
-      if (r !== 'parent' && !(r === 'child' && (CHILD_WRITABLE.includes(name) || childWarnOnly))) {
+      // 부모 PIN을 통과한 아이 기기는 '봉인된 특별 미션'을 새로 만들 수만 있습니다 (서버 규칙 childSpecialMissionCreate 와 같은 범위: 생성만, 수정·삭제 불가)
+      const childSpecialOnly = name === 'missions' && !d.updated.length && !d.removed.length && d.added.length > 0
+        && d.added.every((m) => m && m.special === true && m.specialSealed === true && m.member === KID_ID);
+      if (r !== 'parent' && !(r === 'child' && (CHILD_WRITABLE.includes(name) || childWarnOnly || childSpecialOnly))) {
         denied.push({ collection: name, reason: '아이 기기는 이 항목을 바꿀 수 없어요', counts: { added: d.added.length, updated: d.updated.length, removed: d.removed.length } });
         continue;
       }
@@ -1616,4 +1619,3 @@ export function docsToState({ collections = {}, summary = null, partner = null, 
   out.logs = all.filter((l) => { const k = l.id || logDocId(l); if (seen.has(k)) return false; seen.add(k); return true; });
   return out;
            }
-
