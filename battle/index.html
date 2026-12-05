@@ -1182,7 +1182,7 @@
       .x-quiz { width: min(620px, 100%); gap: 14px; }
       .x-quiz h2 { font-size: 26px; color: #6c4fd6; }
       .x-sheet .x-quiz__q { font-size: 40px; font-weight: 600; line-height: 1.2; }
-      .x-quiz__opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+      .x-quiz__opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
       .x-quiz__opts .x-btn { min-height: 72px; padding: 0 8px; font-size: 30px !important; }
       .x-quiz__opts .x-btn.is-right { background: #dff5e1; border-color: #3fa55a; }
       .x-quiz__opts .x-btn.is-wrong { background: #fde2e2; border-color: #d94545; }
@@ -1283,6 +1283,7 @@
               <button class="x-btn x-hint" id="btn-hint" aria-pressed="true" aria-label="상성 힌트 켜짐" title="상성 힌트 켜짐"><span class="x-ti" aria-hidden="true">💡</span><span class="x-tl"> 상성 힌트 켜짐</span></button>
               <button class="x-btn x-hint" id="btn-easy" aria-pressed="false" aria-label="연타 쉽게 꺼짐" title="연타 쉽게 꺼짐"><span class="x-ti" aria-hidden="true">👆</span><span class="x-tl"> 연타 쉽게 꺼짐</span></button>
               <button class="x-btn x-hint" id="btn-quiz" aria-pressed="true" aria-label="문제 켜짐" title="문제 켜짐"><span class="x-ti" aria-hidden="true">📚</span><span class="x-tl"> 문제 켜짐</span></button>
+              <a class="x-btn x-hint" id="btn-home" href="../" aria-label="보드로 돌아가기" title="보드로 돌아가기" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center"><span class="x-ti" aria-hidden="true">🏠</span><span class="x-tl"> 보드로</span></a>
             </div>
           </div>
         </section>
@@ -1331,6 +1332,7 @@
           <button class="x-btn x-btn--primary x-hidden" id="btn-next" disabled>다음 웨이브 ▶</button>
           <button class="x-btn x-btn--primary" id="btn-again">다시 도전</button>
           <button class="x-btn" id="btn-reteam">팀 다시 고르기</button>
+          <a class="x-btn" href="../" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">🏠 보드로 돌아가기</a>
         </div>
       </div>
     </div>
@@ -3534,34 +3536,59 @@
         }
         function fmtMul(x) { return "×" + x.toFixed(2).replace(/0$/, ""); }
 
-        // ---------- 필살기 퀴즈 (수학 / 영어 번갈아) ----------
+        // ---------- 필살기 퀴즈 (수학 / 영어 번갈아, 2학년 수준) ----------
+        // 2학년 수준: 두 자리 덧셈·뺄셈(받아올림·받아내림), 구구단, 조금 더 어려운 영어 단어 (보기 4개)
         var WORDS = [
-          ["🍎", "apple", "사과"], ["🍌", "banana", "바나나"], ["🍇", "grape", "포도"], ["🐶", "dog", "강아지"],
-          ["🐱", "cat", "고양이"], ["🐦", "bird", "새"], ["🐟", "fish", "물고기"], ["🐮", "cow", "소"],
-          ["🐷", "pig", "돼지"], ["🦆", "duck", "오리"], ["☀️", "sun", "해"], ["🌙", "moon", "달"],
-          ["⭐", "star", "별"], ["🌳", "tree", "나무"], ["🌸", "flower", "꽃"], ["🚗", "car", "자동차"],
-          ["🚌", "bus", "버스"], ["⚽", "ball", "공"], ["📖", "book", "책"], ["🖊️", "pen", "펜"],
-          ["🎒", "bag", "가방"], ["🥤", "cup", "컵"], ["🥛", "milk", "우유"], ["🥚", "egg", "달걀"],
-          ["💧", "water", "물"], ["🧢", "hat", "모자"], ["👟", "shoe", "신발"], ["🏠", "house", "집"],
-          ["🚪", "door", "문"], ["🔴", "red", "빨간색"], ["🔵", "blue", "파란색"], ["🟢", "green", "초록색"],
-          ["🟡", "yellow", "노란색"], ["1️⃣", "one", "하나"], ["2️⃣", "two", "둘"], ["3️⃣", "three", "셋"],
-          ["👩", "mom", "엄마"], ["👨", "dad", "아빠"], ["👶", "baby", "아기"], ["🌧️", "rain", "비"]
+          ["🐘", "elephant", "코끼리"], ["🦒", "giraffe", "기린"], ["🐯", "tiger", "호랑이"], ["🦁", "lion", "사자"],
+          ["🐒", "monkey", "원숭이"], ["🐰", "rabbit", "토끼"], ["🐻", "bear", "곰"], ["🐍", "snake", "뱀"],
+          ["🐸", "frog", "개구리"], ["🦋", "butterfly", "나비"], ["🐢", "turtle", "거북"], ["🐧", "penguin", "펭귄"],
+          ["🍓", "strawberry", "딸기"], ["🍉", "watermelon", "수박"], ["🍊", "orange", "오렌지"], ["🥕", "carrot", "당근"],
+          ["🍞", "bread", "빵"], ["🍚", "rice", "밥"], ["🧀", "cheese", "치즈"], ["🍪", "cookie", "쿠키"],
+          ["🏫", "school", "학교"], ["👩‍🏫", "teacher", "선생님"], ["🧑‍🤝‍🧑", "friend", "친구"], ["✏️", "pencil", "연필"],
+          ["📏", "ruler", "자"], ["🪑", "chair", "의자"], ["🖥️", "computer", "컴퓨터"], ["⏰", "clock", "시계"],
+          ["🚲", "bike", "자전거"], ["✈️", "airplane", "비행기"], ["🚂", "train", "기차"], ["🚢", "ship", "배"],
+          ["👀", "eye", "눈"], ["👂", "ear", "귀"], ["👃", "nose", "코"], ["👄", "mouth", "입"],
+          ["✋", "hand", "손"], ["🦶", "foot", "발"], ["❄️", "snow", "눈(날씨)"], ["☁️", "cloud", "구름"],
+          ["🌈", "rainbow", "무지개"], ["🌊", "sea", "바다"], ["⛰️", "mountain", "산"], ["🌏", "earth", "지구"],
+          ["😀", "happy", "행복한"], ["😢", "sad", "슬픈"], ["🐜", "small", "작은"], ["🐳", "big", "큰"],
+          ["🏃", "run", "달리다"], ["🏊", "swim", "수영하다"], ["😴", "sleep", "자다"], ["🍽️", "eat", "먹다"],
+          ["4️⃣", "four", "넷"], ["7️⃣", "seven", "일곱"], ["🔟", "ten", "열"], ["🟣", "purple", "보라색"],
+          ["⚫", "black", "검은색"], ["⚪", "white", "흰색"], ["🟤", "brown", "갈색"], ["👴", "grandfather", "할아버지"]
         ];
         function rint(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+        function pickWrong(ans, cands) {
+          var seen = {}, out = [];
+          seen[ans] = 1;
+          shuffled(cands).forEach(function (n) { if (n >= 0 && !seen[n] && out.length < 3) { seen[n] = 1; out.push(n); } });
+          return out;
+        }
         function mathQuiz() {
-          var a, b, ans, q;
-          if (Math.random() < 0.5) { a = rint(1, 19); b = rint(1, 20 - a); ans = a + b; q = a + " + " + b + " = ?"; }
-          else { a = rint(2, 20); b = rint(1, a); ans = a - b; q = a + " − " + b + " = ?"; }
-          var wrong = shuffled([-3, -2, -1, 1, 2, 3].map(function (d) { return ans + d; }).filter(function (n) { return n >= 0; })).slice(0, 2);
+          var a, b, ans, q, wrong, k = Math.random();
+          if (k < 0.34) {
+            // 받아올림 있는 두 자리 + 두 자리 (일의 자리 합 10 이상)
+            do { a = rint(15, 89); b = rint(15, 89); } while ((a % 10) + (b % 10) < 10 || a + b > 150);
+            ans = a + b; q = a + " + " + b + " = ?";
+            wrong = pickWrong(ans, [ans - 10, ans + 10, ans - 1, ans + 1, ans - 9, ans + 9]);
+          } else if (k < 0.67) {
+            // 받아내림 있는 두 자리 − 두 자리 (일의 자리에서 빌려 오기)
+            do { a = rint(31, 99); b = rint(12, a - 5); } while ((a % 10) >= (b % 10));
+            ans = a - b; q = a + " − " + b + " = ?";
+            wrong = pickWrong(ans, [ans + 10, ans - 10, ans + 1, ans - 1, ans + 9, ans - 9]);
+          } else {
+            // 구구단 2~9단
+            a = rint(2, 9); b = rint(2, 9); ans = a * b; q = a + " × " + b + " = ?";
+            wrong = pickWrong(ans, [a * (b + 1), a * (b - 1), (a + 1) * b, (a - 1) * b, ans + 1, ans - 1, ans + 2]);
+          }
           return { q: q, ans: String(ans), opts: shuffled([ans].concat(wrong)).map(String) };
         }
         function wordQuiz() {
-          var three = shuffled(WORDS).slice(0, 3), w = three[0], toKo = Math.random() < 0.5;
+          var four = shuffled(WORDS).slice(0, 4), w = four[0], toKo = Math.random() < 0.5;
           var col = toKo ? 2 : 1;
           return {
-            q: toKo ? w[0] + " " + w[1] + " 뜻은?" : w[0] + " " + w[2] + josa(w[2], "을", "를") + " 영어로?",
+            // 영어 → 한글은 그림 없이 단어만 (그림 보고 맞히지 않게)
+            q: toKo ? w[1] + " 뜻은?" : w[0] + " " + w[2] + josa(w[2], "을", "를") + " 영어로?",
             ans: w[col],
-            opts: shuffled(three).map(function (x) { return x[col]; })
+            opts: shuffled(four).map(function (x) { return x[col]; })
           };
         }
         function paintQuizCount() {
