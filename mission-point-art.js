@@ -62,6 +62,7 @@
     if(mission.special===true&&stored>0){
      card.dataset.missionArtSpecies=String(stored);
      card.dataset.missionArtStage=String(pools.tierOf[stored]||3);
+     if(img.tagName!=='IMG')return;
      const storedSrc=img.src.replace(/\/\d+\.png$/,'/'+stored+'.png');if(img.src!==storedSrc){img.hidden=false;img.src=storedSrc;}
      return;
     }
