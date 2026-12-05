@@ -3884,3 +3884,6 @@ html[data-theme="dark"] .stamp-cells li.filled { background: rgba(245, 190, 66, 
 
 .stamp-jump { color: var(--text-2); cursor: pointer; }
 .mission-stamp-board:focus { outline: 2px solid var(--sky); outline-offset: 2px; }
+
+/* 모험 떠나기: 포켓몬 배틀(battle/)로 가는 링크 탭 */
+.apptabs a.at{text-decoration:none;}
