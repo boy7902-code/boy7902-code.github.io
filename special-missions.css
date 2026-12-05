@@ -17,6 +17,24 @@
 }
 #specialChoreAddBtn:active { transform: translateY(1px); }
 
+#secretChoreAddBtn {
+  min-width: 62px;
+  padding: 0 14px;
+  border: 1px solid rgba(126, 34, 206, .38);
+  border-radius: 999px;
+  background: linear-gradient(135deg, #d8b4fe, #a855f7 55%, #7e22ce);
+  color: #fdf4ff;
+  font: 900 15px/1.2 var(--font, inherit);
+  box-shadow: 0 4px 12px rgba(126, 34, 206, .26), inset 0 1px 0 rgba(255, 255, 255, .4);
+  white-space: nowrap;
+  flex: none;
+}
+#secretChoreAddBtn:active { transform: translateY(1px); }
+@media (max-width: 767px) {
+  .dashboard-refresh #cardChores>.card-head .card-tools { gap: 4px; }
+  .dashboard-refresh #cardChores .mission-pager { gap: 2px; }
+}
+
 .chore.special-mission-card {
   position: relative;
   display: flex;
