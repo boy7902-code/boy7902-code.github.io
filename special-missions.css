@@ -392,3 +392,54 @@ body.dashboard-refresh.selected-dashboard #cardChores .chore.special-mission-car
 @media (prefers-reduced-motion: reduce) {
   .special-wheel { transition: none; }
 }
+
+/* ===== 비밀 미션 카드 · 만들기 대화상자 (2026-12-05, 보라) ===== */
+.chore.special-mission-card.secret-mission-card,
+.dashboard-refresh #cardChores .chore.special-mission-card.secret-mission-card,
+#cardChores .chore.special-mission-card.secret-mission-card {
+  border-color: rgba(126, 34, 206, .55);
+  background:
+    radial-gradient(circle at 12% 8%, rgba(255,255,255,.72), transparent 34%),
+    linear-gradient(145deg, rgba(250,245,255,.96), rgba(168,85,247,.22) 48%, rgba(243,232,255,.92));
+  box-shadow: 0 8px 24px rgba(126,34,206,.20), inset 0 1px 0 rgba(255,255,255,.62);
+}
+.chore.special-mission-card.secret-mission-card.done,
+.dashboard-refresh #cardChores .chore.special-mission-card.secret-mission-card.done,
+#cardChores .chore.special-mission-card.secret-mission-card.done {
+  border-color: rgba(126, 34, 206, .55);
+  background:
+    radial-gradient(circle at 12% 8%, rgba(255,255,255,.7), transparent 34%),
+    linear-gradient(145deg, rgba(231,255,241,.94), rgba(168,85,247,.18) 48%, rgba(224,255,237,.9));
+}
+.secret-mission-card .chore-check { border-color: rgba(126,34,206,.45); background: rgba(255,255,255,.66); }
+.secret-mission-card .chore-top .pts {
+  background: linear-gradient(135deg, #e9d5ff, #c084fc);
+  color: #3b0764; border: 1px solid rgba(126,34,206,.32);
+}
+.secret-mission-card .special-note { color: #6b21a8; white-space: normal; line-height: 1.35; }
+.secret-mission-card .special-validity { color: #6b21a8; border-color: rgba(126,34,206,.22); background: rgba(255,255,255,.55); }
+.secret-mission-card .mission-art { filter: drop-shadow(0 10px 12px rgba(59,7,100,.18)); }
+
+.secret-mission-dialog {
+  width: min(430px, calc(100vw - 28px));
+  color: #2e1065;
+  background: linear-gradient(160deg, #fbf7ff, #f0e2ff 56%, #e3c9ff);
+}
+.secret-mission-dialog .special-dialog-eyebrow { color: #7e22ce; }
+.secret-mission-dialog .special-dialog-actions { grid-template-columns: 1fr; }
+.secret-points-row { display: flex; gap: 8px; margin: 10px 0 2px; }
+.secret-points-row .sp-pick {
+  flex: 1; min-height: 44px; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(126,34,206,.35); background: rgba(255,255,255,.7);
+  font: 900 15px/1 var(--font, inherit); color: #4c1d95;
+}
+.secret-points-row .sp-pick.on {
+  background: linear-gradient(135deg, #d8b4fe, #a855f7 55%, #7e22ce);
+  color: #fdf4ff; border-color: rgba(126,34,206,.5);
+  box-shadow: 0 4px 12px rgba(126,34,206,.28);
+}
+.secret-submit-btn {
+  background: linear-gradient(135deg, #d8b4fe, #a855f7 55%, #7e22ce);
+  color: #fdf4ff;
+  box-shadow: 0 6px 16px rgba(126,34,206,.3);
+}
