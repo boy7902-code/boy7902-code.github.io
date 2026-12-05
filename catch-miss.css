@@ -2,7 +2,7 @@
 .levelup-card.miss.anim{position:relative;overflow:hidden;min-height:300px}
 .miss-stage{position:relative;height:170px;margin:4px auto 0;width:100%}
 .miss-ball{position:absolute;left:50%;bottom:18px;width:58px;height:58px;margin-left:-29px;border-radius:50%;
-  background:linear-gradient(#ef4444 0 47%,#1f2937 47% 53%,#fff 53% 100%);box-shadow:inset 0 -4px 0 rgba(0,0,0,.08),0 6px 10px rgba(0,0,0,.12);
+  background:linear-gradient(#ef4444 0 47%,#1f2937 47% 53%,#fff 53% 100%);border:3px solid #1f2937;box-sizing:border-box;box-shadow:inset 0 -4px 0 rgba(0,0,0,.08),0 6px 10px rgba(0,0,0,.12);
   transform-origin:50% 100%;animation:mbDrop .45s cubic-bezier(.3,1.5,.6,1) both,mbShake 1.5s .5s ease-in-out both,mbPop .35s 2.05s ease-out forwards}
 .miss-ball::after{content:"";position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#fff;border:4px solid #1f2937;box-sizing:border-box}
 .miss-flash{position:absolute;left:50%;bottom:10px;width:120px;height:120px;margin-left:-60px;border-radius:50%;
