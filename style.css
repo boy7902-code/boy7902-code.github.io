@@ -2840,9 +2840,9 @@ html[data-theme="dark"] .mbtn.ev { color: #c9b8ff; }
 .secret-box {
   display: flex; align-items: center; gap: 8px; width: 100%;
   padding: 6px 10px; border-radius: 13px; border: 0; cursor: pointer;
-  color: #6b3f00;
-  background: linear-gradient(120deg, #ffe9a8, #ffd166 45%, #ffc14d);
-  box-shadow: 0 0 0 0 rgba(255, 193, 77, .7);
+  color: #3b0764;
+  background: linear-gradient(120deg, #e9d5ff, #c084fc 45%, #a855f7);
+  box-shadow: 0 0 0 0 rgba(168, 85, 247, .7);
   animation: secretGlow 2.4s ease-in-out infinite;
 }
 .secret-box[hidden] { display: none; }
@@ -2850,7 +2850,7 @@ html[data-theme="dark"] .mbtn.ev { color: #c9b8ff; }
 .secret-box .sk-title { font-size: 13.5px; font-weight: 900; letter-spacing: -.02em; }
 .secret-box .sk-go { margin-left: auto; font-size: 10.5px; font-weight: 800; opacity: .8; }
 @keyframes secretGlow {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 193, 77, .55); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(168, 85, 247, .55); }
   50% { box-shadow: 0 0 0 6px rgba(255, 193, 77, 0); }
 }
 @keyframes secretWiggle { 0%, 100% { transform: rotate(-7deg) scale(1); } 50% { transform: rotate(7deg) scale(1.08); } }
@@ -2896,10 +2896,10 @@ html[data-theme="dark"] .mbtn.ev { color: #c9b8ff; }
 
 .ev-secret {
   display: flex; align-items: center; gap: 10px; padding: 9px 11px; border-radius: 13px;
-  background: linear-gradient(120deg, rgba(255, 209, 102, .22), rgba(255, 163, 102, .12));
-  border: 1px solid rgba(255, 193, 77, .5);
+  background: linear-gradient(120deg, rgba(192, 132, 252, .22), rgba(168, 85, 247, .12));
+  border: 1px solid rgba(168, 85, 247, .45);
 }
-.ev-secret.opened { background: linear-gradient(120deg, rgba(79, 149, 255, .14), rgba(155, 123, 240, .12)); border-color: rgba(79, 149, 255, .4); }
+.ev-secret.opened { background: linear-gradient(120deg, rgba(168, 85, 247, .26), rgba(126, 34, 206, .15)); border-color: rgba(126, 34, 206, .5); }
 .ev-secret.done { background: var(--mint-soft); border-color: transparent; }
 .ev-secret .es-ico { font-size: 28px; }
 .ev-secret .es-txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
