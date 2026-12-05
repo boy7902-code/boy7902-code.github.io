@@ -197,6 +197,9 @@ export function missionDocOf(m, { stamp } = {}) {
     ...(m.special === true ? {
       special:true,
       ...(m.specialSealed===true?{specialSealed:true}:{}),
+      ...(m.secret===true?{secret:true}:{}),
+      ...(m.secretOpened===true?{secretOpened:true}:{}),
+      ...(intOf(m.secretTaps)>0?{secretTaps:intOf(m.secretTaps)}:{}),
       specialDate:isDateStr(m.specialDate)?m.specialDate:'',
       specialPolicyVersion:String(m.specialPolicyVersion||''),
       artSpecies:intOf(m.artSpecies),
