@@ -410,3 +410,21 @@ body.dashboard-refresh #cardChores .chore:not(.special-mission-card){grid-templa
 @media(max-width:767px){
 body.dashboard-refresh #cardChores .chore:not(.special-mission-card) .mission-art{width:124px!important;height:114px!important;justify-self:center;}
 }
+
+/* 2026-12-05 tablet landscape: bottom tabs / evolution bar clipped when free-day banner shows */
+@media (min-width:768px) and (orientation:landscape) and (max-height:780px){
+  body.dashboard-refresh.selected-dashboard #cardChores .card-body{min-height:0!important}
+  body.dashboard-refresh.selected-dashboard #cardChores .card-body>.chore-wrap{height:auto!important;flex:1 1 0!important;min-height:0!important}
+  body.dashboard-refresh.selected-dashboard #cardChores .partner-art-summary{min-height:0!important;height:auto!important}
+  body.dashboard-refresh.selected-dashboard #cardChores .partner-art-summary .char-foot{position:static!important;margin-top:2px!important;height:auto!important;min-height:0!important}
+  body.dashboard-refresh.selected-dashboard #cardChores .char-panel{gap:4px!important}
+  body.dashboard-refresh.selected-dashboard .apptabs{bottom:8px!important}
+}
+@media (min-width:768px) and (orientation:landscape) and (min-height:651px) and (max-height:780px){
+  body.dashboard-refresh.selected-dashboard #cardChores .partner-art-summary .char-stage,
+  body.dashboard-refresh.selected-dashboard #cardChores .partner-art-summary .char-stage img{height:92px!important;min-height:92px!important;max-height:92px!important}
+}
+@media (min-width:768px) and (orientation:landscape) and (max-height:610px){
+  body.dashboard-refresh.selected-dashboard #cardChores .partner-art-summary .char-stage,
+  body.dashboard-refresh.selected-dashboard #cardChores .partner-art-summary .char-stage img{height:34px!important;min-height:34px!important;max-height:34px!important}
+}
