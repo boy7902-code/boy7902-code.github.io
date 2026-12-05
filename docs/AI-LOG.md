@@ -26,6 +26,12 @@
 ```
 
 ## 기록
+### 2026-12-05 15:20 · Instinct
+- 공부한 것: 사용자 보고(15:07~15:09 KST) — 수정 배포 후에도 폰·태블릿 모두 금색 카드에 알 없음. 실사이트+실 Firestore(보호자 계정 세션)로 추적해 원인 2개 확정: ① firebase-sync.js의 missionDocOf가 secret·secretOpened 필드를 문서에 쓰지 않아 비밀 상태가 Firestore에 저장되지 않았음(열림 상태도 기기 간 동기화 불가). 15:03 배포의 복구 재실행은 로컬만 고치고 푸시는 필드가 빠진 채였음. ② 두 미션이 혼란 중 완료(14:57)·삭제돼 복구 조건(미완료)에서 벗어남.
+- 작업한 것: ① missionDocOf에 secret/secretOpened/secretTaps 추가 → 비밀 상태·탭 수가 서버에 저장·동기화. ② 사용자 지시(15:08/15:09): 비밀 알 3번 톡 — 1·2번째는 흔들림/금(CSS만, egg-tap1·egg-tap2), 3번째에 포켓몬·제목·점수 공개, 그 다음 터치로 완료. 탭 수는 secretTaps로 저장돼 기기 간 동일. ③ 데이터 복구(상위 승인): 국어또박또박쓰기 완료 취소(포인트·로그 자동 반영), 영어 시험 열심히 하기 비밀 미션 2P로 재등록.
+- 테스트: 실사이트 실데이터로 두 카드 보라+알 렌더 확인, 3탭→공개→미완료 유지 확인, localStorage 삭제 후 새로고침해도 Firestore에서 비밀 상태·탭 수·포켓몬 그대로 복원 확인.
+- 배포 커밋(모두 바이트 일치 검증): firebase-sync.js 1e3405c, firebase-boot.js 8067a27, app-dex-integrated.js 82abac5, special-missions.css 9bfbdac, index.html fa908ba.
+- 다음에 할 것: 사용자 기기 확인(HTML 캐시로 새로고침 1~2회 필요 가능). 15:11 사진의 하단 탭바·진화바 잘림 수정 진행 예정.
 ### 2026-12-05 15:03 · Instinct
 - 공부한 것: 사용자 보고(15:00 KST) — 배포·새로고침 후에도 태블릿에서 두 카드가 여전히 금색, 알도 안 보임. 원인 확정: Firestore 동기화. 앱은 시작 시 localStorage에서 상태를 읽고 init에서 repairSecretFlags()가 로컬을 고치지만, 이후 동기화가 연결되면 so() 핸들러가 원격 missions 컬렉션 스냅샷으로 fe.missions를 통째로 교체해 로컬 복구를 덮어씀. 게다가 _s.snap(푸시 기준 스냅샷)이 원격 상태로 잡힌 뒤라 차이가 없어 서버로도 안 올라감. 캐시·서비스워커 문제 아님(index.html에 서비스워커 없음, 라이브 ?v 태그 정상).
 - 작업한 것: app-dex-integrated.js: ① so()의 missions 적용 직후(readyData 스냅샷 이후) "missions"===n&&repairSecretFlags()&&lo() 추가 — 원격 스냅샷이 와도 매번 다시 복구하고, 바뀐 게 있으면 lo()로 pushPatch해 서버에도 반영(스냅은 복구 전 원격 기준이라 diff 발생). ② repairSecretFlags가 변경 여부를 반환하도록 정리 + 포켓몬 배정 실패가 전체를 중단시키지 않게 내부 try 분리(window.FamilyMissionArt 명시 참조). index.html 버전 태그 갱신(app=secret-egg-20261205-2).
