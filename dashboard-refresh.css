@@ -428,3 +428,7 @@ body.dashboard-refresh #cardChores .chore:not(.special-mission-card) .mission-ar
   body.dashboard-refresh.selected-dashboard #cardChores .partner-art-summary .char-stage,
   body.dashboard-refresh.selected-dashboard #cardChores .partner-art-summary .char-stage img{height:34px!important;min-height:34px!important;max-height:34px!important}
 }
+@media (min-width:768px) and (orientation:landscape) and (max-height:780px){
+  body.dashboard-refresh.selected-dashboard #cardChores .secret-mission-card .mission-egg{height:62px!important;min-height:0!important;max-height:62px!important;margin-top:-4px!important}
+  body.dashboard-refresh.selected-dashboard #cardChores .secret-mission-card .special-note{font-size:11px!important;line-height:1.2!important}
+}
