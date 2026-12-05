@@ -1494,7 +1494,7 @@
           potion: { name: "상처약", icon: "🧴", desc: "HP 50% 회복 (한 마리)", c: "#b46ae0" },
           super: { name: "좋은상처약", icon: "💊", desc: "전원 HP 30% 회복", c: "#f05a8c" },
           boost: { name: "공격 부스터", icon: "💪", desc: "이번 모험 공격 ×1.2", c: "#f05a4f" },
-          candy: { name: "이상한사탕", icon: "🍬", desc: "레벨 +1", c: "#4f8bf0" }
+          candy: { name: "튼튼사탕", icon: "🍬", desc: "방어 ×1.2 (이번 판)", c: "#4f8bf0" }
         };
         // 종족값 [HP, 공격, 방어, 스피드] → 실능력치 (본가 공식, 개체값·노력치 없음)
         function baseOf(id) {
@@ -1513,8 +1513,10 @@
           m.hp = m.hp > 0 || typeof m.hp !== "number" ? Math.max(1, m.max - taken) : 0;
           return m;
         }
+        // 레벨 없음: 모든 포켓몬이 같은 기준(50)으로 싸우고, 세기는 종족값 합계로 정한 별(1~5)로만 보여준다
+        var FIXED_LV = 50;
         function makeMon(s, lv, boss) {
-          return applyStats({ id: s.id, name: s.name, types: s.types.slice(), lv: lv, boost: 0, boss: !!boss });
+          return applyStats({ id: s.id, name: s.name, types: s.types.slice(), lv: FIXED_LV, boost: 0, boss: !!boss });
         }
         function isBossWave(w) { return w % 10 === 0; }
         // 스테이지: 풀숲 → 바닷가 → 동굴 → 화산 → 설원 (반복)
@@ -1628,11 +1630,11 @@
           if (c < 0xac00 || c > 0xd7a3) return without;
           return (c - 0xac00) % 28 ? withBatchim : without;
         }
-        function calcDamage(move, att, def) {
+        function calcDamage(move, att, def, critRate) {
           var m = DATA.moves[move];
           var mult = eff(m.type, def.types);
           if (mult === 0) return { dmg: 0, mult: 0, crit: false };
-          var crit = Math.random() < 0.1;
+          var crit = Math.random() < (critRate || 0.1);
           // 본가 데미지 공식 (단순화)
           var base = Math.floor(((2 * att.lv / 5 + 2) * m.power * att.atk / def.def) / 50 + 2);
           var stab = att.types.indexOf(m.type) >= 0 ? 1.5 : 1;
@@ -1640,10 +1642,10 @@
           dmg = Math.floor(dmg * Math.pow(1.2, Math.min(3, att.boost || 0)));
           return { dmg: Math.max(1, dmg), mult: mult, crit: crit };
         }
-        // 레벨은 속으로만 쓰고 화면에는 별(1~5개)로 보여준다
-        function starCount(lv) { return lv < 10 ? 1 : Math.min(5, Math.floor(lv / 10) + 1); }
-        function starsHTML(lv) {
-          var n = starCount(lv);
+        // 별 등급은 포켓몬마다 고정 (종족값 합계 HP+공격+방어+스피드): ~240 ★1, ~319 ★2, ~359 ★3, ~399 ★4, 400+ ★5
+        function starCount(id) { var t = bstOf(id); return t >= 400 ? 5 : t >= 360 ? 4 : t >= 320 ? 3 : t >= 241 ? 2 : 1; }
+        function starsHTML(id) {
+          var n = starCount(id);
           return '<span class="x-stars" role="img" aria-label="별 ' + n + '개"><b>' + "★".repeat(n) + "</b><i>" + "☆".repeat(5 - n) + "</i></span>";
         }
         function levelUp(m) {
@@ -1809,7 +1811,7 @@
           s.className = "x-spr x-spr--foe" + (f.boss ? " is-boss" : "");
           setSprite(s, f, false);
           $("foe-name").textContent = f.name;
-          $("foe-lv").innerHTML = starsHTML(f.lv);
+          $("foe-lv").innerHTML = starsHTML(f.id);
           $("foe-power").textContent = "전투력 " + bstOf(f.id);
           renderSpeed();
           $("foe-types").innerHTML = typeChips(f.types);
@@ -1822,7 +1824,7 @@
           s.className = "x-spr x-spr--me" + (enter && !RM ? " is-enter" : "");
           setSprite(s, m, true);
           $("me-name").textContent = m.name;
-          $("me-lv").innerHTML = starsHTML(m.lv);
+          $("me-lv").innerHTML = starsHTML(m.id);
           $("me-power").textContent = "전투력 " + bstOf(m.id);
           renderSpeed();
           $("me-types").innerHTML = typeChips(m.types);
@@ -3562,27 +3564,92 @@
           shuffled(cands).forEach(function (n) { if (n >= 0 && !seen[n] && out.length < 3) { seen[n] = 1; out.push(n); } });
           return out;
         }
-        function mathQuiz() {
-          var a, b, ans, q, wrong, k = Math.random();
-          if (k < 0.34) {
-            // 받아올림 있는 두 자리 + 두 자리 (일의 자리 합 10 이상)
-            do { a = rint(15, 89); b = rint(15, 89); } while ((a % 10) + (b % 10) < 10 || a + b > 150);
-            ans = a + b; q = a + " + " + b + " = ?";
-            wrong = pickWrong(ans, [ans - 10, ans + 10, ans - 1, ans + 1, ans - 9, ans + 9]);
-          } else if (k < 0.67) {
-            // 받아내림 있는 두 자리 − 두 자리 (일의 자리에서 빌려 오기)
-            do { a = rint(31, 99); b = rint(12, a - 5); } while ((a % 10) >= (b % 10));
-            ans = a - b; q = a + " − " + b + " = ?";
-            wrong = pickWrong(ans, [ans + 10, ans - 10, ans + 1, ans - 1, ans + 9, ans - 9]);
-          } else {
-            // 구구단 2~9단
-            a = rint(2, 9); b = rint(2, 9); ans = a * b; q = a + " × " + b + " = ?";
-            wrong = pickWrong(ans, [a * (b + 1), a * (b - 1), (a + 1) * b, (a - 1) * b, ans + 1, ans - 1, ans + 2]);
+        function numQ(q, ans, cands) {
+          return { q: q, ans: String(ans), opts: shuffled([ans].concat(pickWrong(ans, cands))).map(String) };
+        }
+        function txtQ(q, ans, others) {
+          var seen = {}, out = [];
+          seen[ans] = 1;
+          shuffled(others).forEach(function (x) { if (!seen[x] && out.length < 3) { seen[x] = 1; out.push(x); } });
+          return { q: q, ans: ans, opts: shuffled([ans].concat(out)) };
+        }
+        var THINGS = [["사탕", "개"], ["구슬", "개"], ["연필", "자루"], ["몬스터볼", "개"], ["딸기", "개"], ["스티커", "장"]];
+        var QTYPES = [
+          function () { // 받아올림 덧셈
+            var a, b; do { a = rint(15, 89); b = rint(15, 89); } while ((a % 10) + (b % 10) < 10 || a + b > 150);
+            var n = a + b; return numQ(a + " + " + b + " = ?", n, [n - 10, n + 10, n - 1, n + 1, n - 9, n + 9]);
+          },
+          function () { // 받아내림 뺄셈
+            var a, b; do { a = rint(31, 99); b = rint(12, a - 5); } while ((a % 10) >= (b % 10));
+            var n = a - b; return numQ(a + " − " + b + " = ?", n, [n + 10, n - 10, n + 1, n - 1, n + 9, n - 9]);
+          },
+          function () { // 구구단
+            var a = rint(2, 9), b = rint(2, 9), n = a * b;
+            return numQ(a + " × " + b + " = ?", n, [a * (b + 1), a * (b - 1), (a + 1) * b, (a - 1) * b, n + 1, n - 1, n + 2]);
+          },
+          function () { // 세 자리 수 자릿값
+            var h = rint(1, 9), t = rint(1, 9), o = rint(1, 9);
+            while (t === h || t === o) t = rint(1, 9);
+            var n = h * 100 + t * 10 + o;
+            return numQ(n + "에서 십의 자리 숫자 " + t + "의 값은?", t * 10, [t, t * 100, t * 1000, h * 10, o * 10]);
+          },
+          function () { // 세 자리 수 크기 비교
+            var base = rint(2, 9) * 100, xs = [];
+            while (xs.length < 4) { var x = base + rint(0, 99); if (xs.indexOf(x) < 0) xs.push(x); }
+            var big = Math.max.apply(null, xs);
+            return { q: "가장 큰 수는?", ans: String(big), opts: shuffled(xs).map(String) };
+          },
+          function () { // 뛰어 세기
+            var step = [10, 100, 5][rint(0, 2)], st = rint(1, 6) * (step === 100 ? 100 : 10) + (step === 5 ? 0 : rint(0, 9));
+            var n = st + step * 3;
+            return numQ("뛰어 세기: " + st + ", " + (st + step) + ", " + (st + step * 2) + ", ?", n, [n + step, n - 1, n + 1, st + step * 4, n + 10]);
+          },
+          function () { // 시각 읽기
+            var h = rint(1, 12), m = rint(0, 11) * 5, long = m === 0 ? 12 : m / 5;
+            var ans = h + "시" + (m ? " " + m + "분" : "");
+            var w1 = (h % 12 + 1) + "시" + (m ? " " + m + "분" : ""), w2 = h + "시 " + (long) + "분", w3 = long + "시 " + (h * 5 % 60) + "분";
+            var others = [w1, w2, w3, h + "시 " + ((m + 30) % 60 || 30) + "분", (h % 12 + 1) + "시 " + ((m + 30) % 60 || 30) + "분", h + "시 " + ((m + 10) % 60 || 10) + "분"];
+            return txtQ("🕒 짧은바늘 " + h + (m >= 30 ? "과 " + (h % 12 + 1) + " 사이" : m ? "을 조금 지남" : "") + ", 긴바늘 " + long + " → 몇 시 몇 분?", ans, others);
+          },
+          function () { // 시간 더하기
+            var h = rint(1, 10), m = rint(0, 5) * 5, add = [15, 20, 30, 40, 45][rint(0, 4)];
+            var t = h * 60 + m + add, ans = Math.floor(t / 60) + "시 " + (t % 60) + "분";
+            var w = [t - 10, t + 10, t + 60, t - 5].map(function (x) { return Math.floor(x / 60) + "시 " + (x % 60) + "분"; }).filter(function (x) { return x !== ans; });
+            return txtQ(h + "시 " + m + "분에서 " + add + "분 뒤는?", ans, w);
+          },
+          function () { // 길이 단위
+            var mm = rint(1, 3), cm = rint(1, 9) * 10 + rint(0, 9), n = mm * 100 + cm;
+            return numQ(mm + "m " + cm + "cm는 몇 cm?", n, [mm * 10 + cm, n + 10, n - 10, mm * 1000 + cm, n + 100]);
+          },
+          function () { // 문장제: 곱셈
+            var th = THINGS[rint(0, THINGS.length - 1)], a = rint(3, 9), b = rint(2, 6), n = a * b;
+            return numQ(th[0] + josa(th[0], "이", "가") + " 한 봉지에 " + a + th[1] + "씩 " + b + "봉지 있어요. 모두 몇 " + th[1] + "?", n, [a + b, n + a, n - a, n + 1, n - 1]);
+          },
+          function () { // 문장제: 덧셈/뺄셈
+            var th = THINGS[rint(0, THINGS.length - 1)], a = rint(25, 60), b = rint(12, 24), give = Math.random() < 0.5;
+            var n = give ? a - b : a + b;
+            return numQ(th[0] + " " + a + th[1] + (give ? "에서 친구에게 " + b + th[1] + " 줬어요. 남은 건?" : "에 " + b + th[1] + " 더 받았어요. 모두 몇 " + th[1] + "?"), n, [give ? a + b : a - b, n + 10, n - 10, n + 1, n - 1]);
+          },
+          function () { // 짝수 홀수
+            var even = Math.random() < 0.5, xs = [], ans;
+            while (xs.length < 3) { var x = rint(10, 99); if (x % 2 === (even ? 1 : 0) && xs.indexOf(x) < 0) xs.push(x); }
+            do { ans = rint(10, 99); } while (ans % 2 !== (even ? 0 : 1));
+            return { q: (even ? "짝수" : "홀수") + "는 어느 것?", ans: String(ans), opts: shuffled(xs.concat([ans])).map(String) };
           }
-          return { q: q, ans: String(ans), opts: shuffled([ans].concat(wrong)).map(String) };
+        ];
+        var qBag = [];
+        function mathQuiz() {
+          if (!qBag.length) qBag = shuffled(QTYPES.map(function (f, k) { return k; }));
+          return QTYPES[qBag.pop()]();
         }
         function wordQuiz() {
           var four = shuffled(WORDS).slice(0, 4), w = four[0], toKo = Math.random() < 0.5;
+          if (Math.random() < 0.34) {
+            // 철자: 빠진 글자 고르기
+            var word = w[1], pos = rint(0, word.length - 1), ch = word[pos];
+            var letters = "abcdefghilmnoprstuwy".split("").filter(function (c) { return c !== ch; });
+            return { q: w[0] + " " + w[2] + ": " + word.slice(0, pos) + "_" + word.slice(pos + 1), ans: ch, opts: shuffled([ch].concat(shuffled(letters).slice(0, 3))) };
+          }
           var col = toKo ? 2 : 1;
           return {
             // 영어 → 한글은 그림 없이 단어만 (그림 보고 맞히지 않게)
@@ -3595,7 +3662,7 @@
           document.querySelectorAll(".js-qcount").forEach(function (el) { el.textContent = String(state.quizRight); });
         }
         // 맞히면 true, 틀리면 false
-        function askQuiz() {
+        function askQuiz(okText) {
           return new Promise(function (resolve) {
             var Q = state.quizMath ? mathQuiz() : wordQuiz();
             state.quizMath = !state.quizMath;
@@ -3618,7 +3685,7 @@
                   else if (c === b) c.classList.add("is-wrong");
                 });
                 res.className = "x-quiz__res " + (ok ? "is-right" : "is-wrong");
-                res.textContent = ok ? "정답! 필살기 파워 ×1.5" : "아쉬워! 정답은 " + Q.ans;
+                res.textContent = ok ? (okText || "정답!") : "아쉬워! 정답은 " + Q.ans;
                 if (ok) { state.quizRight += 1; paintQuizCount(); sfx("heal"); }
                 setTimeout(function () { ov.hidden = true; resolve(ok); }, ok ? 1100 : 1500);
               });
@@ -3638,11 +3705,15 @@
 
           var mv = DATA.moves[move];
           // 플레이어 기술만: 연타 게이지로 위력 ×1.0~×1.5
-          var tapMul = 1, quizMul = 1;
+          var tapMul = 1, quizMul = 1, critRate = 0.1, critUp = false;
           if (isPlayer) {
-            // 필살기(SIG) 또는 위력 90 이상: 퀴즈를 맞히면 ×1.5
-            if (state.quiz && (hasSig(move) || (mv.power || 0) >= 90)) {
-              if (await askQuiz()) quizMul = 1.5;
+            // 필살기(SIG) 또는 위력 90 이상: 항상 문제, 맞히면 위력 ×1.5
+            // 기본 공격: 40% 확률로 문제, 맞히면 급소 확률 10% → 50%. 나머지는 문제 없이 바로 공격
+            var strong = hasSig(move) || (mv.power || 0) >= 90;
+            if (state.quiz && strong) {
+              if (await askQuiz("정답! 필살기 파워 ×1.5")) quizMul = 1.5;
+            } else if (state.quiz && Math.random() < 0.4) {
+              if (await askQuiz("정답! 급소 확률 UP")) { critRate = 0.5; critUp = true; }
             }
             var e0 = eff(mv.type, def.types);
             var tt = DATA.types[mv.type] || {};
@@ -3654,7 +3725,7 @@
               hintCls: e0 >= 2 ? "is-good" : e0 === 0 ? "is-none" : e0 < 1 ? "is-bad" : "",
               btn: "공격!",
               secs: 4,
-              bonus: function (f) { return "연타 보너스 " + fmtMul(1 + 0.5 * f) + (quizMul > 1 ? " · 문제 ×1.5" : ""); }
+              bonus: function (f) { return "연타 보너스 " + fmtMul(1 + 0.5 * f) + (quizMul > 1 ? " · 문제 ×1.5" : critUp ? " · 급소 UP" : ""); }
             });
             tapMul = 1 + 0.5 * tf;
           }
@@ -3668,7 +3739,7 @@
           }
           await playMove(attSpr, defSpr, move, isPlayer);
 
-          var r = calcDamage(move, att, def);
+          var r = calcDamage(move, att, def, critRate);
           if (isPlayer && r.mult > 0 && tapMul * quizMul > 1) r.dmg = Math.max(1, Math.floor(r.dmg * tapMul * quizMul));
           if (r.mult === 0) {
             await say("효과가 없는 것 같다…", { wait: 800 });
@@ -3761,7 +3832,7 @@
             if (i === state.active || m.hp <= 0) return;
             var b = document.createElement("button");
             b.className = "x-mon";
-            b.innerHTML = monCard(m, '<span class="x-mon__hp">' + starsHTML(m.lv) + " · HP " + m.hp + "/" + m.max + "</span>");
+            b.innerHTML = monCard(m, '<span class="x-mon__hp">' + starsHTML(m.id) + " · HP " + m.hp + "/" + m.max + "</span>");
             b.addEventListener("click", function () { switchTo(i, forced); });
             box.appendChild(b);
           });
@@ -3781,7 +3852,7 @@
             state.team.forEach(function (m, i) {
               var b = document.createElement("button");
               b.className = "x-mon";
-              b.innerHTML = monCard(m, '<span class="x-mon__hp">' + starsHTML(m.lv) + " · HP " + m.hp + "/" + m.max + "</span>");
+              b.innerHTML = monCard(m, '<span class="x-mon__hp">' + starsHTML(m.id) + " · HP " + m.hp + "/" + m.max + "</span>");
               b.addEventListener("click", function () { done(i); });
               box.appendChild(b);
             });
@@ -3820,7 +3891,7 @@
             ring.appendChild(img);
             img.src = chain[0];
             $("disc-title").textContent = mon.name + " 디스크";
-            $("disc-meta").innerHTML = starsHTML(mon.lv) + typeChips(mon.types);
+            $("disc-meta").innerHTML = starsHTML(mon.id) + typeChips(mon.types);
             if (!RM) replay(ring, "x-disc__ring");
             var ov = $("ov-disc"), btn = $("btn-disc");
             var done = function () { btn.removeEventListener("click", done); ov.hidden = true; resolve(); };
@@ -3901,9 +3972,8 @@
             await showDisc(foe);
             var dup = state.team.filter(function (m) { return m.id === foe.id; })[0];
             if (dup) {
-              dup.lv += 2;
-              applyStats(dup);
-              state.caughtMsg = dup.name + josa(dup.name, "이", "가") + " 더 강해졌다!";
+              dup.hp = dup.max;
+              state.caughtMsg = "이미 팀에 있어서 " + dup.name + josa(dup.name, "이", "가") + " HP를 회복했다!";
               await say(state.caughtMsg, { big: true, wait: 800 });
             } else if (state.team.length < 6) {
               state.team.push(makeMon(foe, foe.lv, false));
@@ -3966,15 +4036,10 @@
             replay($("spr-me"), "is-enter");
             await say(me.name + "의 공격이 올랐다! (×1.2)", { big: true, wait: 600 });
           } else {
-            var msg = levelUp(me);
-            sfx("win");
-            $("me-lv").innerHTML = starsHTML(me.lv);
-            renderSpeed();
+            me.def = Math.round(me.def * 1.2);
+            sfx("super");
             starBurst($("spr-me"));
-            if (me.starUp) setTimeout(function () { starBurst($("spr-me")); }, 350);
-            await animateHp($("me-bar"), $("me-hp"), from, me.hp, me.max);
-            await say(msg, { big: true, wait: 600 });
-            for (var li = 0; li < (me.learned || []).length; li++) { sfx("heal"); await say(me.learned[li], { big: true, wait: 900 }); }
+            await say(me.name + "의 방어가 올랐다! (×1.2)", { big: true, wait: 600 });
           }
           var res = await foeTurn();
           if (res) return;
@@ -4032,10 +4097,7 @@
           } else if (isWin) {
             state.wins += 1;
             var me = state.team[state.active];
-            if (state.wins % 2 === 0) {
-              lvMsg = levelUp(me);
-              if (me.learned && me.learned.length) lvMsg += " " + me.learned.join(" ");
-            }
+
             if (clear) {
               state.team.forEach(function (m) { m.hp = m.max; });
               title.textContent = "스테이지 클리어!";
