@@ -257,3 +257,11 @@ body.dashboard-refresh.selected-phone.reference-home-ready #cardChores .referenc
 body.dashboard-refresh.selected-phone.reference-home-ready #cardChores #choreSub{font-size:12px!important;position:static!important;display:block!important}
 body.dashboard-refresh.selected-phone.reference-home-ready #cardChores .reference-mission-headline>.width-access-tools{display:none!important}
 body.dashboard-refresh.selected-phone.reference-home-ready #cardChores>.card-head button{height:30px!important}
+
+/* Wish list: larger, higher-contrast price and remaining-points text (user request 2026-12-05 16:19). */
+body.dashboard-refresh.reference-home-ready .selected-lower #wishList .wish-need{font-size:14px!important;line-height:18px!important;color:#4a3b26!important;font-weight:900!important}
+body.dashboard-refresh.reference-home-ready .selected-lower #wishList .wish-state{font-size:13px!important;line-height:17px!important;color:#4a3b26!important;font-weight:800!important;letter-spacing:0!important;word-break:keep-all!important;overflow-wrap:normal!important}
+body.dashboard-refresh.reference-home-ready .selected-lower #wishList .wish-item.now .wish-state{color:#0b6b50!important}
+body.dashboard-refresh.reference-home-ready .selected-lower #wishList .wish-item.bought .wish-state{color:#5b3fa8!important}
+body.dashboard-refresh.selected-phone.reference-home-ready .selected-lower #wishList .wish-need{font-size:15px!important}
+body.dashboard-refresh.selected-phone.reference-home-ready .selected-lower #wishList .wish-state{font-size:14px!important;line-height:19px!important}
