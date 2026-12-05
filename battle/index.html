@@ -1210,7 +1210,7 @@
           <div>
             <h2>내 포켓몬</h2>
             <p class="x-count" id="pick-count">같이 싸울 포켓몬을 3마리까지 골라줘</p>
-            <p class="x-sample">샘플: 실제로는 가족보드에서 잡은 포켓몬이 나와요</p>
+            <p class="x-sample">🐾 놀이방에 있는 포켓몬만 데려갈 수 있어요</p>
           </div>
           <input class="x-search" id="search" type="search" placeholder="이름이나 번호로 찾기" aria-label="포켓몬 이름이나 번호로 찾기" autocomplete="off" />
           <div class="x-grid" id="collection"></div>
@@ -1282,7 +1282,7 @@
             <div class="x-tools">
               <button class="x-btn x-hint" id="btn-hint" aria-pressed="true" aria-label="상성 힌트 켜짐" title="상성 힌트 켜짐"><span class="x-ti" aria-hidden="true">💡</span><span class="x-tl"> 상성 힌트 켜짐</span></button>
               <button class="x-btn x-hint" id="btn-easy" aria-pressed="false" aria-label="연타 쉽게 꺼짐" title="연타 쉽게 꺼짐"><span class="x-ti" aria-hidden="true">👆</span><span class="x-tl"> 연타 쉽게 꺼짐</span></button>
-              <button class="x-btn x-hint" id="btn-quiz" aria-pressed="true" aria-label="문제 켜짐" title="문제 켜짐"><span class="x-ti" aria-hidden="true">📚</span><span class="x-tl"> 문제 켜짐</span></button>
+              <button class="x-btn x-hint" id="btn-zoom" aria-label="화면 크기 100%" title="화면 크기 바꾸기"><span class="x-ti" aria-hidden="true">🔍</span><span class="x-tl" id="zoom-txt"> 100%</span></button>
               <a class="x-btn x-hint" id="btn-home" href="../" aria-label="보드로 돌아가기" title="보드로 돌아가기" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center"><span class="x-ti" aria-hidden="true">🏠</span><span class="x-tl"> 보드로</span></a>
             </div>
           </div>
@@ -1458,7 +1458,14 @@
           for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
           return a;
         }
-        DATA.collection = shuffled(ALL).slice(0, 24);
+        // 놀이방에 있는 포켓몬만 (가족보드가 같은 기기에 남긴 목록)
+        DATA.collection = (function () {
+          var ids = [];
+          try { ids = JSON.parse(localStorage.getItem("family-dashboard:playroom") || "[]"); } catch (e) { ids = []; }
+          return (Array.isArray(ids) ? ids : []).map(function (id) { return SPECIES[id] || SPECIES[String(id)]; }).filter(function (s) {
+            return s && s.types && s.types.length && s.types.every(function (t) { return DATA.types[t]; });
+          });
+        })();
         // 야생 만남: 메가·폼 등 대체 형태(id > 10000)는 제외
         var WILD = ALL.filter(function (s) { return Number(s.id) <= 10000; });
         var BIOME_POOLS = [
@@ -1688,7 +1695,7 @@
           q = q.trim();
           if (!q) return DATA.collection;
           var n = /^\d+$/.test(q) ? parseInt(q, 10) : null;
-          return ALL.filter(function (s) {
+          return DATA.collection.filter(function (s) {
             return n !== null ? String(s.id).indexOf(String(n)) === 0 : s.name.indexOf(q) >= 0;
           }).sort(function (a, b) { return n !== null && a.id === n ? -1 : n !== null && b.id === n ? 1 : a.id - b.id; }).slice(0, 24);
         }
@@ -1776,7 +1783,8 @@
           var box = $("collection");
           box.innerHTML = "";
           var list = searchMons($("search").value);
-          if (!list.length) box.innerHTML = '<p class="x-count">찾는 포켓몬이 없어요</p>';
+          if (!list.length) box.innerHTML = DATA.collection.length ? '<p class="x-count">찾는 포켓몬이 없어요</p>' :
+            '<p class="x-count">놀이방에 포켓몬이 아직 없어요. 보드에서 미션을 끝내 포켓몬을 만나면 같이 모험할 수 있어요! (보드를 한 번 열면 놀이방 친구가 여기 나와요)</p>';
           list.forEach(function (mon) {
             var idx = state.picked.indexOf(mon.id);
             var b = document.createElement("button");
@@ -1852,7 +1860,7 @@
           $("menu").classList.toggle("x-hidden", state.view !== "menu");
           $("sub").classList.toggle("x-hidden", state.view === "menu");
           $("cmd").classList.toggle("is-fight", state.view !== "menu");
-          ["btn-fight", "btn-bag", "btn-run", "btn-back"].forEach(function (id) { $(id).disabled = state.busy; });
+          ["btn-fight", "btn-bag", "btn-back"].forEach(function (id) { $(id).disabled = state.busy; });
           $("btn-switch").disabled = state.busy || aliveOthers().length === 0;
           updateCatchHint();
           var box = $("moves");
@@ -4260,10 +4268,24 @@
           state.easy = !state.easy;
           setTool(this, state.easy, "👆", state.easy ? "연타 쉽게 켜짐 (10번)" : "연타 쉽게 꺼짐");
         });
-        $("btn-quiz").addEventListener("click", function () {
-          state.quiz = !state.quiz;
-          setTool(this, state.quiz, "📚", state.quiz ? "문제 켜짐" : "문제 꺼짐");
-        });
+        // 화면 크기: 누를 때마다 70 → 80 → 90 → 100 → 115 → 130% (이 기기에 기억)
+        (function () {
+          var Z = [70, 80, 90, 100, 115, 130], cur = 100;
+          try { cur = parseInt(localStorage.getItem("battle:zoom") || "100", 10) || 100; } catch (e) {}
+          function apply() {
+            document.documentElement.style.zoom = cur === 100 ? "" : String(cur / 100);
+            var t = $("zoom-txt"); if (t) t.textContent = " " + cur + "%";
+            var b = $("btn-zoom"); if (b) b.setAttribute("aria-label", "화면 크기 " + cur + "%");
+            try { window.dispatchEvent(new Event("resize")); } catch (e) {}
+          }
+          $("btn-zoom").addEventListener("click", function () {
+            var k = Z.indexOf(cur);
+            cur = Z[(k + 1) % Z.length];
+            try { localStorage.setItem("battle:zoom", String(cur)); } catch (e) {}
+            apply();
+          });
+          apply();
+        })();
         // 도구 버튼: 아이콘 + 글자(낮은 가로에서는 글자를 숨기고 aria-label/title로 알린다)
         function setTool(b, on, icon, label) {
           b.setAttribute("aria-pressed", on ? "true" : "false");

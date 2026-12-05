@@ -2541,6 +2541,8 @@
     const caught = caughtMap();
     Object.keys(caught).sort((a, b) => String(caught[b] || '').localeCompare(String(caught[a] || '')))
       .forEach((k) => add(k, '', ''));
+    // ⚔️ 모험(battle/)은 놀이방 친구만 데려갈 수 있어요 — 같은 기기에서 읽도록 전체 목록을 남겨 둡니다
+    try { localStorage.setItem('family-dashboard:playroom', JSON.stringify(out.map((m) => m.id))); } catch (e) { /* noop */ }
     // 좁은 화면(폰)에서는 친구가 답답하지 않게 6마리까지만
     return out.slice(0, (typeof window !== 'undefined' && window.innerWidth < 720) ? 6 : PLAY_MAX);
   }
