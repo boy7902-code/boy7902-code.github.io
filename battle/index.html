@@ -2347,7 +2347,7 @@
         function closeSwitch() { $("ov-switch").hidden = true; }
 
         // 가방: 아이템 (턴을 쓴다)
-        // 몬스터볼: 잡기 확률 = 30% + 60% × (1 − HP/최대HP)
+        // 몬스터볼: 잡기 확률 = 26.25% + 52.5% × (1 − HP/최대HP)  (기존 30% + 60%의 ×0.875)
         async function throwBall() {
           if (state.busy || state.over) return;
           var foe = state.foe;
@@ -2363,7 +2363,7 @@
           if (!(state.bag.ball > 0)) return;
           state.bag.ball -= 1;
           setBusy(true);
-          var caught = Math.random() < 0.3 + 0.6 * (1 - foe.hp / foe.max);
+          var caught = Math.random() < 0.2625 + 0.525 * (1 - foe.hp / foe.max);
           var wobbles = caught ? 3 : 1 + Math.floor(Math.random() * 2);
           var field = $("field");
           var sprFoe = $("spr-foe");
