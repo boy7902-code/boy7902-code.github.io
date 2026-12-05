@@ -39,7 +39,7 @@
   $('#weatherDetailsBtn').textContent='날씨 상세';
   const count=Number(($('#readingProgress').textContent.match(/\d+/)||[])[0]||0);
   caption.textContent=count<10?`${10-count}개 더 모으면 +1P`:'도장 완성';
-  $('.width-access-tools').querySelector('span').textContent='포인트 높은 순 · 동점은 조기보너스 먼저 · 완료는 맨 뒤';
+  $('.width-access-tools').querySelector('span').textContent='포인트 높은 순';
  }
  function queue(){if(!queued){queued=true;requestAnimationFrame(update);}}
  const obs=new MutationObserver(queue);['#choreList','#wChips','#outfitSuggestions','#readingProgress','#mainGrid'].forEach(s=>obs.observe($(s),{childList:true,subtree:true,characterData:true,attributes:s==='#mainGrid',attributeFilter:s==='#mainGrid'?['hidden']:undefined}));
