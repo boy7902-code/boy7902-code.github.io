@@ -443,3 +443,16 @@ body.dashboard-refresh.selected-dashboard #cardChores .chore.special-mission-car
   color: #fdf4ff;
   box-shadow: 0 6px 16px rgba(126,34,206,.3);
 }
+
+/* 비밀 미개봉 카드: 포켓몬 대신 알 (2026-12-05, 사용자 지시) · 알약과 수정/삭제 버튼 겹침 방지 */
+body.dashboard-refresh #cardChores .chore.special-mission-card .mission-art.mission-egg{display:inline-block;width:58px!important;height:74px!important;margin:0 auto;border:3px solid #c9a8e8;border-radius:52% 48% 48% 48%/65% 65% 38% 38%;background:radial-gradient(ellipse at 30% 65%,#c084fc 0 15%,transparent 16%),radial-gradient(ellipse at 70% 40%,#c084fc 0 14%,transparent 15%),#fbf5ff;transform:rotate(-7deg);justify-self:center;align-self:center;}
+@media(max-width:767px){
+body.dashboard-refresh #cardChores .chore.special-mission-card .mission-art.mission-egg{width:84px!important;height:108px!important;}
+body.dashboard-refresh #cardChores .chore.special-mission-card,body.dashboard-refresh #cardChores .chore.secret-mission-card{padding-bottom:46px!important;}
+}
+@media(min-width:768px) and (max-width:1023px){
+body.dashboard-refresh #cardChores .chore.special-mission-card,body.dashboard-refresh #cardChores .chore.secret-mission-card{padding-bottom:44px!important;}
+}
+@media(min-width:1024px) and (orientation:landscape){
+body.dashboard-refresh #cardChores .chore.special-mission-card,body.dashboard-refresh #cardChores .chore.secret-mission-card{padding-bottom:40px!important;}
+}
