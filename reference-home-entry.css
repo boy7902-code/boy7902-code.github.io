@@ -265,3 +265,7 @@ body.dashboard-refresh.reference-home-ready .selected-lower #wishList .wish-item
 body.dashboard-refresh.reference-home-ready .selected-lower #wishList .wish-item.bought .wish-state{color:#5b3fa8!important}
 body.dashboard-refresh.selected-phone.reference-home-ready .selected-lower #wishList .wish-need{font-size:15px!important}
 body.dashboard-refresh.selected-phone.reference-home-ready .selected-lower #wishList .wish-state{font-size:14px!important;line-height:19px!important}
+
+/* Mission card due chip: wrap instead of clipping with an ellipsis (user request 2026-12-05 16:24). */
+body.dashboard-refresh.reference-home-ready #cardChores .chore-meta .due-chip{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;flex-wrap:wrap!important;height:auto!important;max-width:100%!important;line-height:1.35!important;word-break:keep-all!important;text-align:left!important}
+body.dashboard-refresh.reference-home-ready #cardChores .chore-meta .due-chip .dc-long{white-space:normal!important}
