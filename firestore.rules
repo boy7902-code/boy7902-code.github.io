@@ -143,7 +143,7 @@ service cloud.firestore {
     function childSpecialMissionCreate(missionId) {
       let d = request.resource.data;
       return d.keys().hasAll(['id', 'title', 'points', 'due', 'weekendDue', 'bonus', 'member', 'days',
-                              'special', 'specialSealed', 'specialDate', 'specialPolicyVersion', 'artSpecies', 'specialDue'])
+                              'special', 'specialDate', 'specialPolicyVersion', 'artSpecies', 'specialDue'])
         && d.keys().hasOnly(['id', 'title', 'points', 'due', 'weekendDue', 'bonus', 'member', 'days',
                              'special', 'specialSealed', 'secret', 'specialDate', 'specialPolicyVersion', 'artSpecies', 'specialDue', 'updatedAt'])
         && d.id == missionId
@@ -152,13 +152,15 @@ service cloud.firestore {
         && d.due == '' && d.weekendDue == '' && d.bonus == 0
         && d.member == 'm3'
         && d.days is list && d.days.size() == 1
-        && d.special == true && d.specialSealed == true
-        && (!('secret' in d) || d.secret == true)
+        && d.special == true
         && d.specialDate is string && isTodayKst(d.specialDate)
-        && d.specialPolicyVersion == 'special-mission-20261127-sealed-v1'
         && d.artSpecies is int && d.artSpecies >= 0 && d.artSpecies <= 2000
         && dueOk(d.specialDue)
-        && (!('updatedAt' in d) || d.updatedAt == request.time);
+        && (!('updatedAt' in d) || d.updatedAt == request.time)
+        // 봉인된 특별 미션(점수는 앱이 무작위로 확정) 또는 비밀 미션(점수는 부모가 고름) 둘 중 하나
+        && ((d.get('specialSealed', false) == true && d.specialPolicyVersion == 'special-mission-20261127-sealed-v1'
+              && (!('secret' in d) || d.secret == true))
+            || (!('specialSealed' in d) && d.get('secret', false) == true && d.specialPolicyVersion == ''));
     }
 
     function missionShape() {
