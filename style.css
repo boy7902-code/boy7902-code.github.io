@@ -2836,31 +2836,6 @@ html[data-theme="dark"] .mbtn.ev { color: #c9b8ff; }
 .log-row.bonus { background: linear-gradient(90deg, rgba(255, 193, 77, .18), transparent); border-radius: 8px; }
 .log-badge.bonus { background: var(--amber-soft); color: #a06a00; }
 
-/* ---------------- 🎁 비밀 미션 상자 (아이 화면) ---------------- */
-.secret-box {
-  display: flex; align-items: center; gap: 8px; width: 100%;
-  padding: 6px 10px; border-radius: 13px; border: 0; cursor: pointer;
-  color: #3b0764;
-  background: linear-gradient(120deg, #e9d5ff, #c084fc 45%, #a855f7);
-  box-shadow: 0 0 0 0 rgba(168, 85, 247, .7);
-  animation: secretGlow 2.4s ease-in-out infinite;
-}
-.secret-box[hidden] { display: none; }
-.secret-box .sk-ico { font-size: 22px; animation: secretWiggle 1.6s ease-in-out infinite; }
-.secret-box .sk-title { font-size: 13.5px; font-weight: 900; letter-spacing: -.02em; }
-.secret-box .sk-go { margin-left: auto; font-size: 10.5px; font-weight: 800; opacity: .8; }
-@keyframes secretGlow {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(168, 85, 247, .55); }
-  50% { box-shadow: 0 0 0 6px rgba(255, 193, 77, 0); }
-}
-@keyframes secretWiggle { 0%, 100% { transform: rotate(-7deg) scale(1); } 50% { transform: rotate(7deg) scale(1.08); } }
-@media (min-width: 1024px) {
-  .secret-box { padding: 4px 9px; }
-  .secret-box .sk-ico { font-size: 20px; }
-  .secret-box .sk-title { font-size: 12.5px; }
-  .secret-box .sk-go { font-size: 9.5px; }
-}
-
 /* ---------------- 🎪 이벤트 센터 ---------------- */
 .ev-modal { display: flex; flex-direction: column; max-height: 92vh; padding: 14px 16px 10px; }
 .ev-modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
@@ -2893,19 +2868,6 @@ html[data-theme="dark"] .mbtn.ev { color: #c9b8ff; }
 
 
 
-
-.ev-secret {
-  display: flex; align-items: center; gap: 10px; padding: 9px 11px; border-radius: 13px;
-  background: linear-gradient(120deg, rgba(192, 132, 252, .22), rgba(168, 85, 247, .12));
-  border: 1px solid rgba(168, 85, 247, .45);
-}
-.ev-secret.opened { background: linear-gradient(120deg, rgba(168, 85, 247, .26), rgba(126, 34, 206, .15)); border-color: rgba(126, 34, 206, .5); }
-.ev-secret.done { background: var(--mint-soft); border-color: transparent; }
-.ev-secret .es-ico { font-size: 28px; }
-.ev-secret .es-txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.ev-secret .es-txt b { font-size: 13.5px; }
-.ev-secret .es-txt span { font-size: 11px; color: var(--text-2); }
-.ev-secret .es-acts { margin-left: auto; display: flex; gap: 4px; }
 
 .ev-gacha { display: flex; align-items: center; gap: 10px; }
 .gacha-wheel {
