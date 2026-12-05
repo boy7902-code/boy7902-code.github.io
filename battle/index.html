@@ -500,8 +500,10 @@
       .x-tap__hint.is-good { color: #d4561f; }
       .x-tap__hint.is-bad, .x-tap__hint.is-none { color: #6a6380; }
       .x-tap__hint:empty { display: none; }
-      .x-tap__gauge { height: 30px; border: 3px solid #1f1b2e; border-radius: 999px; background: #e9e5d2; overflow: hidden; }
-      .x-tap__fill { height: 100%; width: 0; background: linear-gradient(90deg, #ffd23f, #f3961d 60%, #e83b3b); transition: width 0.08s; }
+      .x-tap__gauge { position: relative; height: 30px; border: 3px solid #1f1b2e; border-radius: 999px; background: #e9e5d2; overflow: hidden; }
+      .x-tap__zone { position: absolute; top: 0; bottom: 0; background: #ffd23f; border-left: 3px solid #1f1b2e; border-right: 3px solid #1f1b2e; }
+      .x-tap__fill { position: relative; z-index: 1; opacity: 0.85; }
+      .x-tap__fill { height: 100%; width: 0; background: linear-gradient(90deg, #ffd23f, #f3961d 60%, #e83b3b); }
       .x-tap__fill.is-full { animation: x-tapglow 0.45s ease-in-out infinite alternate; }
       @keyframes x-tapglow { to { filter: brightness(1.25) saturate(1.2); } }
       .x-tap__row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 14px; font-size: 20px; }
@@ -1274,8 +1276,8 @@
                 <div class="x-tap__info">
                   <p class="x-tap__name" id="tap-name"></p>
                   <p class="x-tap__hint" id="tap-hint"></p>
-                  <div class="x-tap__gauge" id="tap-gauge" role="progressbar" aria-label="연타 게이지" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="x-tap__fill" id="tap-fill"></div></div>
-                  <p class="x-tap__row"><span>연타 <b id="tap-count">0 / 20</b></span><span class="x-tap__time">남은 시간 <b id="tap-time">4.0초</b></span></p>
+                  <div class="x-tap__gauge" id="tap-gauge" role="progressbar" aria-label="타이밍 게이지" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="x-tap__fill" id="tap-fill"></div></div>
+                  <p class="x-tap__row"><span><b id="tap-count">꾹 누르고 있어!</b></span><span class="x-tap__time">남은 시간 <b id="tap-time">4.0초</b></span></p>
                   <p class="x-tap__live" id="tap-live" aria-live="polite"></p>
                   <p class="x-tap__bonus" id="tap-bonus" aria-live="assertive"></p>
                 </div>
@@ -1284,7 +1286,7 @@
             </div>
             <div class="x-tools">
               <button class="x-btn x-hint" id="btn-hint" aria-pressed="true" aria-label="상성 힌트 켜짐" title="상성 힌트 켜짐"><span class="x-ti" aria-hidden="true">💡</span><span class="x-tl"> 상성 힌트 켜짐</span></button>
-              <button class="x-btn x-hint" id="btn-easy" aria-pressed="false" aria-label="연타 쉽게 꺼짐" title="연타 쉽게 꺼짐"><span class="x-ti" aria-hidden="true">👆</span><span class="x-tl"> 연타 쉽게 꺼짐</span></button>
+              <button class="x-btn x-hint" id="btn-easy" aria-pressed="false" aria-label="타이밍 쉽게 꺼짐" title="타이밍 쉽게 꺼짐"><span class="x-ti" aria-hidden="true">👆</span><span class="x-tl"> 타이밍 쉽게 꺼짐</span></button>
               <button class="x-btn x-hint" id="btn-zoom" aria-label="화면 크기 100%" title="화면 크기 바꾸기"><span class="x-ti" aria-hidden="true">🔍</span><span class="x-tl" id="zoom-txt"> 100%</span></button>
               <a class="x-btn x-hint" id="btn-home" href="../" aria-label="보드로 돌아가기" title="보드로 돌아가기" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center"><span class="x-ti" aria-hidden="true">🏠</span><span class="x-tl"> 보드로</span></a>
             </div>
@@ -1493,7 +1495,7 @@
           wins: 0,
           best: 0, // 최고 기록 (이번 접속 동안만)
           sound: true,
-          easy: false, // 연타 쉽게: 10번이면 가득
+          easy: false, // 타이밍 쉽게: 10번이면 가득
           quiz: true, // 필살기 퀴즈
           quizRight: 0, // 오늘 맞힌 문제 (메모리만)
           quizMath: Math.random() < 0.5 // 다음 문제가 수학인지 (번갈아)
@@ -1640,7 +1642,8 @@
           if (c < 0xac00 || c > 0xd7a3) return without;
           return (c - 0xac00) % 28 ? withBatchim : without;
         }
-        function calcDamage(move, att, def, critRate) {
+        // 배율은 모두 곱하되 합쳐서 최대 ×2.5, 한 방 데미지는 상대 최대 HP의 절반까지 (한 방에 끝나지 않게)
+        function calcDamage(move, att, def, critRate, extra) {
           var m = DATA.moves[move];
           var mult = eff(m.type, def.types);
           if (mult === 0) return { dmg: 0, mult: 0, crit: false };
@@ -1648,8 +1651,9 @@
           // 본가 데미지 공식 (단순화)
           var base = Math.floor(((2 * att.lv / 5 + 2) * m.power * att.atk / def.def) / 50 + 2);
           var stab = att.types.indexOf(m.type) >= 0 ? 1.5 : 1;
-          var dmg = base * stab * mult * (0.85 + Math.random() * 0.15) * (crit ? 1.5 : 1);
-          dmg = Math.floor(dmg * Math.pow(1.2, Math.min(3, att.boost || 0)));
+          var total = stab * mult * (crit ? 1.5 : 1) * Math.pow(1.2, Math.min(3, att.boost || 0)) * (extra || 1);
+          var dmg = Math.floor(base * Math.min(2.5, total) * (0.85 + Math.random() * 0.15));
+          dmg = Math.min(dmg, Math.ceil(def.max * 0.5));
           return { dmg: Math.max(1, dmg), mult: mult, crit: crit };
         }
         // 별 등급은 포켓몬마다 고정 (종족값 합계 HP+공격+방어+스피드): ~240 ★1, ~319 ★2, ~359 ★3, ~399 ★4, 400+ ★5
@@ -3483,11 +3487,18 @@
         // ---------- FLOW ----------
         // 한 번의 공격. 쓰러지면 true
         // 연타 게이지: 시간 동안 누른 횟수로 0~1을 돌려준다 (버튼·겹창 어디든 pointerdown, 키보드는 Space/Enter)
+        // 타이밍 게이지: 버튼을 꾹 누르면 게이지가 오르내리고, 노란 칸에서 손을 떼면 1에 가까운 값을 돌려준다
         function tapGauge(o) {
           return new Promise(function (resolve) {
-            var need = state.easy ? 10 : 20;
-            var box = $("tap"), btn = $("tap-btn"), fillEl = $("tap-fill");
-            var taps = 0, done = false, end = performance.now() + o.secs * 1000, timer;
+            var box = $("tap"), btn = $("tap-btn"), fillEl = $("tap-fill"), gauge = $("tap-gauge");
+            var zw = state.easy ? 0.24 : 0.16;
+            var z0 = 0.55 + Math.random() * (0.95 - zw - 0.55);
+            var zone = gauge.querySelector(".x-tap__zone");
+            if (!zone) { zone = document.createElement("div"); zone.className = "x-tap__zone"; gauge.insertBefore(zone, fillEl); }
+            zone.style.left = z0 * 100 + "%";
+            zone.style.width = zw * 100 + "%";
+            var period = state.easy ? 1600 : 1200; // 0→끝까지 가는 시간(ms), 끝에 닿으면 다시 내려옴
+            var holding = false, done = false, t0 = 0, pos = 0, end = performance.now() + o.secs * 1000, timer, raf;
             var nameEl = $("tap-name");
             nameEl.textContent = o.title;
             nameEl.style.setProperty("--c", o.color || "#e83b3b");
@@ -3497,49 +3508,77 @@
             $("tap-bonus").textContent = "";
             btn.textContent = o.btn;
             btn.disabled = false;
-            function fill() { return Math.min(1, taps / need); }
+            function score(x) {
+              if (x >= z0 && x <= z0 + zw) return 1;
+              var d = x < z0 ? z0 - x : x - (z0 + zw);
+              return Math.max(0, 1 - d / 0.25) * 0.6;
+            }
             function paint() {
-              var f = fill();
-              fillEl.style.width = f * 100 + "%";
-              fillEl.classList.toggle("is-full", f >= 1);
-              $("tap-gauge").setAttribute("aria-valuenow", String(Math.round(f * 100)));
-              $("tap-count").textContent = taps + " / " + need;
-              $("tap-live").textContent = o.live ? o.live(f) : "";
+              fillEl.style.width = pos * 100 + "%";
+              var inz = pos >= z0 && pos <= z0 + zw;
+              fillEl.classList.toggle("is-full", holding && inz);
+              gauge.setAttribute("aria-valuenow", String(Math.round(pos * 100)));
+              $("tap-live").textContent = o.live ? o.live(holding ? score(pos) : 0) : "";
+            }
+            function loop(now) {
+              if (!holding || done) return;
+              var u = ((now - t0) / period) % 2;
+              pos = u <= 1 ? u : 2 - u;
+              paint();
+              raf = requestAnimationFrame(loop);
             }
             function clock() {
               var ms = end - performance.now();
               $("tap-time").textContent = (Math.max(0, ms) / 1000).toFixed(1) + "초";
-              if (ms <= 0) finish();
+              if (ms <= 0) finish(holding ? score(pos) : 0);
             }
-            function hit(e) {
-              if (done) return;
+            function down(e) {
+              if (done || holding) return;
               if (e && e.cancelable) e.preventDefault();
-              taps += 1;
-              paint();
-              if (state.sound && AC) tone(taps >= need ? 880 : 420 + Math.min(taps, need) * 18, 0, 0.04, 0, "square", 0.04);
-              if (!RM) replay(btn, "is-hit");
+              holding = true;
+              t0 = performance.now();
+              $("tap-count").textContent = "노란 칸에서 손 떼기!";
+              if (!RM) btn.classList.add("is-hit");
+              raf = requestAnimationFrame(loop);
             }
-            function key(e) {
-              if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); hit(); }
+            function up(e) {
+              if (done || !holding) return;
+              if (e && e.cancelable) e.preventDefault();
+              finish(score(pos));
             }
-            function finish() {
+            function kdown(e) { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); down(); } }
+            function kup(e) { if (e.key === " " || e.key === "Enter") { e.preventDefault(); up(); } }
+            function finish(f) {
               if (done) return;
               done = true;
+              holding = false;
+              cancelAnimationFrame(raf);
               clearInterval(timer);
-              box.removeEventListener("pointerdown", hit);
-              box.removeEventListener("keydown", key);
-              var f = fill();
+              box.removeEventListener("pointerdown", down);
+              document.removeEventListener("pointerup", up);
+              document.removeEventListener("pointercancel", up);
+              box.removeEventListener("keydown", kdown);
+              box.removeEventListener("keyup", kup);
+              paint();
+              $("tap-count").textContent = f >= 1 ? "딱 맞았다!" : f > 0 ? "조금 아까워!" : "놓쳤다…";
+              if (state.sound && AC) tone(f >= 1 ? 880 : f > 0 ? 560 : 300, 0, 0.12, 0, "square", 0.05);
               if (o.bonus) $("tap-bonus").textContent = o.bonus(f);
               setTimeout(function () {
                 btn.disabled = true;
                 box.hidden = true;
                 $("cmd").classList.remove("is-tap");
                 btn.classList.remove("is-hit");
+                fillEl.classList.remove("is-full");
                 resolve(f);
               }, RM ? 700 : 1000);
             }
-            box.addEventListener("pointerdown", hit);
-            box.addEventListener("keydown", key);
+            box.addEventListener("pointerdown", down);
+            document.addEventListener("pointerup", up);
+            document.addEventListener("pointercancel", up);
+            box.addEventListener("keydown", kdown);
+            box.addEventListener("keyup", kup);
+            pos = 0;
+            $("tap-count").textContent = "꾹 누르고 있어!";
             paint();
             clock();
             $("cmd").classList.add("is-tap");
@@ -3723,7 +3762,7 @@
             // 기본 공격: 40% 확률로 문제, 맞히면 급소 확률 10% → 50%. 나머지는 문제 없이 바로 공격
             var strong = hasSig(move) || (mv.power || 0) >= 90;
             if (state.quiz && strong) {
-              if (await askQuiz("정답! 필살기 파워 ×1.5")) quizMul = 1.5;
+              if (await askQuiz("정답! 필살기 파워 ×1.2")) quizMul = 1.2;
             } else if (state.quiz && Math.random() < 0.4) {
               if (await askQuiz("정답! 급소 확률 UP")) { critRate = 0.5; critUp = true; }
             }
@@ -3737,9 +3776,9 @@
               hintCls: e0 >= 2 ? "is-good" : e0 === 0 ? "is-none" : e0 < 1 ? "is-bad" : "",
               btn: "공격!",
               secs: 4,
-              bonus: function (f) { return "연타 보너스 " + fmtMul(1 + 0.5 * f) + (quizMul > 1 ? " · 문제 ×1.5" : critUp ? " · 급소 UP" : ""); }
+              bonus: function (f) { return "타이밍 보너스 " + fmtMul(1 + 0.2 * f) + (quizMul > 1 ? " · 문제 ×1.2" : critUp ? " · 급소 UP" : ""); }
             });
-            tapMul = 1 + 0.5 * tf;
+            tapMul = 1 + 0.2 * tf;
           }
           await say(prefix + att.name + "의 " + mv.name + "!", { wait: 200 });
           var mtype = mv.type;
@@ -3751,8 +3790,7 @@
           }
           await playMove(attSpr, defSpr, move, isPlayer);
 
-          var r = calcDamage(move, att, def, critRate);
-          if (isPlayer && r.mult > 0 && tapMul * quizMul > 1) r.dmg = Math.max(1, Math.floor(r.dmg * tapMul * quizMul));
+          var r = calcDamage(move, att, def, critRate, isPlayer ? tapMul * quizMul : 1);
           if (r.mult === 0) {
             await say("효과가 없는 것 같다…", { wait: 800 });
             return false;
@@ -3930,7 +3968,7 @@
           if (!(state.bag.ball > 0)) return;
           state.bag.ball -= 1;
           setBusy(true);
-          // 연타로 잡을 확률 + 최대 25%p (상한 95%)
+          // 타이밍으로 잡을 확률 + 최대 25%p (상한 95%)
           var baseCatch = 0.3 + 0.6 * (1 - foe.hp / foe.max);
           var catchAt = function (f) { return Math.min(0.95, baseCatch + 0.25 * f); };
           var cf = await tapGauge({
@@ -4329,7 +4367,7 @@
         });
         $("btn-easy").addEventListener("click", function () {
           state.easy = !state.easy;
-          setTool(this, state.easy, "👆", state.easy ? "연타 쉽게 켜짐 (10번)" : "연타 쉽게 꺼짐");
+          setTool(this, state.easy, "👆", state.easy ? "타이밍 쉽게 켜짐 (10번)" : "타이밍 쉽게 꺼짐");
         });
         // 화면 크기: 누를 때마다 70 → 80 → 90 → 100 → 115 → 130% (이 기기에 기억)
         (function () {
