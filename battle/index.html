@@ -1021,10 +1021,12 @@
           return a;
         }
         DATA.collection = shuffled(ALL).slice(0, 24);
+        // 야생 만남: 메가·폼 등 대체 형태(id > 10000)는 제외
+        var WILD = ALL.filter(function (s) { return Number(s.id) <= 10000; });
         var BIOME_POOLS = [
           ["풀", "벌레", "노말"], ["물", "비행"], ["바위", "땅", "고스트"], ["불꽃", "드래곤"], ["얼음", "강철"]
         ].map(function (types) {
-          return ALL.filter(function (s) { return s.types.some(function (t) { return types.indexOf(t) >= 0; }); });
+          return WILD.filter(function (s) { return s.types.some(function (t) { return types.indexOf(t) >= 0; }); });
         });
 
         // ---------- STATE (메모리에만 저장) ----------
@@ -1049,7 +1051,7 @@
           ball: { name: "몬스터볼", rname: "몬스터볼 +2", icon: "🔴", desc: "야생 포켓몬 잡기", c: "#e83b3b", gain: 2 },
           potion: { name: "상처약", icon: "🧴", desc: "HP 50% 회복 (한 마리)", c: "#b46ae0" },
           super: { name: "좋은상처약", icon: "💊", desc: "전원 HP 30% 회복", c: "#f05a8c" },
-          boost: { name: "공격 부스터", icon: "💪", desc: "이번 모험 공격 +2", c: "#f05a4f" },
+          boost: { name: "공격 부스터", icon: "💪", desc: "이번 모험 공격 ×1.2", c: "#f05a4f" },
           candy: { name: "이상한사탕", icon: "🍬", desc: "레벨 +1", c: "#4f8bf0" }
         };
         // 종족값 [HP, 공격, 방어, 스피드] → 실능력치 (본가 공식, 개체값·노력치 없음)
@@ -1193,7 +1195,7 @@
           var base = Math.floor(((2 * att.lv / 5 + 2) * m.power * att.atk / def.def) / 50 + 2);
           var stab = att.types.indexOf(m.type) >= 0 ? 1.5 : 1;
           var dmg = base * stab * mult * (0.85 + Math.random() * 0.15) * (crit ? 1.5 : 1);
-          dmg = Math.floor(dmg) + (att.boost || 0);
+          dmg = Math.floor(dmg * Math.pow(1.2, Math.min(3, att.boost || 0)));
           return { dmg: Math.max(1, dmg), mult: mult, crit: crit };
         }
         // 레벨은 속으로만 쓰고 화면에는 별(1~5개)로 보여준다
@@ -1229,7 +1231,7 @@
           var limit = boss ? 300 + state.wave * 5 : 220 + state.wave * 15;
           var fits = function (s) { var t = bstOf(s.id); return boss ? t >= limit : t <= limit; };
           var bp = BIOME_POOLS[biomeIndex(state.wave)];
-          var src = Math.random() < 0.6 && bp.length > 1 ? bp : ALL;
+          var src = Math.random() < 0.6 && bp.length > 1 ? bp : WILD;
           var pool = src.filter(fits);
           if (!pool.length) {
             pool = src.slice().sort(function (a, b) { return Math.abs(bstOf(a.id) - limit) - Math.abs(bstOf(b.id) - limit); }).slice(0, 10);
@@ -1382,12 +1384,15 @@
         function itemBlocked(key, me) {
           if (key === "potion") return me.hp >= me.max ? "HP가 가득 차 있어요" : "";
           if (key === "super") return state.team.every(function (m) { return m.hp <= 0 || m.hp >= m.max; }) ? "모두 HP가 가득 차 있어요" : "";
-          if (key === "ball") return state.bag.ball > 0 ? "" : "몬스터볼이 없어요";
+          if (key === "boost") return (me.boost || 0) >= 3 ? "공격이 이미 최대예요" : "";
+          if (key === "ball") return state.foe && state.foe.boss ? "보스는 잡을 수 없어요" : state.bag.ball > 0 ? "" : "몬스터볼이 없어요";
           return "";
         }
         function updateCatchHint() {
           var f = state.foe;
-          $("catch-hint").hidden = !(f && !f.boss && !state.over && f.hp > 0 && f.hp / f.max < 0.3 && state.bag.ball > 0);
+          var show = !!(f && !f.boss && !state.over && f.hp > 0 && state.bag.ball > 0);
+          $("catch-hint").hidden = !show;
+          if (show) $("catch-hint").textContent = "잡을 확률 약 " + Math.round((0.3 + 0.6 * (1 - f.hp / f.max)) * 20) * 5 + "%";
         }
         // 명령창: 메뉴(싸운다/교체/가방/도망) 또는 하위 목록(기술, 가방)
         function renderCmd() {
@@ -1447,20 +1452,25 @@
           renderCmd();
         }
 
-        // 타자기 메시지
+        // 타자기 메시지 (메시지 상자를 누르면 줄이 바로 끝까지 나온다)
+        var saySkip = false;
+        $("msg").addEventListener("click", function () { saySkip = true; });
         async function say(text, opts) {
           opts = opts || {};
           var box = $("msg");
           box.classList.toggle("is-big", !!opts.big);
+          saySkip = false;
           if (RM) {
             box.textContent = text;
           } else {
             box.textContent = "";
             for (var i = 0; i < text.length; i++) {
+              if (saySkip) { box.textContent = text; break; }
               box.textContent += text[i];
               await sleep(32);
             }
           }
+          saySkip = false;
           await sleep(opts.wait !== undefined ? opts.wait : 550);
         }
 
@@ -3107,6 +3117,31 @@
           if (first) first.focus();
         }
         function closeSwitch() { $("ov-switch").hidden = true; }
+        // 팀이 가득 찼을 때: 바꿀 팀원(번호) 또는 놓아주기(-1)
+        function pickReplace(mon) {
+          return new Promise(function (resolve) {
+            $("switch-title").textContent = mon.name + josa(mon.name, "을", "를") + " 누구와 바꿀까?";
+            $("btn-switch-cancel").classList.add("x-hidden");
+            var box = $("switch-list");
+            box.innerHTML = "";
+            var done = function (i) { closeSwitch(); resolve(i); };
+            state.team.forEach(function (m, i) {
+              var b = document.createElement("button");
+              b.className = "x-mon";
+              b.innerHTML = monCard(m, '<span class="x-mon__hp">' + starsHTML(m.lv) + " · HP " + m.hp + "/" + m.max + "</span>");
+              b.addEventListener("click", function () { done(i); });
+              box.appendChild(b);
+            });
+            var r = document.createElement("button");
+            r.className = "x-mon";
+            r.innerHTML = '<span class="x-mon__name">🍃 놓아주기</span><span class="x-mon__hp">' + mon.name + josa(mon.name, "을", "를") + " 놓아줘요</span>";
+            r.addEventListener("click", function () { done(-1); });
+            box.appendChild(r);
+            $("ov-switch").hidden = false;
+            var first = box.querySelector("button");
+            if (first) first.focus();
+          });
+        }
 
         // 가방: 아이템 (턴을 쓴다)
         // 몬스터볼: 잡기 확률 = 30% + 60% × (1 − HP/최대HP)
@@ -3166,14 +3201,29 @@
             sfx("win");
             starBurst(ball || sprFoe);
             await say("잡았다! " + foe.name + josa(foe.name, "을", "를") + " 잡았다!", { big: true, wait: 900 });
-            var stored = state.team.length >= 6;
-            if (!stored) {
+            var dup = state.team.filter(function (m) { return m.id === foe.id; })[0];
+            if (dup) {
+              dup.lv += 2;
+              applyStats(dup);
+              state.caughtMsg = dup.name + josa(dup.name, "이", "가") + " 더 강해졌다!";
+              await say(state.caughtMsg, { big: true, wait: 800 });
+            } else if (state.team.length < 6) {
               state.team.push(makeMon(foe, foe.lv, false));
+              state.caughtMsg = "팀에 들어왔어!";
               await say(foe.name + josa(foe.name, "이", "가") + " 팀에 들어왔다!", { wait: 700 });
             } else {
-              await say("팀이 가득 찼어. 보관함으로 보냈어!", { wait: 800 });
+              await say("팀이 가득 찼어. 누구와 바꿀까?", { wait: 300 });
+              var slot = await pickReplace(foe);
+              if (slot >= 0) {
+                var old = state.team[slot];
+                state.team[slot] = makeMon(foe, foe.lv, false);
+                state.caughtMsg = old.name + " 대신 팀에 들어왔어!";
+                await say(old.name + josa(old.name, "은", "는") + " 떠나고 " + foe.name + josa(foe.name, "이", "가") + " 팀에 들어왔다!", { wait: 700 });
+              } else {
+                state.caughtMsg = "놓아주었어. 잘 가!";
+                await say(foe.name + josa(foe.name, "을", "를") + " 놓아주었다!", { wait: 700 });
+              }
             }
-            state.caughtStored = stored;
             if (ball) ball.remove();
             showResult("caught");
             return;
@@ -3213,10 +3263,10 @@
             await animateHp($("me-bar"), $("me-hp"), from, me.hp, me.max);
             await say("모두의 HP가 회복되었다!", { wait: 500 });
           } else if (k === "boost") {
-            me.boost = (me.boost || 0) + 2;
+            me.boost = Math.min(3, (me.boost || 0) + 1);
             sfx("super");
             replay($("spr-me"), "is-enter");
-            await say(me.name + "의 공격이 올랐다! (+" + me.boost + ")", { big: true, wait: 600 });
+            await say(me.name + "의 공격이 올랐다! (×1.2)", { big: true, wait: 600 });
           } else {
             var msg = levelUp(me);
             sfx("win");
@@ -3279,7 +3329,7 @@
           fill.style.width = "0";
           if (caught) {
             title.textContent = "잡았다!";
-            $("result-text").textContent = state.foe.name + " 잡기 성공! " + (state.caughtStored ? "보관함으로 보냈어!" : "팀에 들어왔어!");
+            $("result-text").textContent = state.foe.name + " 잡기 성공! " + (state.caughtMsg || "");
             renderReward();
           } else if (isWin) {
             state.wins += 1;
@@ -3322,7 +3372,7 @@
 
         // 보상 고르기: 4개 중 3장
         function renderReward() {
-          var keys = Object.keys(ITEMS).sort(function () { return Math.random() - 0.5; }).slice(0, 3);
+          var keys = shuffled(Object.keys(ITEMS)).slice(0, 3);
           var box = $("reward-list");
           box.innerHTML = "";
           $("reward-title").textContent = "보상 고르기";
