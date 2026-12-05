@@ -1218,6 +1218,8 @@
             <button class="x-btn x-btn--primary" id="btn-start" disabled>배틀 시작!</button>
             <a class="x-btn" href="../" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">🏠 보드로 돌아가기</a>
           </div>
+          <p class="x-qcount" id="adv-info"></p>
+          <div class="x-row"><button class="x-btn x-hidden" id="btn-parent-adv" type="button">👨‍👩‍👦 부모님 PIN으로 1번 더</button></div>
           <p class="x-qcount">📚 오늘 맞힌 문제 <b class="js-qcount">0</b>개</p>
         </section>
 
@@ -1798,6 +1800,7 @@
           var n = state.picked.length;
           $("pick-count").textContent = n === 0 ? "같이 싸울 포켓몬을 3마리까지 골라줘" : "고른 포켓몬 " + n + " / 3";
           $("btn-start").disabled = n === 0;
+          renderAdv();
         }
 
         function hpClass(el, hp, max) {
@@ -4094,28 +4097,29 @@
           title.classList.toggle("is-win", isWin);
           title.classList.toggle("is-clear", clear);
           $("result-exp").classList.toggle("x-hidden", !isWin || caught);
-          $("reward-box").classList.toggle("x-hidden", !isWin);
-          $("btn-next").classList.toggle("x-hidden", !isWin);
+          // 판과 판 사이에는 보상 없이 HP만 회복. 보스(10판)를 이기면 모험 끝
+          $("reward-box").classList.add("x-hidden");
+          $("btn-next").classList.toggle("x-hidden", !isWin || clear);
+          $("btn-next").disabled = false;
           $("btn-again").classList.toggle("x-hidden", isWin);
-          $("btn-reteam").classList.toggle("x-hidden", isWin);
+          $("btn-reteam").classList.toggle("x-hidden", isWin && !clear);
+          $("btn-reteam").textContent = clear ? "처음으로" : "팀 다시 고르기";
+          if (isWin) state.team.forEach(function (m) { m.hp = m.max; });
           fill.style.width = "0";
           if (caught) {
             title.textContent = "잡았다!";
-            $("result-text").textContent = state.foe.name + " 잡기 성공! " + (state.caughtMsg || "");
-            renderReward();
+            $("result-text").textContent = state.foe.name + " 잡기 성공! " + (state.caughtMsg || "") + " 다음 판 전에 모두 HP 회복!";
           } else if (isWin) {
             state.wins += 1;
             var me = state.team[state.active];
 
             if (clear) {
-              state.team.forEach(function (m) { m.hp = m.max; });
-              title.textContent = "스테이지 클리어!";
-              $("result-text").textContent = "보스 " + state.foe.name + josa(state.foe.name, "을", "를") + " 이겼어! 팀 모두 HP가 가득 찼어!";
+              title.textContent = "모험 성공! 🏆";
+              $("result-text").textContent = "보스 " + state.foe.name + josa(state.foe.name, "을", "를") + " 이겼어! 오늘 모험 완료!";
             } else {
               title.textContent = "승리!";
-              $("result-text").textContent = "야생 " + state.foe.name + josa(state.foe.name, "을", "를") + " 이겼어! 정말 멋졌어!";
+              $("result-text").textContent = "야생 " + state.foe.name + josa(state.foe.name, "을", "를") + " 이겼어! 다음 판 전에 모두 HP 회복!";
             }
-            renderReward();
           } else {
             state.best = Math.max(state.best, state.wave);
             title.textContent = win === "run" ? "모험 끝!" : "아쉽다! 다시 도전해볼까? 💪";
@@ -4132,8 +4136,7 @@
             sfx("win");
             void fill.offsetWidth;
             fill.style.width = state.wins % 2 === 0 ? "100%" : "50%";
-            var firstPick = $("reward-list").querySelector("button");
-            if (firstPick) firstPick.focus();
+            (clear ? $("btn-reteam") : $("btn-next")).focus();
           } else {
             $("btn-again").focus();
           }
@@ -4173,8 +4176,66 @@
           renderCollection();
         }
 
-        // 새 모험: 고른 팀으로 웨이브 1부터
+        // ---------- 하루 모험 횟수 ----------
+        // 기본 1번 + 오늘 미션을 다 하면 +1 + 부모님 PIN으로 +1 (이 기기에 날짜별로 기억)
+        var ADV_KEY = "battle:adventures";
+        function kstToday() {
+          var t = new Date(Date.now() + 9 * 3600 * 1000);
+          return t.getUTCFullYear() + "-" + ("0" + (t.getUTCMonth() + 1)).slice(-2) + "-" + ("0" + t.getUTCDate()).slice(-2);
+        }
+        function boardState() {
+          try { return JSON.parse(localStorage.getItem("family-dashboard:v1") || "{}") || {}; } catch (e) { return {}; }
+        }
+        function advRec() {
+          var r = null, today = kstToday();
+          try { r = JSON.parse(localStorage.getItem(ADV_KEY) || "null"); } catch (e) { r = null; }
+          if (!r || r.date !== today) r = { date: today, used: 0, parent: 0 };
+          return r;
+        }
+        function advSave(r) { try { localStorage.setItem(ADV_KEY, JSON.stringify(r)); } catch (e) {} }
+        // 오늘 해야 하는 수호 미션(공용 포함)을 모두 끝냈는지
+        function missionsDoneToday() {
+          var S = boardState(), today = kstToday();
+          var wd = new Date(Date.now() + 9 * 3600 * 1000).getUTCDay();
+          var list = (Array.isArray(S.missions) ? S.missions : []).filter(function (m) {
+            if (!m || m.special) return false;
+            if (m.member && m.member !== "m3") return false;
+            var d = Array.isArray(m.days) ? m.days : [];
+            return !d.length || d.indexOf(wd) >= 0;
+          });
+          if (!list.length) return false;
+          var logs = Array.isArray(S.logs) ? S.logs : [];
+          return list.every(function (m) {
+            return m.doneOn === today || logs.some(function (l) { return l && l.date === today && l.mid === m.id; });
+          });
+        }
+        function advAllowed(r) { return 1 + (missionsDoneToday() ? 1 : 0) + (r.parent ? 1 : 0); }
+        function renderAdv() {
+          var r = advRec(), max = advAllowed(r), left = Math.max(0, max - r.used);
+          var el = $("adv-info");
+          if (!el) return left;
+          var tip = left > 0 ? "" : !missionsDoneToday() ? " 오늘 미션을 다 하면 1번 더!" : !r.parent ? " 내일 또 만나요!" : " 내일 또 만나요!";
+          el.textContent = "🗺️ 오늘 남은 모험 " + left + "번 (" + r.used + "/" + max + ")" + tip;
+          $("btn-parent-adv").classList.toggle("x-hidden", left > 0 || !!r.parent);
+          if (left <= 0) { $("btn-start").disabled = true; $("btn-start").textContent = "오늘 모험 끝!"; }
+          else { $("btn-start").textContent = "배틀 시작!"; }
+          return left;
+        }
+        function parentAdv() {
+          var S = boardState();
+          var pin = /^\d{4,12}$/.test(String(S.parentPin || "")) ? String(S.parentPin) : "0000";
+          var v = window.prompt("부모님 PIN을 넣으면 오늘 모험 1번을 더 할 수 있어요");
+          if (v === null) return;
+          if (String(v).trim() !== pin) { window.alert("PIN이 맞지 않아요"); return; }
+          var r = advRec(); r.parent = 1; advSave(r);
+          renderCollection();
+        }
+
+        // 새 모험: 고른 팀으로 웨이브 1부터 (모험 1번을 쓴다)
         function startBattle() {
+          if (!state.picked.length) return;
+          if (renderAdv() <= 0) { backToTeam(); return; }
+          var rec = advRec(); rec.used += 1; advSave(rec);
           state.team = state.picked.map(function (id) {
             return makeMon(SPECIES[id], 5, false);
           });
@@ -4248,6 +4309,7 @@
         $("btn-again").addEventListener("click", startBattle);
         $("btn-next").addEventListener("click", function () { if (!this.disabled) nextWave(); });
         $("btn-reteam").addEventListener("click", backToTeam);
+        $("btn-parent-adv").addEventListener("click", parentAdv);
         $("btn-switch").addEventListener("click", function () { if (!state.busy) openSwitch(false); });
         $("btn-switch-cancel").addEventListener("click", closeSwitch);
         $("btn-fight").addEventListener("click", function () { if (!state.busy) setView("fight"); });
