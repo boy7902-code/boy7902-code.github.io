@@ -133,8 +133,32 @@ service cloud.firestore {
     // due ''(마감 없음)은 그대로 허용하고, 값이 있으면 00:00~23:59 만 통과합니다.
     match /households/{hh}/missions/{missionId} {
       allow read: if isFamily();
-      allow create, update: if isParent() && missionShape();
+      allow create: if (isParent() && missionShape()) || (isChild() && childSpecialMissionCreate(missionId));
+      allow update: if isParent() && missionShape();
       allow delete: if isParent();
+    }
+
+    // 아이 기기(부모 PIN 통과 후)가 만들 수 있는 미션은 '오늘의 봉인된 특별 미션' 신규 생성뿐입니다.
+    // 수정·삭제는 부모 전용 그대로이고, 점수는 1~5P, 담당은 아이(m3), 날짜는 서버 기준 오늘만 허용합니다.
+    function childSpecialMissionCreate(missionId) {
+      let d = request.resource.data;
+      return d.keys().hasAll(['id', 'title', 'points', 'due', 'weekendDue', 'bonus', 'member', 'days',
+                              'special', 'specialSealed', 'specialDate', 'specialPolicyVersion', 'artSpecies', 'specialDue'])
+        && d.keys().hasOnly(['id', 'title', 'points', 'due', 'weekendDue', 'bonus', 'member', 'days',
+                             'special', 'specialSealed', 'secret', 'specialDate', 'specialPolicyVersion', 'artSpecies', 'specialDue', 'updatedAt'])
+        && d.id == missionId
+        && d.title is string && d.title.size() >= 1 && d.title.size() <= 60
+        && d.points is int && d.points >= 1 && d.points <= 5
+        && d.due == '' && d.weekendDue == '' && d.bonus == 0
+        && d.member == 'm3'
+        && d.days is list && d.days.size() == 1
+        && d.special == true && d.specialSealed == true
+        && (!('secret' in d) || d.secret == true)
+        && d.specialDate is string && isTodayKst(d.specialDate)
+        && d.specialPolicyVersion == 'special-mission-20261127-sealed-v1'
+        && d.artSpecies is int && d.artSpecies >= 0 && d.artSpecies <= 2000
+        && dueOk(d.specialDue)
+        && (!('updatedAt' in d) || d.updatedAt == request.time);
     }
 
     function missionShape() {
@@ -490,5 +514,4 @@ service cloud.firestore {
     }
   }
 }
-
 
