@@ -26,6 +26,12 @@
 ```
 
 ## 기록
+### 2026-12-05 15:03 · Instinct
+- 공부한 것: 사용자 보고(15:00 KST) — 배포·새로고침 후에도 태블릿에서 두 카드가 여전히 금색, 알도 안 보임. 원인 확정: Firestore 동기화. 앱은 시작 시 localStorage에서 상태를 읽고 init에서 repairSecretFlags()가 로컬을 고치지만, 이후 동기화가 연결되면 so() 핸들러가 원격 missions 컬렉션 스냅샷으로 fe.missions를 통째로 교체해 로컬 복구를 덮어씀. 게다가 _s.snap(푸시 기준 스냅샷)이 원격 상태로 잡힌 뒤라 차이가 없어 서버로도 안 올라감. 캐시·서비스워커 문제 아님(index.html에 서비스워커 없음, 라이브 ?v 태그 정상).
+- 작업한 것: app-dex-integrated.js: ① so()의 missions 적용 직후(readyData 스냅샷 이후) "missions"===n&&repairSecretFlags()&&lo() 추가 — 원격 스냅샷이 와도 매번 다시 복구하고, 바뀐 게 있으면 lo()로 pushPatch해 서버에도 반영(스냅은 복구 전 원격 기준이라 diff 발생). ② repairSecretFlags가 변경 여부를 반환하도록 정리 + 포켓몬 배정 실패가 전체를 중단시키지 않게 내부 try 분리(window.FamilyMissionArt 명시 참조). index.html 버전 태그 갱신(app=secret-egg-20261205-2).
+- 테스트: 노드 문법 검사 + 단위 실행: 두 대상 카드만 secret:!0·알 포켓몬 배정, 진짜 특별·봉인·완료·일반 카드는 미변경, 2회 실행 무변경(멱등), 저장 1회 확인.
+- 배포 커밋(모두 바이트 일치 검증): app-dex-integrated.js babcb34, index.html b80236b.
+- 다음에 할 것: 실기기 새로고침 후 두 카드 보라+알 확인(미확인). 부모 기기에서 한 번 열어 서버 반영 확인.
 ### 2026-12-05 14:55 · Instinct
 - 공부한 것: 사용자 지시 3건(14:43~14:49 KST). ① 별표(일반) 카드 포켓몬이 특별 카드보다 작음 — 원인: dashboard-refresh.css가 일반 카드 그림을 태블릿 48×60·모바일 52×55로 축소, 특별 카드만 special-missions.css에서 124×114/88×80 고정. ② 금색 특별 카드에서 "오늘만 · 1회" 알약이 ✎/✕ 버튼과 겹침(실기기 스크린샷) — 원인: .chore-tools가 absolute 우하단, 알약은 흐름 내 하단. ③ 비밀로 만든 두 미션(영어 시험 열심히 하기·국어또박또박쓰기)이 금색으로 표시 — 원인: 깜짝 시절 데이터라 secret 플래그 없음(이전 배포본엔 비밀 버튼 자체가 없고 스크린샷엔 비밀 버튼이 보여 신코드 실행 중 확인). ④ 비밀 카드는 미개봉엔 알로 표시 지시.
 - 작업한 것: ① dashboard-refresh.css 끝에 일반 카드도 특별 카드와 같은 크기(≤767px 124×114, 768~1023px 88×80, 그림 칸 48→88px) 규칙 추가(커밋 ddd8c62로 먼저 배포·바이트 검증 완료). ② special-missions.css: 특별·비밀 카드 하단 padding(모바일 46/태블릿 44/데스크톱 40px)으로 알약과 버튼 분리 + .mission-egg 알 스타일(기존 .partner-egg 계열 보라, .mission-art 크기 규칙을 이기도록 ID 특이도 사용). ③ app-dex-integrated.js: repairSecretFlags() 추가(2026-12-05 하루만, 두 제목·미완료·special&&!specialSealed 카드를 secret:!0·secretOpened:!1로 변환, 포켓몬 없으면 배정, 점수 유지), migrateSecretBox() 뒤에 연결. Cn에서 미개봉 비밀 카드는 포켓몬 대신 알 렌더, 첫 탭 공개 시 실제 포켓몬. ④ mission-point-art.js: 알(span)에서 img.src 접근 크래시 방지(tagName 가드, 잡기 판정용 dataset은 유지). index.html 버전 태그 갱신(app·special-missions=secret-egg-20261205-1, mission-point-art=art-egg-fix-20261205-1, dashboard-refresh=art-size-20261205-1).
