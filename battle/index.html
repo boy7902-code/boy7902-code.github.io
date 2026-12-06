@@ -4289,7 +4289,8 @@
           var lvMsg = "";
           title.classList.toggle("is-win", isWin);
           title.classList.toggle("is-clear", clear);
-          $("result-exp").classList.toggle("x-hidden", !isWin || caught);
+          // 이 모험에는 경험치가 없다(레벨 고정): EXP 막대는 장식이라 항상 숨김
+          $("result-exp").classList.add("x-hidden");
           // 판과 판 사이에는 보상 없이 HP만 회복. 보스(10판)를 이기면 모험 끝
           $("reward-box").classList.add("x-hidden");
           $("btn-next").classList.toggle("x-hidden", !isWin || clear);
