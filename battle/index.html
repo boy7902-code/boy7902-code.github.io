@@ -104,6 +104,38 @@
       .x-start h1 { font-size: 40px; font-weight: 600; color: #5b3fd1; letter-spacing: -0.5px; }
       .x-start .x-subtitle { font-size: 20px; color: var(--x-ink-2); margin-top: 4px; }
       .x-start h2 { font-size: 24px; font-weight: 600; }
+
+      /* ===== v8: 고르기 패널 — 시작·돌아가기·고른 수·검색을 한 패널에 ===== */
+      #screen-start.x-start { display: flex; flex-direction: row; align-items: center; gap: 26px; }
+      #screen-start .x-pick-main { flex: 1 1 auto; min-width: 0; display: grid; gap: 18px; }
+      #screen-start .x-panel {
+        flex: 0 0 320px; width: 320px; align-self: center;
+        background: #f4f1ff; border: 1px solid #e4ddff; border-radius: 20px;
+        padding: 16px 14px; display: flex; flex-direction: column; gap: 10px;
+        box-shadow: 0 6px 18px rgba(124, 92, 255, 0.10);
+      }
+      #screen-start .x-panel .x-btn {
+        width: 100%; min-height: 46px; height: 46px; font-size: 15px;
+        border-radius: 13px; margin: 0; padding: 0 12px;
+      }
+      #screen-start .x-panel #pick-count {
+        margin: 0; background: #fff; border: 1px solid #e4ddff; border-radius: 999px;
+        padding: 8px 12px; text-align: center; font-weight: 800; font-size: 15px; color: #5b46d6;
+      }
+      #screen-start .x-panel .x-search {
+        width: 100%; min-height: 44px; height: 44px; border-radius: 12px; font-size: 15px; margin: 0; padding: 0 14px;
+      }
+      @media (max-width: 700px) {
+        #screen-start.x-start { flex-direction: column; align-items: stretch; }
+        #screen-start .x-pick-main { display: contents; }
+        #screen-start .x-pick-main > div:nth-child(1) { order: 1; }
+        #screen-start .x-pick-main > div:nth-child(2) { order: 2; }
+        #screen-start .x-panel { order: 3; width: auto; flex: none; }
+        #screen-start #collection { order: 4; }
+        #screen-start .x-pick-main > #adv-info { order: 5; }
+        #screen-start .x-pick-main > .x-row { order: 6; }
+        #screen-start .x-pick-main > .x-qcount { order: 7; }
+      }
       .x-count { font-size: 18px; color: var(--x-ink-2); }
       .x-grid {
         display: grid;
@@ -1211,24 +1243,26 @@
       <main class="main x-app" id="app">
         <!-- 시작 화면 -->
         <section class="x-start x-card" id="screen-start" aria-labelledby="start-title">
-          <div>
-            <h1 id="start-title">포켓몬 배틀!</h1>
-            <p class="x-subtitle">내가 잡은 포켓몬으로 야생 포켓몬과 겨뤄보자</p>
+          <div class="x-pick-main">
+            <div>
+              <h1 id="start-title">포켓몬 배틀!</h1>
+              <p class="x-subtitle">내가 잡은 포켓몬으로 야생 포켓몬과 겨뤄보자</p>
+            </div>
+            <div>
+              <h2>내 포켓몬</h2>
+              <p class="x-sample">🐾 놀이방에 있는 포켓몬만 데려갈 수 있어요</p>
+            </div>
+            <div class="x-grid" id="collection"></div>
+            <p class="x-qcount" id="adv-info"></p>
+            <div class="x-row"><button class="x-btn x-hidden" id="btn-parent-adv" type="button">👨‍👩‍👦 부모님 PIN으로 1번 더</button></div>
+            <p class="x-qcount">📚 오늘 맞힌 문제 <b class="js-qcount">0</b>개</p>
           </div>
-          <div>
-            <h2>내 포켓몬</h2>
-            <p class="x-count" id="pick-count">같이 싸울 포켓몬을 3마리까지 골라줘</p>
-            <p class="x-sample">🐾 놀이방에 있는 포켓몬만 데려갈 수 있어요</p>
-          </div>
-          <input class="x-search" id="search" type="search" placeholder="이름이나 번호로 찾기" aria-label="포켓몬 이름이나 번호로 찾기" autocomplete="off" />
-          <div class="x-grid" id="collection"></div>
-          <div class="x-row">
+          <div class="x-panel">
             <button class="x-btn x-btn--primary" id="btn-start" disabled>배틀 시작!</button>
             <a class="x-btn" href="../" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">🏠 보드로 돌아가기</a>
+            <p class="x-count" id="pick-count">같이 싸울 포켓몬을 3마리까지 골라줘</p>
+            <input class="x-search" id="search" type="search" placeholder="이름이나 번호로 찾기" aria-label="포켓몬 이름이나 번호로 찾기" autocomplete="off" />
           </div>
-          <p class="x-qcount" id="adv-info"></p>
-          <div class="x-row"><button class="x-btn x-hidden" id="btn-parent-adv" type="button">👨‍👩‍👦 부모님 PIN으로 1번 더</button></div>
-          <p class="x-qcount">📚 오늘 맞힌 문제 <b class="js-qcount">0</b>개</p>
         </section>
 
         <!-- 배틀 화면 -->
