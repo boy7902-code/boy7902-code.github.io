@@ -3931,3 +3931,13 @@ html[data-theme="dark"] .stamp-cells li.filled { background: rgba(245, 190, 66, 
   .dc-msg { font-size: 17px; padding: 8px 12px; }
   .dc-h { font-size: 20px; }
 }
+.play-deco #tabPlayYard .dp-mon { width: 120px; margin-left: -60px; }
+.play-deco #tabPlayYard .dp-img { width: 108px; height: 108px; }
+.play-deco #tabPlayYard .dp-name { font-size: 16px; max-width: 120px; font-weight: 800; }
+.play-deco #tabPlayYard .dp-bubble { font-size: 16px; bottom: 124px; padding: 6px 12px; }
+@media (max-width: 1023px) {
+  .play-deco #tabPlayYard .dp-mon { width: 96px; margin-left: -48px; }
+  .play-deco #tabPlayYard .dp-img { width: 84px; height: 84px; }
+  .play-deco #tabPlayYard .dp-name { font-size: 15px; max-width: 96px; }
+  .play-deco #tabPlayYard .dp-bubble { font-size: 15px; bottom: 100px; }
+}
