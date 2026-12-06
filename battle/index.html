@@ -4172,6 +4172,7 @@
             starBurst(ball || sprFoe);
             await say("잡았다! " + foe.name + josa(foe.name, "을", "를") + " 잡았다!", { big: true, wait: 900 });
             await showDisc(foe);
+            var kept = true;
             var dup = state.team.filter(function (m) { return m.id === foe.id; })[0];
             if (dup) {
               dup.hp = dup.max;
@@ -4190,10 +4191,12 @@
                 state.caughtMsg = old.name + " 대신 팀에 들어왔어!";
                 await say(old.name + josa(old.name, "은", "는") + " 떠나고 " + foe.name + josa(foe.name, "이", "가") + " 팀에 들어왔다!", { wait: 700 });
               } else {
+                kept = false;
                 state.caughtMsg = "놓아주었어. 잘 가!";
                 await say(foe.name + josa(foe.name, "을", "를") + " 놓아주었다!", { wait: 700 });
               }
             }
+            if (kept) saveCaught(foe.id);
             if (ball) ball.remove();
             showResult("caught");
             return;
@@ -4381,6 +4384,14 @@
           try { r = JSON.parse(localStorage.getItem(ADV_KEY) || "null"); } catch (e) { r = null; }
           if (!r || r.date !== today) r = { date: today, used: 0, parent: 0 };
           return r;
+        }
+        // 잡은 포켓몬을 가족보드 놀이방·도감에 넘긴다 (대시보드가 열릴 때 "battle:caught"를 읽어 합친다)
+        function saveCaught(id) {
+          try {
+            var o = JSON.parse(localStorage.getItem("battle:caught") || "{}") || {};
+            if (!o[id]) o[id] = kstToday();
+            localStorage.setItem("battle:caught", JSON.stringify(o));
+          } catch (e) {}
         }
         function advSave(r) { try { localStorage.setItem(ADV_KEY, JSON.stringify(r)); } catch (e) {} }
         // 오늘 해야 하는 수호 미션(공용 포함)을 모두 끝냈는지
