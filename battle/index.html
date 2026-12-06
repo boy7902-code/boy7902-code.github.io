@@ -1069,8 +1069,8 @@
       }
       html.x-land .x-orient__txt { display: none; }
 
-      /* 낮은 가로 (전장 높이 < 520px, html.x-short): 전장 65% 이상, 명령 띠 32% 이하 */
-      html.x-short .x-battle { padding: 8px; gap: 6px; grid-template-rows: minmax(65%, 1fr) fit-content(32%); }
+      /* 낮은 가로 (전장 높이 < 520px, html.x-short): 전장 76% 이상, 명령 띠 24% 이하 */
+      html.x-short .x-battle { padding: 8px; gap: 6px; grid-template-rows: minmax(76%, 1fr) fit-content(24%); }
       /* 상자는 44px, 바깥 2px 테두리는 투명(배경은 안쪽만 칠함), 보이는 테두리는 안쪽 그림자 → 보이는 원 40px */
       html.x-short .x-orient, html.x-short .x-sound, html.x-short .x-tools .x-btn {
         width: 44px; height: 44px; min-width: 44px; min-height: 44px;
@@ -1105,7 +1105,7 @@
       html.x-short .x-tools .x-btn[aria-pressed="false"] { background: #eceaf2; box-shadow: inset 0 0 0 2px #b9b4c9; }
       html.x-short .x-tools .x-btn[aria-pressed="false"] .x-ti { opacity: 0.4; filter: grayscale(1); }
       /* 명령 띠: 메시지 + 버튼 한 줄 (56px). 기술 고르기(is-fight)에서는 기술 4개 + 뒤로가 한 줄에 다 들어가게 메시지 칸을 줄인다 */
-      html.x-short .x-cmd { grid-template-columns: minmax(0, 34%) minmax(0, 1fr); padding: 6px; gap: 6px; border-width: 2px; min-height: 0; overflow: hidden; }
+      html.x-short .x-cmd { grid-template-columns: minmax(0, 34%) minmax(0, 1fr); padding: 4px; gap: 5px; border-width: 2px; min-height: 0; overflow: hidden; }
       html.x-short .x-cmd.is-fight { grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr); }
       html.x-short .x-sub { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto; min-width: 0; }
       html.x-short .x-sub .x-moves { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); min-width: 0; }
@@ -1114,26 +1114,26 @@
       html.x-short .x-sub .x-move__meta { flex-wrap: nowrap; }
       html.x-short .x-sub .x-move .x-type { flex: none; padding: 0 4px; line-height: 1.3; }
       html.x-short .x-sub .x-pow { letter-spacing: 0; padding: 0; font-size: 12px; flex: none; }
-      html.x-short .x-msg { min-height: 56px; max-height: 56px; padding: 4px 12px; font-size: 17px; line-height: 1.25; border-width: 2px; overflow: hidden; }
+      html.x-short .x-msg { min-height: 46px; max-height: 46px; padding: 3px 10px; font-size: 16px; line-height: 1.25; border-width: 2px; overflow: hidden; }
       html.x-short .x-msg.is-big { font-size: 20px; }
       html.x-short .x-menu, html.x-short .x-sub, html.x-short .x-moves { gap: 6px; }
-      html.x-short .x-cmd__btn { min-height: 56px; height: 56px; font-size: 18px !important; border-width: 2px; box-shadow: inset 0 -4px 0 var(--c, #ccc); }
-      html.x-short .x-move { min-height: 56px; height: 56px; padding: 2px 6px 2px 8px; gap: 2px; border-width: 2px; border-left-width: 8px; font-size: 16px !important; overflow: hidden; }
+      html.x-short .x-cmd__btn { min-height: 46px; height: 46px; font-size: 18px !important; border-width: 2px; box-shadow: inset 0 -4px 0 var(--c, #ccc); }
+      html.x-short .x-move { min-height: 46px; height: 46px; padding: 2px 6px 2px 8px; gap: 2px; border-width: 2px; border-left-width: 8px; font-size: 16px !important; overflow: hidden; }
       html.x-short .x-move__meta { font-size: 12px; gap: 4px; }
       html.x-short .x-move .x-type, html.x-short .x-pow { font-size: 12px; padding: 0 6px; }
-      html.x-short .x-back { min-height: 56px; height: 56px; min-width: 56px; padding: 0 6px; border-width: 2px; font-size: 16px !important; white-space: nowrap; }
+      html.x-short .x-back { min-height: 46px; height: 46px; min-width: 50px; padding: 0 6px; border-width: 2px; font-size: 16px !important; white-space: nowrap; }
       html.x-short .x-tip { top: 2px; right: 2px; font-size: 12px; padding: 0 4px; line-height: 1.3; border-width: 1px; }
       /* 연타 게이지도 띠 안에 들어가게 */
-      html.x-short .x-tap { grid-template-columns: minmax(0, 1fr) auto; justify-items: stretch; gap: 4px 14px; padding: 6px 10px; border-width: 2px; }
+      html.x-short .x-tap { grid-template-columns: minmax(0, 1fr) auto; justify-items: stretch; gap: 2px 12px; padding: 4px 10px; border-width: 2px; }
       html.x-short .x-tap__info { grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; align-items: center; }
       html.x-short .x-tap__info > :not(.x-tap__name):not(.x-tap__hint) { grid-column: 1 / -1; }
       html.x-short .x-tap__name { font-size: 17px; padding: 2px 12px; border-width: 2px; }
       html.x-short .x-tap__hint { font-size: 14px; }
-      html.x-short .x-tap__gauge { height: 16px; border-width: 2px; }
+      html.x-short .x-tap__gauge { height: 18px; border-width: 2px; }
       html.x-short .x-tap__row { font-size: 15px; }
       html.x-short .x-tap__live { font-size: 14px; }
       html.x-short .x-tap__bonus { font-size: 18px; }
-      html.x-short .x-tap__btn { width: 84px; height: 84px; min-width: 84px; border-width: 4px; font-size: 22px !important; box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.22), 0 4px 0 #1f1b2e; }
+      html.x-short .x-tap__btn { width: 66px; height: 66px; min-width: 66px; border-width: 3px; font-size: 18px !important; box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.22), 0 4px 0 #1f1b2e; }
       @media (max-width: 640px) and (orientation: portrait) {
         :where(html:not(.force-land)) .x-cmd { grid-template-columns: 1fr; }
       }
