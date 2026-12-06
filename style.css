@@ -3941,3 +3941,5 @@ html[data-theme="dark"] .stamp-cells li.filled { background: rgba(245, 190, 66, 
   .play-deco #tabPlayYard .dp-name { font-size: 15px; max-width: 96px; }
   .play-deco #tabPlayYard .dp-bubble { font-size: 15px; bottom: 100px; }
 }
+.play-deco #tabPlayYard .dp-name { color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.65); }
+@media (max-width: 1023px) { .play-deco .dp-hint { display: none; } .dc-msg { top: 50px; } }
