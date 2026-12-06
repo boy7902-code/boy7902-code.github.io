@@ -3590,7 +3590,7 @@
         function fmtMul(x) { return "×" + x.toFixed(2).replace(/0$/, ""); }
 
         // ---------- 필살기 퀴즈 (수학 / 영어 번갈아, 2학년 수준) ----------
-        // 2학년 수준: 두 자리 덧셈·뺄셈(받아올림·받아내림), 구구단, 조금 더 어려운 영어 단어 (보기 4개)
+        // 2학년 수준(어려운 쪽): 두 자리·세 자리 덧셈·뺄셈(받아올림·받아내림), 구구단·빈칸 구구단, 자릿값, 시각·시간 계산, 단위 환산, 문장제, 영어 단어 (보기 4개)
         var WORDS = [
           ["🐘", "elephant", "코끼리"], ["🦒", "giraffe", "기린"], ["🐯", "tiger", "호랑이"], ["🦁", "lion", "사자"],
           ["🐒", "monkey", "원숭이"], ["🐰", "rabbit", "토끼"], ["🐻", "bear", "곰"], ["🐍", "snake", "뱀"],
@@ -3606,7 +3606,15 @@
           ["😀", "happy", "행복한"], ["😢", "sad", "슬픈"], ["🐜", "small", "작은"], ["🐳", "big", "큰"],
           ["🏃", "run", "달리다"], ["🏊", "swim", "수영하다"], ["😴", "sleep", "자다"], ["🍽️", "eat", "먹다"],
           ["4️⃣", "four", "넷"], ["7️⃣", "seven", "일곱"], ["🔟", "ten", "열"], ["🟣", "purple", "보라색"],
-          ["⚫", "black", "검은색"], ["⚪", "white", "흰색"], ["🟤", "brown", "갈색"], ["👴", "grandfather", "할아버지"]
+          ["⚫", "black", "검은색"], ["⚪", "white", "흰색"], ["🟤", "brown", "갈색"], ["👴", "grandfather", "할아버지"],
+          ["🏥", "hospital", "병원"], ["📚", "library", "도서관"], ["🍽️", "restaurant", "식당"], ["🖼️", "museum", "박물관"],
+          ["🚉", "station", "역"], ["🧑‍⚕️", "doctor", "의사"], ["🚒", "firefighter", "소방관"], ["👮", "police", "경찰"],
+          ["🧑‍🌾", "farmer", "농부"], ["🎤", "singer", "가수"], ["🍳", "breakfast", "아침밥"], ["🍱", "lunch", "점심"],
+          ["🍲", "dinner", "저녁"], ["😋", "hungry", "배고픈"], ["🥤", "thirsty", "목마른"], ["😫", "tired", "피곤한"],
+          ["😠", "angry", "화난"], ["😨", "scared", "무서운"], ["🧼", "clean", "깨끗한"], ["🗑️", "dirty", "더러운"],
+          ["🏋️", "heavy", "무거운"], ["🪶", "light", "가벼운"], ["🐆", "fast", "빠른"], ["🦥", "slow", "느린"],
+          ["💪", "strong", "힘이 센"], ["🌸", "spring", "봄"], ["☀️", "summer", "여름"], ["🍂", "autumn", "가을"],
+          ["⛄", "winter", "겨울"], ["🌅", "morning", "아침"], ["🌆", "evening", "저녁(시간)"], ["🌙", "night", "밤"]
         ];
         function rint(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
         function pickWrong(ans, cands) {
@@ -3686,6 +3694,45 @@
             while (xs.length < 3) { var x = rint(10, 99); if (x % 2 === (even ? 1 : 0) && xs.indexOf(x) < 0) xs.push(x); }
             do { ans = rint(10, 99); } while (ans % 2 !== (even ? 0 : 1));
             return { q: (even ? "짝수" : "홀수") + "는 어느 것?", ans: String(ans), opts: shuffled(xs.concat([ans])).map(String) };
+          },
+          function () { // 세 자리 + 두 자리 (받아올림)
+            var a, b; do { a = rint(120, 899); b = rint(25, 99); } while ((a % 10) + (b % 10) < 10 || a + b > 999);
+            var n = a + b; return numQ(a + " + " + b + " = ?", n, [n - 10, n + 10, n - 100, n + 100, n - 1, n + 1]);
+          },
+          function () { // 세 자리 − 두 자리 (받아내림)
+            var a, b; do { a = rint(130, 999); b = rint(26, 99); } while ((a % 10) >= (b % 10));
+            var n = a - b; return numQ(a + " − " + b + " = ?", n, [n + 10, n - 10, n + 100, n - 100, n + 1, n - 1]);
+          },
+          function () { // 빈칸 구구단
+            var a = rint(2, 9), b = rint(2, 9), n = a * b;
+            return numQ("□ × " + b + " = " + n + " 일 때, □는?", a, [a + 1, a - 1, a + 2, b, b + 1, b - 1].filter(function (x) { return x >= 1; }));
+          },
+          function () { // 두 단계 문장제
+            var th = THINGS[rint(0, THINGS.length - 1)], a = rint(35, 80), b = rint(11, 25), c = rint(6, 15);
+            var n = a - b + c;
+            return numQ(th[0] + " " + a + th[1] + "에서 " + b + th[1] + " 주고, " + c + th[1] + " 더 받았어요. 지금은 몇 " + th[1] + "?", n, [a - b - c, a + b - c, n + 10, n - 1, n + 1]);
+          },
+          function () { // 거꾸로 뛰어 세기
+            var step = [10, 100][rint(0, 1)];
+            var st = step === 100 ? rint(5, 9) * 100 + rint(0, 9) * 10 : rint(6, 9) * 10 + rint(1, 9);
+            var n = st - step * 3;
+            return numQ("거꾸로 뛰어 세기: " + st + ", " + (st - step) + ", " + (st - step * 2) + ", ?", n, [n - step, n + 1, n - 1, st - step * 4, n - 10]);
+          },
+          function () { // 시간 빼기 (몇 분 전)
+            var h = rint(2, 11), m = rint(1, 11) * 5, sub = [10, 15, 20, 30, 45][rint(0, 4)];
+            var t = h * 60 + m - sub, ans = Math.floor(t / 60) + "시 " + (t % 60) + "분";
+            var w = [t + 10, t - 10, t + 60, t + sub].map(function (x) { return Math.floor(x / 60) + "시 " + (x % 60) + "분"; }).filter(function (x) { return x !== ans; });
+            return txtQ(h + "시 " + m + "분에서 " + sub + "분 전은?", ans, w);
+          },
+          function () { // cm → m·cm 환산
+            var m = rint(1, 4), cm = rint(1, 9) * 10 + rint(1, 9), total = m * 100 + cm;
+            var ans = m + "m " + cm + "cm";
+            var cm2 = cm - 10 < 1 ? cm + 10 : cm - 10;
+            return txtQ(total + "cm는?", ans, [(m + 1) + "m " + cm + "cm", m + "m " + (cm + 10) + "cm", m + "m " + cm2 + "cm", (m + 1) + "m " + cm2 + "cm"]);
+          },
+          function () { // 백의 자리와 일의 자리의 합
+            var h = rint(1, 9), t = rint(0, 9), o = rint(1, 9), n = h * 100 + t * 10 + o;
+            return numQ(n + "에서 백의 자리 숫자와 일의 자리 숫자의 합은?", h + o, [h + o + 10, h + o - 1, h + o + 1, h + t + o, t + o]);
           }
         ];
         var qBag = [];
