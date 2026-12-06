@@ -1258,6 +1258,7 @@
             <p class="x-qcount">📚 오늘 맞힌 문제 <b class="js-qcount">0</b>개</p>
           </div>
           <div class="x-panel">
+            <button class="x-btn x-btn--primary x-hidden" id="btn-resume" type="button">▶ 이어하기</button>
             <button class="x-btn x-btn--primary" id="btn-start" disabled>배틀 시작!</button>
             <a class="x-btn" href="../" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">🏠 보드로 돌아가기</a>
             <p class="x-count" id="pick-count">같이 싸울 포켓몬을 3마리까지 골라줘</p>
@@ -4299,6 +4300,7 @@
           $("btn-reteam").classList.toggle("x-hidden", isWin && !clear);
           $("btn-reteam").textContent = clear ? "처음으로" : "팀 다시 고르기";
           if (isWin) state.team.forEach(function (m) { m.hp = m.max; });
+          if (isWin && !clear) saveRun(state.wave + 1); else clearRun();
           fill.style.width = "0";
           if (caught) {
             title.textContent = "잡았다!";
@@ -4394,6 +4396,49 @@
             localStorage.setItem("battle:caught", JSON.stringify(o));
           } catch (e) {}
         }
+        // 중간 저장: 웨이브가 시작될 때와 이긴 직후에 팀·가방·웨이브를 이 기기에 저장한다.
+        // 화면이 꺼지거나 새로고침해도 시작 화면의 "이어하기"로 그 웨이브부터 계속(모험 횟수는 다시 쓰지 않음). 날짜가 바뀌면 사라진다.
+        var RUN_KEY = "battle:run";
+        function saveRun(wave) {
+          try {
+            if (!state.team.length) return;
+            localStorage.setItem(RUN_KEY, JSON.stringify({
+              date: kstToday(), wave: wave, wins: state.wins, best: state.best,
+              active: state.active, bag: state.bag, team: state.team
+            }));
+          } catch (e) {}
+        }
+        function clearRun() { try { localStorage.removeItem(RUN_KEY); } catch (e) {} }
+        function loadRun() {
+          try {
+            var r = JSON.parse(localStorage.getItem(RUN_KEY) || "null");
+            if (!r || r.date !== kstToday() || !(r.wave >= 1) || !Array.isArray(r.team) || !r.team.length) return null;
+            for (var i = 0; i < r.team.length; i++) {
+              var m = r.team[i];
+              if (!m || !SPECIES[m.id] || typeof m.hp !== "number" || typeof m.max !== "number") return null;
+            }
+            return r;
+          } catch (e) { return null; }
+        }
+        function renderResume() {
+          var r = loadRun(), b = $("btn-resume");
+          if (!b) return;
+          b.classList.toggle("x-hidden", !r);
+          if (r) b.textContent = "▶ 이어하기 (웨이브 " + r.wave + ")";
+        }
+        function resumeBattle() {
+          var r = loadRun();
+          if (!r) { renderResume(); return; }
+          state.team = r.team;
+          state.active = Math.min(Math.max(0, r.active | 0), r.team.length - 1);
+          state.bag = r.bag && typeof r.bag === "object" ? r.bag : { potion: 1, ball: 3 };
+          state.wave = r.wave;
+          state.wins = r.wins | 0;
+          state.best = Math.max(state.best, r.best | 0);
+          $("screen-start").classList.add("x-hidden");
+          $("screen-battle").classList.remove("x-hidden");
+          encounter();
+        }
         function advSave(r) { try { localStorage.setItem(ADV_KEY, JSON.stringify(r)); } catch (e) {} }
         // 오늘 해야 하는 수호 미션(공용 포함)을 모두 끝냈는지
         function missionsDoneToday() {
@@ -4421,6 +4466,7 @@
           $("btn-parent-adv").classList.toggle("x-hidden", left > 0 || !!r.parent);
           if (left <= 0) { $("btn-start").disabled = true; $("btn-start").textContent = "오늘 모험 끝!"; }
           else { $("btn-start").textContent = "배틀 시작!"; }
+          renderResume();
           return left;
         }
         function parentAdv() {
@@ -4455,6 +4501,7 @@
         }
         // 한 웨이브의 만남 (HP는 이어진다)
         async function encounter() {
+          saveRun(state.wave);
           state.over = false;
           state.view = "menu";
           newFoe();
@@ -4508,6 +4555,7 @@
 
         // ---------- 연결 ----------
         $("btn-start").addEventListener("click", startBattle);
+        $("btn-resume").addEventListener("click", resumeBattle);
         $("btn-again").addEventListener("click", startBattle);
         $("btn-next").addEventListener("click", function () { if (!this.disabled) nextWave(); });
         $("btn-reteam").addEventListener("click", backToTeam);
