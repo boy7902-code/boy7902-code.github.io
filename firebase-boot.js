@@ -288,3 +288,5 @@ window.FamilySyncBoot = {
   ready: true,
 };
 window.dispatchEvent(new CustomEvent('family-sync-ready'));
+/* 폰·태블릿 도감 동기화(잡은 포켓몬·졸업 도감 합집합) — 실패해도 화면은 그대로 동작 */
+import('./dex-sync.js?v=dexsync-20261206-1').then((m) => m.startDexSync({ sdk, auth, db })).catch(() => {});
