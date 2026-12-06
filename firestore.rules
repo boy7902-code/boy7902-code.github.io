@@ -363,6 +363,35 @@ service cloud.firestore {
       allow read: if isFamily();
       allow write: if (isParent() && (partnerShape() || explicitPartnerRestore())) || (isChild() && partnerShape());
     }
+    /* ───────────── 기기 사이 도감 동기화(child_state/dex) ─────────────
+       잡은 포켓몬(caught)·졸업 도감(dex)을 폰과 태블릿이 같게 봅니다.
+       아이 기기는 '추가만' 가능: 처음 만들기, 또는 기존 항목을 하나도 지우거나 바꾸지 않는 갱신(횟수만 증가).
+       수정·삭제는 부모만. */
+    function dexShape() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['caught', 'caughtTimes', 'caughtSrc', 'dex', 'updatedAt'])
+        && d.keys().hasAll(['caught', 'caughtTimes', 'caughtSrc', 'dex', 'updatedAt'])
+        && d.caught is map && d.caughtTimes is map && d.caughtSrc is map && d.dex is map
+        && d.caught.size() <= 500 && d.caughtTimes.size() <= 500 && d.caughtSrc.size() <= 500 && d.dex.size() <= 100
+        && d.caught.diff(d.caughtSrc).removedKeys().size() == 0  // 출처(caughtSrc)는 잡은 목록의 키만 가짐
+        && d.updatedAt == request.time;
+    }
+    function dexGrowsOnly() {
+      let o = resource.data;
+      let d = request.resource.data;
+      return d.caught.diff(o.caught).removedKeys().size() == 0
+        && d.caught.diff(o.caught).changedKeys().size() == 0
+        && d.caughtSrc.diff(o.caughtSrc).removedKeys().size() == 0
+        && d.caughtSrc.diff(o.caughtSrc).changedKeys().size() == 0
+        && d.caughtTimes.diff(o.caughtTimes).removedKeys().size() == 0
+        && d.dex.diff(o.dex).removedKeys().size() == 0;
+    }
+    match /households/{hh}/child_state/dex {
+      allow read: if isFamily();
+      allow create: if isChild() && dexShape();
+      allow update: if isChild() && dexShape() && dexGrowsOnly();
+      allow write: if isParent();
+    }
     match /households/{hh}/child_state/{docId} {
       allow read: if isFamily();
       allow write: if isParent() && docId != 'partner';
