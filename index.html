@@ -16,7 +16,7 @@
 <link rel="manifest" href="manifest.webmanifest"/>
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml"/>
 <link rel="apple-touch-icon" href="icons/icon-192.png"/>
-<link rel="stylesheet" href="style.css?v=secret-card-20261205-1"/>
+<link rel="stylesheet" href="style.css?v=deco-20261207-1"/>
 <!-- 🔥 Firebase 공개 설정(공개되어도 되는 식별자만) — 비밀키·가족 이메일 없음 -->
 <script src="firebase-config.js?v=1"></script>
 <link rel="stylesheet" href="single-screen.css?v=1"/>
@@ -432,12 +432,25 @@ body.dashboard-refresh.selected-dashboard.reference-home-ready #cardChores .sele
 </div>
 <div class="card-body">
 <!-- 미션·포인트가 바뀌면 친구 구성도 함께 바뀝니다 (도감 모달의 놀이방과 같은 목록) -->
+<div class="play-deco">
 <div class="dex-play play-big" id="tabPlayPanel">
+<div class="dc-sky" id="tabPlaySky" aria-hidden="true"></div>
+<div class="dc-ground" id="tabPlayGround" aria-hidden="true"></div>
+<div class="dc-props" id="tabPlayProps" aria-hidden="true"></div>
 <div class="dp-head">
 <b class="dp-title">🌱 풀밭</b>
 <span class="dp-hint">콕 누르면 점프하며 좋아해요 ❤️</span>
 </div>
+<div class="dc-msg" id="tabPlayMsg" role="status" aria-live="polite" hidden></div>
 <div class="dp-yard" id="tabPlayYard" role="group" aria-label="놀이방 풀밭"></div>
+</div>
+<aside class="dc-side" aria-label="놀이방 꾸미기">
+<h3 class="dc-h">🖼️ 배경 고르기</h3>
+<div class="dc-grid" id="tabPlayBgs"></div>
+<h3 class="dc-h">🎀 소품 놓기</h3>
+<div class="dc-grid" id="tabPlayPrs"></div>
+<p class="dc-note">미션을 끝내면 잠긴 배경과 소품이 열려요. 포인트는 쓰지 않아요.</p>
+</aside>
 </div>
 </div>
 </div>
@@ -946,7 +959,7 @@ body.dashboard-refresh.selected-dashboard.reference-home-ready #cardChores .sele
 <script src="school-calendar.js?v=20261201-4"></script>
 <script src="school-board.js?v=20261201-2"></script>
 <script src="school-neis.js?v=school-neis-20261130-1"></script>
-<script src="app-dex-integrated.js?v=confirm-egg-20261206-2"></script>
+<script src="app-dex-integrated.js?v=deco-20261207-1"></script>
 <script src="mission-fit.js?v=2"></script>
 <!-- Firebase Auth + Firestore. localhost에서는 demo 에뮬레이터만 사용합니다. -->
 <script type="module" src="firebase-boot.js?v=dexsync-20261206-1"></script>
