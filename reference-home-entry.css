@@ -250,7 +250,7 @@ body.dashboard-refresh.reference-home-ready #cardChores .reference-mission-headl
 body.dashboard-refresh.reference-home-ready #cardChores>.card-head button{min-height:0!important;height:32px!important;padding:4px 10px!important;font-size:13px!important}
 body.dashboard-refresh.selected-dashboard.reference-home-ready #cardChores>.card-head{display:flex!important;min-height:0!important;padding-top:2px!important;padding-bottom:2px!important}
 body.dashboard-refresh.selected-dashboard.reference-home-ready #cardChores>.card-head .mission-pager{display:none!important}
-body.dashboard-refresh.selected-dashboard.reference-home-ready #cardChores>.card-head .card-tools{display:none!important}
+body.dashboard-refresh.selected-dashboard.reference-home-ready #cardChores>.card-head .card-tools{display:flex!important;align-items:center!important;gap:6px!important;margin-left:auto!important;flex:none!important}
 body.dashboard-refresh.selected-phone.reference-home-ready #cardChores>.card-head{flex-wrap:wrap!important;gap:4px 8px!important;padding:4px 8px!important;min-height:0!important;height:auto!important}
 body.dashboard-refresh.selected-phone.reference-home-ready #cardChores .reference-mission-headline{gap:8px!important}
 body.dashboard-refresh.selected-phone.reference-home-ready #cardChores .reference-mission-heading #tChores{font-size:17px!important}
