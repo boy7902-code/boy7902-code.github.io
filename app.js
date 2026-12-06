@@ -5637,7 +5637,7 @@
 
   /* -------------------------------------------------------------------- events */
   // 전역 클릭 위임
-  document.addEventListener('click', (e) => {
+  document.addEventListener('click', async (e) => {
     if (e.target.closest('.chore-tools') && !e.target.closest('.chore-tools [data-act]')) return;
     const t = e.target.closest('[data-act]');
     if (t) {
@@ -5680,6 +5680,15 @@
       } else if (act === 'sched-wiki') {
         setSchedTab('wiki');
       } else if (act === 'chore-toggle') {
+        // 🧒 아이 미션 완료는 한 번 확인합니다 (취소·특별 돌림판·비밀 알 탭은 확인 없이)
+        const mc = S.missions.find((x) => x.id === id);
+        const mcWillComplete = mc && mc.doneOn !== todayStr() && (mc.member || KID_ID) === KID_ID;
+        const mcOpensWheel = mc && mc.special === true && basePtsOf(mc) === 0 && !isSpecialLate(mc);
+        const mcEggTaps = mc && mc.secret === true && mc.secretOpened !== true;
+        if (mcWillComplete && !mcOpensWheel && !mcEggTaps) {
+          const okDone = await askModal({ title: '미션 완료했나요?', hint: `「${mc.title}」를 다 했으면 눌러 주세요.`, okText: '완료했어요!' });
+          if (!okDone) return;
+        }
         const rect = t.getBoundingClientRect();
         const res = toggleMission(id);
         if (res && res.checked && res.earned > 0) {
@@ -6406,7 +6415,20 @@
   const fbDocIdOf = (l) => `${l.date}_${l.mid}_${l.member || KID_ID}`;
   function fbMergeCollection(key, docs) {
     const items = docs.map((d) => { const { id, ...rest } = d; return { ...rest, id: rest.id || id }; });
-    if (key === 'missions') { S.missions = items; return; }
+    if (key === 'missions') {
+      // 🥚 비밀 미션 알 진행(secretOpened·secretTaps)은 아이 기기에만 쌓이고 서버 문서에는 없어서,
+      // 서버 스냅샷이 와도 같은 id의 진행 상태는 되돌리지 않습니다.
+      const prev = new Map((S.missions || []).map((m) => [m.id, m]));
+      S.missions = items.map((m) => {
+        const p = prev.get(m.id);
+        if (p) {
+          if (p.secretOpened === true) m.secretOpened = true;
+          if (Math.round(+p.secretTaps || 0) > Math.round(+m.secretTaps || 0)) m.secretTaps = Math.round(+p.secretTaps || 0);
+        }
+        return m;
+      });
+      return;
+    }
     if (key === 'members') { if (items.length) S.members = items; return; }
     if (['events', 'wiki', 'links', 'pointUses', 'wishlist', 'shopping', 'letters'].includes(key)) S[key] = items;
   }
