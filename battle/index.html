@@ -1587,6 +1587,20 @@ html body #screen-start .x-qcount{margin:0!important}
 html body #screen-start .x-subtitle{display:none!important}
 html body #screen-start .x-row:has(#btn-parent-adv){justify-content:flex-end!important;display:flex}
 html body #screen-start #btn-parent-adv{margin-left:auto}
+html body .page{max-width:none!important;margin:0!important;padding-left:10px!important;padding-right:10px!important}
+html body .x-app,html body .x-app:has(#screen-start:not(.x-hidden)){max-width:none!important}
+html body .page:has(#screen-map:not(.x-hidden)){padding-top:6px!important;padding-bottom:6px!important;}
+html body #screen-map{padding:0!important}
+html body #screen-map .x-map__board{width:min(100%,calc((100dvh - 64px)*2.357))!important}
+@media (orientation:landscape){
+html:not(.force-port) body #screen-start .x-panel{flex:0 0 min(460px,38vw)!important;width:min(460px,38vw)!important}
+html:not(.force-port) body #screen-start #btn-start{height:min(210px,26vh)!important}
+}
+html body .x-badges{width:min(1180px,100%)!important;max-height:96dvh;display:flex!important;flex-direction:column}
+html body .x-badges #badges-body{overflow-y:auto;min-height:0;flex:1 1 auto}
+html body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,minmax(78px,1fr))!important;gap:6px}
+html body .x-badges__row.is-nest .x-bdg img{width:52px}
+html body .x-badges__row.is-nest .x-bdg span{font-size:12px}
 </style>
 </head>
   <body>
@@ -5430,6 +5444,13 @@ html body #screen-start #btn-parent-adv{margin-left:auto}
           html += "<h3>✨ 전설 만남 · " + Ls.filter(function (L) { return lr.met[L.key]; }).length + "/4</h3><div class=\"x-badges__row is-legend\">" + Ls.map(function (L) {
             var met = !!lr.met[L.key];
             return '<div class="x-bdg is-mon' + (met ? "" : " is-no") + '"><img src="' + IMG + L.dex + '.png" alt=""><span>' + (met ? L.name : "???") + "</span></div>";
+          }).join("") + "</div>";
+          var nl = []; Object.keys(NEST_LEG).forEach(function (t) { NEST_LEG[t].forEach(function (d) { if (nl.indexOf(d) < 0) nl.push(d); }); });
+          nl.sort(function (a, b) { return a - b; });
+          var ng = nl.filter(nestCaught).length;
+          html += "<h3>★ 둥지 전설 · " + ng + "/" + nl.length + "</h3><div class=\"x-badges__row is-nest\">" + nl.map(function (d) {
+            var c = nestCaught(d), sp = SPECIES[d] || SPECIES[String(d)];
+            return '<div class="x-bdg is-mon' + (c ? "" : " is-no") + '"><img src="' + IMG + d + '.png" alt=""><span>' + (c && sp ? sp.name : "???") + "</span></div>";
           }).join("") + "</div>";
           $("badges-body").innerHTML = html;
           $("badges-title").textContent = "🏅 배지 모음 " + badgeCount() + "/18";
