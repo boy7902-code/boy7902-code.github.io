@@ -1260,10 +1260,13 @@
       /* 타입 공격 그림: 맞는 순간 상대 위에 겹쳐서(screen) 커졌다 사라진다. 캔버스 효과와 함께 쓴다 */
       .x-hitfx {
         position: absolute; z-index: 6; pointer-events: none; mix-blend-mode: screen;
+        filter: brightness(1.45) saturate(1.35) contrast(1.15);
         width: var(--s); height: var(--s); left: var(--x); top: var(--y);
         margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
         animation: x-hitfx 0.7s ease-out forwards;
       }
+      /* 밝은 배경에서도 보이게 같은 그림을 한 겹 더 흐리게 깔아 빛번짐을 만든다 */
+      .x-hitfx--glow { filter: blur(10px) brightness(1.5) saturate(1.6); opacity: 0.75; }
       @keyframes x-hitfx {
         0% { opacity: 0; transform: scale(0.35) rotate(-14deg); }
         22% { opacity: 1; transform: scale(1) rotate(0deg); }
@@ -3717,8 +3720,10 @@
           im.style.setProperty("--s", Math.round(sz) + "px");
           im.style.setProperty("--x", Math.round(c.x) + "px");
           im.style.setProperty("--y", Math.round(c.y) + "px");
+          var gl = im.cloneNode(); gl.className = "x-hitfx x-hitfx--glow";
+          field.appendChild(gl);
           field.appendChild(im);
-          setTimeout(function () { im.remove(); }, 760);
+          setTimeout(function () { im.remove(); gl.remove(); }, 760);
         }
         // 처음 쓸 때 끊기지 않게 지금 필드·팀 타입 그림을 미리 받아 둔다
         function preloadFx(types) {
@@ -4220,7 +4225,9 @@
             return false;
           }
           replay(defSpr, "is-hit");
-          hitImage(defSpr, mtype, r.mult >= 2);
+          // 타입 공격 그림은 급소이거나 특수기(시그니처 기술·위력 90 이상)일 때만 띄운다
+          var special = hasSig(move) || (mv.power || 0) >= 90;
+          if (r.crit || special) hitImage(defSpr, mtype, true);
           damageNumber(defSpr, r.dmg, r.mult >= 2);
           sfx(r.mult >= 2 ? "super" : "hit");
           if (r.mult >= 2) { replay($("field"), "is-shake"); bigBurst(defSpr, mtype); }
