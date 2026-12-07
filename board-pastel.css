@@ -147,3 +147,22 @@ html body #standby.clock-standby .sb-mission{background:rgba(255,255,255,.14)!im
 html body.dashboard-refresh.selected-dashboard.reference-home-ready .app:has(#tabPlay:not([hidden])) header.topbar.topbar .top-actions.top-actions{display:flex!important;flex-direction:row!important;justify-content:flex-end!important;align-items:center!important;flex-wrap:nowrap!important;width:auto!important}
 html body.dashboard-refresh.selected-dashboard.reference-home-ready .app:has(#tabPlay:not([hidden])) header.topbar.topbar .top-actions.top-actions>*{width:auto!important;min-width:0!important;flex:0 0 auto!important}
 html body #cardPlay .card-body:has(#tabPlayDeco:not([hidden])) #tabPlayMap .tm-head{display:none!important}
+/* 20261207-10: completed missions stay reachable (list was clipping, now swipeable) */
+html body #cardChores #choreList#choreList{overflow-x:auto!important;overflow-y:hidden!important;scroll-snap-type:x proximity!important;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-behavior:smooth!important}
+html body #cardChores #choreList#choreList::-webkit-scrollbar{display:none}
+html body #cardChores #choreList#choreList>.chore{scroll-snap-align:start!important}
+html body #cardChores .mission-scroll{position:relative}
+.m-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:20;width:52px;height:88px;border:0;border-radius:26px;background:rgba(61,51,38,.55);color:#fff;font-size:34px;font-weight:900;display:none;align-items:center;justify-content:center;padding:0}
+.m-arrow.l{left:2px}.m-arrow.r{right:2px}
+.m-arrow.show{display:flex}
+/* 20261207-10: family calendar always one screen (no page scroll) */
+html body.dashboard-refresh.reference-home-ready.family-information-open{overflow:hidden!important;height:100dvh!important}
+html body.dashboard-refresh.reference-home-ready.family-information-open .app{height:100dvh!important;min-height:0!important;max-height:100dvh!important;overflow:hidden!important}
+html body.dashboard-refresh.reference-home-ready.family-information-open #mainGrid{height:calc(100dvh - 84px)!important;min-height:0!important;overflow:hidden!important}
+html body.dashboard-refresh.reference-home-ready.family-information-open #familyInformation,html body.dashboard-refresh.reference-home-ready.family-information-open #cardSchedule{height:calc(100dvh - 90px)!important;min-height:0!important;max-height:calc(100dvh - 90px)!important}
+html body.dashboard-refresh.reference-home-ready.family-information-open #cardSchedule .cal-grid,html body.dashboard-refresh.reference-home-ready.family-information-open #calGrid{min-height:0!important;flex:1 1 auto!important;grid-template-rows:repeat(6,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr)!important;height:auto!important}
+html body.dashboard-refresh.reference-home-ready.family-information-open #calDay,html body.dashboard-refresh.reference-home-ready.family-information-open .cal-day-list,html body.dashboard-refresh.reference-home-ready.family-information-open #upcomingEvents{min-height:0!important}
+html body.dashboard-refresh.reference-home-ready.family-information-open #mainGrid #familyInformation#familyInformation,html body.dashboard-refresh.reference-home-ready.family-information-open #mainGrid #cardSchedule#cardSchedule{height:calc(100dvh - 92px)!important;max-height:calc(100dvh - 92px)!important;min-height:0!important;overflow:hidden!important;flex:0 0 auto!important}
+html body.dashboard-refresh.reference-home-ready.family-information-open #cardSchedule #schedPaneCal{flex:1 1 auto!important;min-height:0!important;height:auto!important;grid-template-rows:auto auto minmax(0,1fr)!important}
+html body.dashboard-refresh.reference-home-ready.family-information-open #cardSchedule #calGrid#calGrid{height:100%!important;min-height:0!important;grid-template-rows:repeat(auto-fit,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr)!important}
+html body.dashboard-refresh.reference-home-ready.family-information-open #cardSchedule #calGrid>*{min-height:0!important;overflow:hidden!important}
