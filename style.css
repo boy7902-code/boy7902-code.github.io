@@ -3959,3 +3959,30 @@ html[data-theme="dark"] .stamp-cells li.filled { background: rgba(245, 190, 66, 
 .dc-prop img{height:130px;width:auto;display:block;filter:drop-shadow(0 5px 4px rgba(0,0,0,.25))}
 @media (max-width:1023px){.dc-prop img{height:90px}.dc-cell.dc-art{min-height:92px}.dc-cell.dc-art .dc-l{font-size:16px}.dc-pi{height:48px}.dc-cell.dc-pcell{flex-direction:column;min-height:92px}}
 .dc-cell.dc-pcell small{white-space:nowrap;font-size:14px}.dc-cell.dc-pcell{gap:4px;padding:4px}.dc-pcell .dc-pi{max-width:64px;height:64px}
+
+/* ===== 타입별 놀이방 (지도 입구 + 18개 방) ===== */
+.tm[hidden],.play-deco[hidden]{display:none!important}
+.tm-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:0 2px 8px}.tm-head b{font-size:22px}.tm-head span{font-size:17px;color:#6b5f4a;font-weight:700}
+.tm-msg{margin:0 0 8px;background:#fff3e6;border:3px solid #ff8a3d;border-radius:16px;padding:8px 14px;font-size:20px;font-weight:800}.tm-msg[hidden]{display:none}
+.tm-art{position:relative;width:100%;aspect-ratio:1300/557;border-radius:22px;overflow:hidden;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.25);background:url(playroom/map.svg) center/100% 100% no-repeat,#9fdcff}
+.tm-r{position:absolute;transform:translate(-50%,-50%);width:16%;min-width:150px;height:27%;min-height:110px;border:0;background:transparent;border-radius:50%;cursor:pointer;padding:0;font-family:inherit}
+.tm-r.lock{width:19%;height:34%;background:radial-gradient(closest-side,rgba(232,238,248,.85) 35%,rgba(232,238,248,.55) 70%,rgba(232,238,248,0));-webkit-backdrop-filter:grayscale(.9);backdrop-filter:grayscale(.9)}
+.tm-tag{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;background:#fffdf6;border:3px solid #ff8a3d;border-radius:20px;padding:6px 14px;font-weight:800;font-size:20px;color:#3d3326;box-shadow:0 3px 6px rgba(0,0,0,.35);display:flex;gap:8px;align-items:center}
+.tm-tag small{background:#ff8a3d;color:#fff;border-radius:10px;padding:1px 8px;font-size:16px;font-weight:800}
+.tm-r.lock .tm-tag{background:#e3e6ee;border-color:#a9b0c0;color:#6b7184}
+.tm-r:active .tm-tag{transform:translate(-50%,-50%) scale(.94)}
+.tm-list{display:none}
+@media (max-width:1023px),(orientation:portrait){.tm-art{display:none}.tm-list{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tm-c{position:relative;min-height:120px;border:4px solid #fff;border-radius:22px;background-size:cover;background-position:center bottom;overflow:hidden;padding:0;display:flex;align-items:flex-end;box-shadow:0 2px 6px rgba(0,0,0,.2);cursor:pointer;font-family:inherit}
+.tm-c .tm-l{display:block;width:100%;padding:22px 6px 7px;font-size:21px;font-weight:800;color:#fff;text-align:center;background:linear-gradient(transparent,rgba(0,0,0,.72));text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.tm-c small{display:block;font-size:16px;font-weight:700}
+.tm-c.lock{filter:grayscale(.85) brightness(.75)}}
+.dc-back{height:56px;padding:0 20px;border-radius:28px;background:#fff;border:3px solid #ff8a3d;font-weight:800;font-size:20px;color:#3d3326;cursor:pointer;font-family:inherit;margin-right:10px}
+.dc-sp{display:block;flex:0 0 auto;width:130px;height:130px;background-size:500% 200%;background-repeat:no-repeat;filter:drop-shadow(0 5px 4px rgba(0,0,0,.25))}
+.dc-sp.dc-spm{width:68px;height:68px;filter:none}
+.dc-cell.dc-pcell.lock .dc-sp{filter:grayscale(1) opacity(.45)}
+@media (max-width:1023px){.dc-sp{width:90px;height:90px}.dc-sp.dc-spm{width:56px;height:56px}}
+.tm-r.lock{width:15.5%;height:29%;background:radial-gradient(closest-side,rgba(232,238,248,.82) 40%,rgba(232,238,248,.4) 75%,rgba(232,238,248,0))}
+.play-deco .dc-msg{top:76px}
+.play-deco .dp-head{align-items:center}
+@media (max-width:1023px),(orientation:portrait){.tm-c{background-position:center 30%}}
