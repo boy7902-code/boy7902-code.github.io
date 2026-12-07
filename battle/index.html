@@ -1591,6 +1591,9 @@ html body .page{max-width:none!important;margin:0!important;padding-left:10px!im
 html body .x-app,html body .x-app:has(#screen-start:not(.x-hidden)){max-width:none!important}
 html body .page:has(#screen-map:not(.x-hidden)){padding-top:6px!important;padding-bottom:6px!important;}
 html body #screen-map{padding:0!important}
+html body:has(#screen-map:not(.x-hidden))::before{content:"";position:fixed;inset:-20px;z-index:-1;background:linear-gradient(rgba(35,25,70,.25),rgba(35,25,70,.25)),var(--isle-bg) center/cover;filter:blur(7px) saturate(1.1)}
+html body:has(#screen-map:not(.x-hidden)){background:#2b2350!important}
+
 html body #screen-map .x-map__board{width:min(100%,calc((100dvh - 64px)*2.357))!important}
 @media (orientation:landscape){
 html:not(.force-port) body #screen-start .x-panel{flex:0 0 min(460px,38vw)!important;width:min(460px,38vw)!important}
@@ -5359,6 +5362,7 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
           }
           board.classList.toggle("is-rainbow", rainbow);
           board.style.backgroundImage = "url(" + IMGDIR + isl.img + ")";
+          document.documentElement.style.setProperty("--isle-bg", "url(" + IMGDIR + isl.img + ")");
           board.innerHTML = "";
           // 섬 점 (무지개 섬은 열렸을 때만)
           var dots = document.createElement("div");
