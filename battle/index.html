@@ -5443,18 +5443,6 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
             }).join("") + "</div></div>";
           });
           html += "</div>";
-          var Ls = ISLANDS.map(function (x) { return x.legend; }).concat([RAINBOW.legend]);
-          html += "<h3>✨ 전설 만남 · " + Ls.filter(function (L) { return lr.met[L.key]; }).length + "/4</h3><div class=\"x-badges__row is-legend\">" + Ls.map(function (L) {
-            var met = !!lr.met[L.key];
-            return '<div class="x-bdg is-mon' + (met ? "" : " is-no") + '"><img src="' + IMG + L.dex + '.png" alt=""><span>' + (met ? L.name : "???") + "</span></div>";
-          }).join("") + "</div>";
-          var nl = []; Object.keys(NEST_LEG).forEach(function (t) { NEST_LEG[t].forEach(function (d) { if (nl.indexOf(d) < 0) nl.push(d); }); });
-          nl.sort(function (a, b) { return a - b; });
-          var ng = nl.filter(nestCaught).length;
-          html += "<h3>★ 둥지 전설 · " + ng + "/" + nl.length + "</h3><div class=\"x-badges__row is-nest\">" + nl.map(function (d) {
-            var c = nestCaught(d), sp = SPECIES[d] || SPECIES[String(d)];
-            return '<div class="x-bdg is-mon' + (c ? "" : " is-no") + '"><img src="' + IMG + d + '.png" alt=""><span>' + (c && sp ? sp.name : "???") + "</span></div>";
-          }).join("") + "</div>";
           $("badges-body").innerHTML = html;
           $("badges-title").textContent = "🏅 배지 모음 " + badgeCount() + "/18";
           $("ov-badges").hidden = false;
