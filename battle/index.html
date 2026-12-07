@@ -1913,7 +1913,7 @@
           if (c < 0xac00 || c > 0xd7a3) return without;
           return (c - 0xac00) % 28 ? withBatchim : without;
         }
-        // 배율은 모두 곱하되 합쳐서 최대 ×2.5, 한 방 데미지는 상대 최대 HP의 절반까지 (한 방에 끝나지 않게)
+        // 배율은 모두 곱하되 합쳐서 최대 ×2.5 (한 방 데미지 상한은 없음)
         function calcDamage(move, att, def, critRate, extra) {
           var m = DATA.moves[move];
           var mult = eff(m.type, def.types);
@@ -1924,7 +1924,6 @@
           var stab = att.types.indexOf(m.type) >= 0 ? 1.5 : 1;
           var total = stab * mult * (crit ? 1.5 : 1) * Math.pow(1.2, Math.min(3, att.boost || 0)) * (extra || 1);
           var dmg = Math.floor(base * Math.min(2.5, total) * (0.85 + Math.random() * 0.15));
-          dmg = Math.min(dmg, Math.ceil(def.max * 0.5));
           return { dmg: Math.max(1, dmg), mult: mult, crit: crit };
         }
         // 별 등급은 포켓몬마다 고정 (종족값 합계 HP+공격+방어+스피드): ~240 ★1, ~319 ★2, ~359 ★3, ~399 ★4, 400+ ★5
