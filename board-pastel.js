@@ -7,6 +7,9 @@ var busy=false;
 function paint(){if(busy)return;busy=true;try{
 document.querySelectorAll('#choreList .chore').forEach(function(c){var a=c.querySelector('.mission-art');var id=c.getAttribute('data-mission-art-species')||(a&&a.getAttribute('src')||'').replace(/^.*\/(\d+)\.png.*$/,'$1');setT(c,id);if(a&&a.style.getPropertyValue('width')!=='140px'){a.style.setProperty('width','140px','important');a.style.setProperty('height','140px','important');a.style.setProperty('max-width','none','important');a.style.setProperty('max-height','none','important');a.style.setProperty('filter','saturate(.8) drop-shadow(0 4px 4px rgba(0,0,0,.2))','important')}});
 var img=document.querySelector('.char-panel .poke-img');var p=document.querySelector('.char-panel');if(p&&img)setT(p,img.getAttribute('data-poke'));
+function addC(sel,c){var e=document.querySelector(sel);if(e&&!e.classList.contains(c))e.classList.add(c)}
+addC('.wd-dialog','tbg-flying');var wh=document.querySelector('.wd-hero');if(wh){var wt=wh.textContent||'';var wc=/눈/.test(wt)?'tbg-ice':/비|소나기|이슬/.test(wt)?'tbg-water':/맑/.test(wt)?'tbg-flying':'tbg-normal';if(!wh.classList.contains(wc)){[].slice.call(wh.classList).forEach(function(x){if(x.indexOf('tbg-')===0)wh.classList.remove(x)});wh.classList.add(wc)}}
+addC('#cardSchedule','tbg-grass');addC('#standby','tbg-psychic');
 var b=document.getElementById('schoolBoardBtn'),t=document.querySelector('.top-actions');if(b&&t&&b.parentNode!==t)t.insertBefore(b,t.firstChild);
 }finally{busy=false}}
 var timer=0;function sched(){clearTimeout(timer);timer=setTimeout(paint,60)}
