@@ -138,3 +138,12 @@ html body #cardSchool #schoolSub{overflow:visible!important;height:auto!importan
 @media (orientation:landscape){
 html body.dashboard-refresh.selected-dashboard.reference-home-ready .app header.topbar .selected-top{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
 }
+html body .wd-dialog{background:linear-gradient(rgba(255,250,240,.8),rgba(255,250,240,.8)),var(--tbg) center/cover!important}
+html body .wd-hero{background:linear-gradient(90deg,rgba(255,250,240,.9) 0,rgba(255,250,240,.72) 42%,rgba(255,250,240,.1) 78%),var(--tbg) center/cover!important}
+html body .wd-metric,html body .wd-hour,html body .wd-week .wd-day,html body .wd-air,html body .wd-guide{background:rgba(255,253,246,.72)!important;border-color:rgba(255,255,255,.7)!important}
+html body #cardSchedule{background:linear-gradient(rgba(255,253,246,.62),rgba(255,253,246,.62)),var(--tbg) center/cover!important}
+html body #standby.clock-standby{background:linear-gradient(rgba(22,26,48,.68),rgba(22,26,48,.68)),var(--tbg) center/cover!important}
+html body #standby.clock-standby .sb-mission{background:rgba(255,255,255,.14)!important}
+html body.dashboard-refresh.selected-dashboard.reference-home-ready .app:has(#tabPlay:not([hidden])) header.topbar.topbar .top-actions.top-actions{display:flex!important;flex-direction:row!important;justify-content:flex-end!important;align-items:center!important;flex-wrap:nowrap!important;width:auto!important}
+html body.dashboard-refresh.selected-dashboard.reference-home-ready .app:has(#tabPlay:not([hidden])) header.topbar.topbar .top-actions.top-actions>*{width:auto!important;min-width:0!important;flex:0 0 auto!important}
+html body #cardPlay .card-body:has(#tabPlayDeco:not([hidden])) #tabPlayMap .tm-head{display:none!important}
