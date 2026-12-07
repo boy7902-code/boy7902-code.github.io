@@ -1,0 +1,30 @@
+/* 가족보드 파스텔 블렌드: 상단 판 반투명, 미션 카드/파트너 패널 타입 배경 */
+html body #cardOverview#cardOverview,html body #cardSchool#cardSchool,html body .clock,html body #referenceHomeAgenda,html body #weather,html body .header-clock{background:rgba(255,253,246,.34)!important;border:1px solid rgba(255,255,255,.35)!important;box-shadow:none!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+html body #cardOverview .card-head,html body #cardOverview .weather-meta,html body #cardOverview .weather-week{background:none!important}
+html body #schoolBoardBtn{display:inline-flex!important;align-items:center;position:static!important;background:rgba(255,253,246,.85)!important;border:3px solid #efe3c8!important;border-radius:999px!important;padding:8px 14px!important;min-height:44px;font-weight:800;color:#3d3326!important;white-space:nowrap!important;writing-mode:horizontal-tb!important;width:auto!important;height:auto!important;flex:none!important}
+html body #schoolBoardBtn .sb-entry-label{font-size:15px!important;white-space:nowrap!important}
+html body .top-actions{flex-wrap:wrap!important;gap:6px!important;justify-content:flex-end}
+html body .fb-pill{position:static!important;margin:0!important}
+
+html body #choreList .chore{position:relative;overflow:hidden;background:var(--tint,rgba(255,253,246,.7))!important;border:3px solid rgba(255,255,255,.8)!important}
+html body #choreList .chore:before{content:"";position:absolute;left:0;right:0;top:0;height:112px;background:linear-gradient(rgba(255,248,232,.55),rgba(255,248,232,.55)),var(--tbg) center/cover;z-index:0}
+html body #choreList .chore>*{position:relative;z-index:1}
+html body #choreList .chore .mission-art{position:absolute!important;left:50%!important;top:10px!important;transform:translateX(-50%);height:96px!important;width:auto!important;max-width:120px;object-fit:contain;margin:0!important;filter:drop-shadow(0 4px 4px rgba(0,0,0,.25))}
+html body #choreList .chore .chore-main{margin-top:104px}
+html body #choreList .chore .chore-top{position:static}
+html body #choreList .chore .pts{position:absolute!important;top:8px;right:8px;z-index:3}
+html body #choreList .chore .mission-streak-star{z-index:3}
+
+html body .char-panel.char-panel{display:flex!important;flex-direction:column;justify-content:flex-end!important;gap:6px!important;padding-bottom:8px!important;background:linear-gradient(rgba(255,244,220,.5),rgba(255,244,220,.5)),linear-gradient(rgba(255,244,220,0) 45%,rgba(255,244,220,.92) 78%),var(--tbg) center top/cover!important;border:3px solid rgba(255,255,255,.9)!important;border-radius:22px!important;box-shadow:none!important}
+html body .char-panel:before{display:none!important}
+html body .char-panel .partner-art-summary{flex:1 1 auto!important;display:flex!important;flex-direction:column!important;justify-content:flex-end!important}
+html body .char-panel .poke-img{transform:scale(1.15);transform-origin:bottom center}
+html body .char-panel .dex-open-btn{position:absolute!important;top:10px;right:10px;z-index:3}
+html body .char-panel .partner-bottom-metrics{flex:none;margin-top:0!important}
+html body #choreList .chore>.chore-main{position:static!important}
+html body #choreList .chore .mission-streak-star{position:absolute!important;top:8px!important;left:8px!important;right:auto!important;bottom:auto!important;margin:0!important}
+html body #choreList .chore .chore-top{padding-right:0}
+html body #choreList .chore .chore-title{text-align:center;white-space:normal;flex:1 1 100%;font-size:19px;font-weight:900;line-height:1.25;word-break:keep-all}
+html body #choreList .chore .chore-meta{justify-content:center}
+html body #cardOverview#cardOverview,html body #cardSchool#cardSchool,html body .clock,html body #referenceHomeAgenda{border-radius:22px!important}
+html body #schoolBoardBtn *{background:none!important;border:0!important;box-shadow:none!important}
