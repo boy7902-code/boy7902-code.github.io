@@ -139,7 +139,7 @@ html body #cardSchool #schoolSub{overflow:visible!important;height:auto!importan
 html body.dashboard-refresh.selected-dashboard.reference-home-ready .app header.topbar .selected-top{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
 }
 html body .wd-dialog{background:linear-gradient(rgba(255,250,240,.8),rgba(255,250,240,.8)),var(--tbg) center/cover!important}
-html body .wd-hero{background:linear-gradient(90deg,rgba(255,250,240,.9) 0,rgba(255,250,240,.72) 42%,rgba(255,250,240,.1) 78%),var(--tbg) center/cover!important}
+html body .wd-hero{background:linear-gradient(90deg,rgba(255,250,240,.82) 0,rgba(255,250,240,.5) 38%,rgba(255,250,240,0) 72%),var(--tbg) center/cover!important}
 html body .wd-metric,html body .wd-hour,html body .wd-week .wd-day,html body .wd-air,html body .wd-guide{background:rgba(255,253,246,.72)!important;border-color:rgba(255,255,255,.7)!important}
 html body #cardSchedule{background:linear-gradient(rgba(255,253,246,.62),rgba(255,253,246,.62)),var(--tbg) center/cover!important}
 html body #standby.clock-standby{background:linear-gradient(rgba(22,26,48,.68),rgba(22,26,48,.68)),var(--tbg) center/cover!important}
@@ -166,3 +166,25 @@ html body.dashboard-refresh.reference-home-ready.family-information-open #mainGr
 html body.dashboard-refresh.reference-home-ready.family-information-open #cardSchedule #schedPaneCal{flex:1 1 auto!important;min-height:0!important;height:auto!important;grid-template-rows:auto auto minmax(0,1fr)!important}
 html body.dashboard-refresh.reference-home-ready.family-information-open #cardSchedule #calGrid#calGrid{height:100%!important;min-height:0!important;grid-template-rows:repeat(auto-fit,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr)!important}
 html body.dashboard-refresh.reference-home-ready.family-information-open #cardSchedule #calGrid>*{min-height:0!important;overflow:hidden!important}
+/* 20261207-11: playroom town detail = only that town's room, filling the tablet */
+html body #cardPlay #tabPlayMap[hidden]{display:none!important}
+html body #cardPlay .card-body:has(#tabPlayDeco:not([hidden])){display:flex!important;flex-direction:column!important}
+html body #cardPlay #tabPlayDeco:not([hidden]){flex:1 1 auto!important;height:calc(100dvh - 190px)!important;min-height:420px!important;display:grid!important;grid-template-columns:minmax(0,1fr) min(340px,30vw)!important;gap:14px!important}
+html body #cardPlay #tabPlayDeco #tabPlayPanel{height:100%!important;min-height:0!important}
+html body #cardPlay #tabPlayDeco .dc-side{height:100%!important;min-height:0!important;overflow:auto!important}
+html body #cardPlay #tabPlayDeco #tabPlayPrs{height:auto!important}
+html body #cardPlay #tabPlayDeco .dc-sky,html body #cardPlay #tabPlayDeco .dc-props,html body #cardPlay #tabPlayDeco #tabPlayGround{height:100%!important}
+html body #cardPlay #tabPlayDeco .dc-ground{height:38%!important;top:auto!important;bottom:0!important}
+/* 20261207-11: sharp 1280px art for weather, calendar, standby */
+html body .wd-dialog.tbg-flying,html body .wd-hero.tbg-flying{--tbg:url(battle/img/bf_flying.webp)}
+html body .wd-hero.tbg-water{--tbg:url(battle/img/bf_water.webp)}
+html body .wd-hero.tbg-ice{--tbg:url(battle/img/bf_ice.webp)}
+html body .wd-hero.tbg-normal{--tbg:url(battle/img/bf_normal.webp)}
+html body #cardSchedule.tbg-grass{--tbg:url(battle/img/bf_grass.webp)}
+html body #standby.clock-standby.tbg-psychic{--tbg:url(battle/img/bf_psychic.webp)}
+html body .wd-dialog{background:linear-gradient(rgba(255,250,240,.7),rgba(255,250,240,.7)),var(--tbg) center/cover!important}
+html body #cardSchedule{background:linear-gradient(rgba(255,253,246,.5),rgba(255,253,246,.5)),var(--tbg) center/cover!important}
+html body #standby.clock-standby{background:linear-gradient(rgba(22,26,48,.5),rgba(22,26,48,.5)),var(--tbg) center/cover!important}
+html body.dashboard-refresh.reference-home-ready.family-information-open .app{display:flex!important;flex-direction:column!important}
+html body.dashboard-refresh.reference-home-ready.family-information-open #mainGrid{flex:1 1 0!important;height:auto!important;min-height:0!important;padding-bottom:8px!important;box-sizing:border-box!important}
+html body.dashboard-refresh.reference-home-ready.family-information-open #mainGrid #familyInformation#familyInformation,html body.dashboard-refresh.reference-home-ready.family-information-open #mainGrid #cardSchedule#cardSchedule{height:100%!important;max-height:100%!important}
