@@ -2004,13 +2004,10 @@
             state.foe.legend = true;
             return;
           }
-          // 섬이 뒤로 갈수록 조금씩 강해진다. 보스는 [하한, 하한+70] 띠 안에서만 고르고(최고 종족값 500대가 한 번에 나오지 않게),
-          // 야생은 그 필드 보스 하한보다 30 낮은 곳까지만 나온다(야생이 보스보다 세지 않게)
-          var isle = state.field ? state.field.isle : 0;
-          var bossFloor = 300 + (MAX_WAVE + isle * 2) * 5;
-          var lvW = state.wave + isle * 2;
-          var limit = boss ? bossFloor : Math.min(220 + lvW * 15, bossFloor - 30);
-          var fits = function (s) { var t = bstOf(s.id); return boss ? t >= limit && t <= limit + 70 : t <= limit; };
+          // 섬이 뒤로 갈수록 조금씩 강해진다 (섬 하나당 웨이브 4만큼)
+          var lvW = state.wave + (state.field ? state.field.isle * 4 : 0);
+          var limit = boss ? 300 + lvW * 5 : 220 + lvW * 15;
+          var fits = function (s) { var t = bstOf(s.id); return boss ? t >= limit : t <= limit; };
           var bp = (state.field && FIELD_POOLS[state.field.id]) || WILD;
           // 야생은 70%가 그 필드 타입, 보스는 항상 그 필드 타입
           var src = (boss || Math.random() < 0.7) && bp.length > 1 ? bp : WILD;
@@ -4770,6 +4767,8 @@
               r.wave = ((w0 - 1) % MAX_WAVE) + 1;
             }
             if (r.wave > MAX_WAVE) return null;
+            // 아직 안 열린 섬의 필드로는 이어가지 않는다 (옛 기록이 동굴·화산·설원으로 옮겨진 경우 시작의 섬 풀숲으로)
+            if (!islandOpen(FIELDS[r.field].isle)) r.field = "grass";
             for (var i = 0; i < r.team.length; i++) {
               var m = r.team[i];
               if (!m || !SPECIES[m.id] || typeof m.hp !== "number" || typeof m.max !== "number") return null;
