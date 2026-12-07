@@ -3943,3 +3943,18 @@ html[data-theme="dark"] .stamp-cells li.filled { background: rgba(245, 190, 66, 
 }
 .play-deco #tabPlayYard .dp-name { color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.65); }
 @media (max-width: 1023px) { .play-deco .dp-hint { display: none; } .dc-msg { top: 50px; } }
+
+/* ===== 놀이방 일러스트 리디자인 (2026-12-07 승인 시안) ===== */
+.play-deco #tabPlayPanel{border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.2);overflow:hidden}
+.dc-cell.dc-art{position:relative;min-height:112px;padding:0;border:4px solid #fff;background-size:cover;background-position:center bottom;overflow:hidden;justify-content:flex-end}
+.dc-cell.dc-art .dc-l{display:block;width:100%;padding:18px 4px 6px;font-size:20px;font-weight:800;color:#fff;text-align:center;background:linear-gradient(transparent,rgba(0,0,0,.7));text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.dc-cell.dc-art small{display:block;font-size:15px;font-weight:700;color:#fff}
+.dc-cell.dc-art.lock{filter:grayscale(.75) brightness(.72)}
+.dc-cell.dc-art.on{border-color:#ff8a3d;box-shadow:0 0 0 3px #ffb27a}
+.dc-cell.dc-art.on::after{content:"선택됨";position:absolute;right:6px;top:6px;background:#ff8a3d;color:#fff;font-size:15px;font-weight:800;border-radius:10px;padding:2px 9px}
+.dc-cell.dc-pcell{flex-direction:row;gap:8px;min-height:100px;border:3px solid #f0e2c0}
+.dc-cell.dc-pcell.on{border-color:#ff8a3d}
+.dc-pi{height:72px;width:auto;max-width:80px;object-fit:contain}
+.dc-cell.dc-pcell.lock .dc-pi{filter:grayscale(1) opacity(.45)}
+.dc-prop img{height:130px;width:auto;display:block;filter:drop-shadow(0 5px 4px rgba(0,0,0,.25))}
+@media (max-width:1023px){.dc-prop img{height:90px}.dc-cell.dc-art{min-height:92px}.dc-cell.dc-art .dc-l{font-size:16px}.dc-pi{height:48px}.dc-cell.dc-pcell{flex-direction:column;min-height:92px}}
