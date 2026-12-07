@@ -2100,7 +2100,7 @@
           return '<span class="x-stats">' + STAT_UI.map(function (s, i) {
             return '<span class="x-stat"><span>' + s[0] + '</span><span class="x-stat__bar"><i style="--c:' + s[1] +
               ";width:" + Math.min(100, b[i] / 160 * 100) + '%"></i></span><b>' + b[i] + "</b></span>";
-          }).join("") + '</span><span class="x-power">전투력 ' + bstOf(id) + "</span>";
+          }).join("") + '</span><span class="x-power">전투력 ' + bstOf(id) + '<span style="display:block;text-align:center">' + starsHTML(id) + "</span></span>";
         }
         function monCard(mon, extra) {
           return picHTML(mon) + '<span class="x-mon__name">' + mon.name + "</span>" + typeChips(mon.types) + statsHTML(mon.id) + (extra || "");
