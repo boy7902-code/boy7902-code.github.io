@@ -1,7 +1,8 @@
 (()=>{"use strict";
-const EVO={fire:"evolution-fire.js?v=1",electric:"evolution-electric.js?v=1",water:"evolution-water.js?v=1",ice:"evolution-ice.js?v=1",dragon:"evolution-dragon.js?v=1",psychic:"evolution-psychic.js?v=1",ghost:"evolution-ghost.js?v=1"};
+const EV="v=illus-20261207-1";
+const EVO={fire:"evolution-fire.js?"+EV,electric:"evolution-electric.js?"+EV,water:"evolution-water.js?"+EV,ice:"evolution-ice.js?"+EV,dragon:"evolution-dragon.js?"+EV,psychic:"evolution-psychic.js?"+EV,ghost:"evolution-ghost.js?"+EV,fighting:"evolution-fighting.js?"+EV,flying:"evolution-flying.js?"+EV,normal:"evolution-normal.js?"+EV,poison:"evolution-poison.js?"+EV,grass:"evolution-extra.js?"+EV,rock:"evolution-extra.js?"+EV};
 const CATCH={normal:1,fire:1,water:1,electric:1,grass:1,ice:1,fighting:1,poison:1,ground:1,flying:1,psychic:1,bug:1,rock:1,ghost:1,dragon:1,dark:1,steel:1,fairy:1};
-const CV="v=catch-20261204-1";
+const CV="v=illus-20261207-1";
 window.TypeEvolutionMedia=window.TypeEvolutionMedia||{};
 window.TypeCatchMedia=window.TypeCatchMedia||{};
 const loading={};
@@ -22,12 +23,12 @@ function idle(fn){if(window.requestIdleCallback)requestIdleCallback(fn,{timeout:
 function warm(){
   const c=navigator.connection;
   if(c&&c.saveData)return;
-  const order=Object.keys(CATCH);
+  const order=Object.keys(CATCH).map(k=>[ensureCatch,k]).concat(Object.keys(EVO).map(k=>[ensure,k]));
   let i=0;
   const next=()=>{
     if(i>=order.length)return;
-    const k=order[i++];
-    ensureCatch(k).catch(()=>{}).then(()=>setTimeout(()=>idle(next),1200));
+    const [get,k]=order[i++];
+    get(k).catch(()=>{}).then(()=>setTimeout(()=>idle(next),1200));
   };
   idle(next);
 }

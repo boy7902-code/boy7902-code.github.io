@@ -47,3 +47,21 @@
 .pe-fire.pe-charging .pe-before{filter:drop-shadow(0 0 12px #ffad6680);transition:none}
 .pe-fire.pe-revealed .pe-after{animation:pe-fire-reveal .75s ease-out both}
 @keyframes pe-fire-reveal{from{opacity:0;transform:scale(.86);filter:drop-shadow(0 0 12px #ffad6680)}to{opacity:1;transform:scale(1);filter:drop-shadow(0 0 12px #ffad6680)}}
+
+/* 일러스트 배경 영상 + 실루엣 등장 (2026-12-07). 영상엔 포켓몬이 없고, 진짜 이미지가 흰 실루엣 → 번쩍 → 컬러로 공개. */
+.pe-cinematic .pe-art img{width:42%;height:70%}
+.pe-cinematic.pe-sil .pe-before{animation:none;opacity:1;transform:scale(1);transition:none;filter:brightness(0) invert(1) drop-shadow(0 0 8px #fff) drop-shadow(0 0 22px #ffe39a)}
+.pe-cinematic.pe-sil.pe-sil-warm .pe-before{filter:brightness(0) invert(1) sepia(.7) saturate(2.2) drop-shadow(0 0 6px #fff6d0) drop-shadow(0 0 26px #ffd66e)}
+.pe-cinematic.pe-sil.pe-sil-b .pe-before{opacity:0}
+.pe-cinematic.pe-sil.pe-sil-b .pe-after{opacity:1;transform:scale(1.06);transition:none;filter:brightness(0) invert(1) drop-shadow(0 0 8px #fff) drop-shadow(0 0 22px #ffe39a)}
+.pe-cinematic.pe-revealed .pe-after,.pe-fire.pe-revealed .pe-after{animation:pe-sil-reveal 1.25s ease-out both}
+@keyframes pe-sil-reveal{
+  0%{opacity:1;transform:scale(1.06);filter:brightness(0) invert(1) drop-shadow(0 0 14px #fff) drop-shadow(0 0 30px #ffe39a)}
+  30%{transform:scale(1.1);filter:brightness(1.7) drop-shadow(0 0 18px #fff)}
+  48%{transform:scale(1.06) translateY(0);filter:brightness(1) drop-shadow(0 0 14px #ffe39a)}
+  64%{transform:scale(1.06) translateY(-8%)}
+  80%{transform:scale(1.06) translateY(0)}
+  90%{transform:scale(1.06) translateY(-2%)}
+  100%{opacity:1;transform:scale(1.06) translateY(0);filter:drop-shadow(0 0 12px #ffe39a80)}
+}
+@media(prefers-reduced-motion:reduce){.pe-cinematic .pe-art img{filter:none!important}}

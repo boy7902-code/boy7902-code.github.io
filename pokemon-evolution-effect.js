@@ -38,8 +38,16 @@
     if (!data || !data.from || !data.to || !(Number(data.to.id) > 0)) return;
     close(); previousFocus = document.activeElement;
     const reduced = root.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const type=mediaType(data), have=!!(type&&root.TypeCatchMedia&&root.TypeCatchMedia[VIDEO[type]]), cinematic=!!type&&!reduced&&have;
-    if(type&&!reduced&&!have&&root.TypeMediaLazy)root.TypeMediaLazy.ensureCatch(VIDEO[type]).catch(()=>{});
+    const type=mediaType(data), key=type?VIDEO[type]:'';
+    // 진화 전용 배경 영상(evolution-*.js)이 있으면 그걸, 없으면 획득 배경 영상(catch-*.js)을 씁니다. 각 영상의 번쩍 타이밍에 맞춰 공개.
+    const evoSrc=key&&root.TypeEvolutionMedia?root.TypeEvolutionMedia[key]:'', catchSrc=key&&root.TypeCatchMedia?root.TypeCatchMedia[key]:'';
+    const src=evoSrc||catchSrc, have=!!src, cinematic=!!type&&!reduced&&have;
+    const TIME=evoSrc?{sil:0.9,reveal:3.25,swap:true}:{sil:0.6,reveal:2.2,swap:false};
+    if(type&&!reduced&&root.TypeMediaLazy){
+      const L=root.TypeMediaLazy;
+      if(!evoSrc&&(L.evolutionTypes||[]).includes(key))L.ensure(key).catch(()=>{});
+      if(!have)L.ensureCatch(key).catch(()=>{});
+    }
     dialog = node('dialog', 'pe-dialog');
     dialog.setAttribute('aria-labelledby', 'pe-title');
     dialog.setAttribute('aria-describedby', 'pe-description');
@@ -65,12 +73,28 @@
     let movie;
     if(cinematic){
       dialog.classList.add('pe-cinematic');if(type==='불꽃')dialog.classList.add('pe-fire');
-      movie=node('video','pe-type-video');movie.src=root.TypeCatchMedia?.[VIDEO[type]]||'';movie.loop=true;movie.muted=true;movie.autoplay=true;movie.playsInline=true;movie.preload='auto';movie.setAttribute('aria-hidden','true');
+      movie=node('video','pe-type-video');movie.src=src;movie.loop=true;movie.muted=true;movie.autoplay=true;movie.playsInline=true;movie.preload='auto';movie.setAttribute('aria-hidden','true');
       art.prepend(movie);
       const mute=node('button','pe-audio','소리 켜기');mute.type='button';mute.addEventListener('click',()=>{movie.muted=!movie.muted;mute.textContent=movie.muted?'소리 켜기':'소리 끄기';});
       const skip=node('button','pe-skip','건너뛰기');skip.type='button';skip.addEventListener('click',()=>{reveal();movie.pause();skip.hidden=true;});
       button.textContent='닫기';if(AUDIO[type])card.append(mute);card.append(skip);
-      movie.addEventListener('timeupdate',()=>{if(dialog!==current||dialog.classList.contains('pe-revealed'))return;const at=movie.currentTime;dialog.classList.toggle('pe-charging',at>=2.4&&at<3.25);if(at>=3.25)reveal();});
+      // 실루엣 연출: 영상 시간에 맞춰 (진화 전) 흰 실루엣 ↔ (진화 후) 흰 실루엣을 점점 빠르게 번갈아 보여 주고, 번쩍 순간에 공개.
+      let lastAt=-1;
+      const tick=()=>{
+        if(dialog!==current||current.classList.contains('pe-revealed'))return;
+        const at=movie.currentTime;
+        if(at<lastAt-0.5||at>=TIME.reveal){reveal();return;}
+        lastAt=at;
+        current.classList.toggle('pe-charging',at>=TIME.reveal-0.85);
+        const on=at>=TIME.sil;current.classList.toggle('pe-sil',on);
+        if(on){
+          const d=at-TIME.sil, span=TIME.reveal-TIME.sil;
+          const ph=TIME.swap?Math.sin(2*Math.PI*(1.5*d+14*d*d*d/(3*span*span))):Math.sin(2*Math.PI*(1.2*d+2.2*d*d));
+          current.classList.toggle(TIME.swap?'pe-sil-b':'pe-sil-warm',ph<=0);
+        }
+        requestAnimationFrame(tick);
+      };
+      movie.addEventListener('playing',()=>requestAnimationFrame(tick),{once:true});
       movie.addEventListener('ended',reveal,{once:true});movie.addEventListener('error',()=>{reveal();movie.hidden=true;},{once:true});
       movie.play().catch(()=>{reveal();movie.hidden=true;});
     }
@@ -78,6 +102,7 @@
     document.body.append(dialog); dialog.showModal(); button.focus();
     function reveal() {
       if (dialog !== current || dialog.classList.contains('pe-revealed')) return;
+      dialog.classList.remove('pe-sil','pe-sil-b','pe-sil-warm','pe-charging');
       dialog.classList.add('pe-revealed');
       title.textContent = `${data.to.name} ${data.hatch ? '부화했어요!' : data.final ? '완성!' : '진화 완료!'}`;
       if (!reduced && !cinematic) {
