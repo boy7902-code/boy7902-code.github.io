@@ -699,6 +699,8 @@
       .x-info .x-types { justify-content: flex-start; }
       .x-info .x-type { font-size: 14px; padding: 1px 8px; }
       .x-sample { font-size: 14px; color: var(--x-ink-2); }
+      .x-filters { display: flex; gap: 8px; margin-top: 8px; }
+      .x-filters select { flex: 1; min-height: 48px; font: inherit; font-size: 18px; font-weight: 700; color: #3d2f8f; background: #fff; border: 3px solid #cbbcf5; border-radius: 14px; padding: 0 10px; }
       .x-search {
         width: 100%;
         min-height: 56px;
@@ -1454,6 +1456,7 @@
             <a class="x-btn" href="../" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">🏠 보드로 돌아가기</a>
             <p class="x-count" id="pick-count">같이 싸울 포켓몬을 3마리까지 골라줘</p>
             <input class="x-search" id="search" type="search" placeholder="이름이나 번호로 찾기" aria-label="포켓몬 이름이나 번호로 찾기" autocomplete="off" />
+            <div class="x-filters"><select id="f-star" aria-label="별 등급으로 보기"><option value="0">★ 별 전체</option><option value="5">★★★★★ 5성</option><option value="4">★★★★ 4성</option><option value="3">★★★ 3성</option><option value="2">★★ 2성</option><option value="1">★ 1성</option></select><select id="f-type" aria-label="타입으로 보기"><option value="">타입 전체</option><option value="노말">노말</option><option value="불꽃">불꽃</option><option value="물">물</option><option value="풀">풀</option><option value="전기">전기</option><option value="얼음">얼음</option><option value="격투">격투</option><option value="독">독</option><option value="땅">땅</option><option value="비행">비행</option><option value="에스퍼">에스퍼</option><option value="벌레">벌레</option><option value="바위">바위</option><option value="고스트">고스트</option><option value="드래곤">드래곤</option><option value="악">악</option><option value="강철">강철</option><option value="페어리">페어리</option></select></div>
           </div>
         </section>
 
@@ -2028,10 +2031,12 @@
         }
         function searchMons(q) {
           q = q.trim();
-          if (!q) return DATA.collection;
+          var fs = parseInt(($("f-star") || {}).value, 10) || 0, ft = ($("f-type") || {}).value || "";
+          var pass = function (s) { return (!fs || starCount(s.id) === fs) && (!ft || s.types.indexOf(ft) >= 0); };
+          if (!q) return DATA.collection.filter(pass);
           var n = /^\d+$/.test(q) ? parseInt(q, 10) : null;
           return DATA.collection.filter(function (s) {
-            return n !== null ? String(s.id).indexOf(String(n)) === 0 : s.name.indexOf(q) >= 0;
+            return pass(s) && n !== null ? String(s.id).indexOf(String(n)) === 0 : s.name.indexOf(q) >= 0;
           }).sort(function (a, b) { return n !== null && a.id === n ? -1 : n !== null && b.id === n ? 1 : a.id - b.id; }).slice(0, 24);
         }
         function aliveOthers() {
@@ -5173,6 +5178,8 @@
         }
 
         $("search").addEventListener("input", renderCollection);
+        $("f-star").addEventListener("change", renderCollection);
+        $("f-type").addEventListener("change", renderCollection);
 
         renderCollection();
       })();
