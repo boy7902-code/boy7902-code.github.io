@@ -83,3 +83,34 @@ html body.dashboard-refresh.selected-dashboard.reference-home-ready #cardChores 
 @media (orientation:landscape) and (min-width:900px){
 html body.dashboard-refresh.selected-dashboard.reference-home-ready #cardChores .mission-area.mission-area{grid-template-rows:minmax(280px,1fr) auto!important}
 }
+/* 20261207-5: nav raised, bigger mission art, playroom fills screen */
+@media (min-height:651px){html body.dashboard-refresh #appTabs#appTabs{bottom:14px!important}}
+html body #choreList .chore img.mission-art{height:128px!important;max-width:160px!important;top:22px!important}
+html body #choreList .chore .chore-main{margin-top:166px!important}
+
+@media (orientation:landscape){
+html body.dashboard-refresh.selected-dashboard.reference-home-ready .app:has(#tabPlay:not([hidden])) header.topbar.topbar{height:56px!important;min-height:0!important;max-height:56px!important;flex:0 0 56px!important;padding-top:4px!important;padding-bottom:4px!important}
+html body.dashboard-refresh.selected-dashboard.reference-home-ready .app:has(#tabPlay:not([hidden])) header.topbar.topbar>:not(.top-actions){display:none!important}
+html body.dashboard-refresh.selected-dashboard.reference-home-ready .app:has(#tabPlay:not([hidden])) header.topbar.topbar .top-actions{grid-column:2!important;display:flex!important;flex-direction:row!important;height:48px!important;align-items:center!important;gap:8px!important}
+html body.dashboard-refresh.selected-dashboard.reference-home-ready .app:has(#tabPlay:not([hidden])) header.topbar.topbar .top-actions>*{position:static!important;grid-column:auto!important;grid-row:auto!important}
+html body .app:has(#tabPlay:not([hidden])) #tabPlay,html body .app:has(#tabPlay:not([hidden])) #cardPlay{flex:1 1 auto!important;min-height:0!important;height:auto!important}
+html body #cardPlay .card-body{flex:1 1 auto!important;min-height:0!important;display:flex!important}
+html body #cardPlay #tabPlayMap{flex:1 1 auto!important;display:flex!important;flex-direction:column!important;height:100%!important;min-height:0!important}
+html body #cardPlay #tabPlayMap .tm-art{flex:1 1 0!important;aspect-ratio:1300/557!important;width:auto!important;max-width:100%!important;align-self:center!important;height:auto!important;min-height:0!important}
+}html body.dashboard-refresh.selected-dashboard.reference-home-ready .app header.topbar .top-actions.top-actions{display:grid!important;grid-template-columns:auto auto!important;grid-auto-rows:auto!important;justify-content:end!important;justify-items:end!important;align-content:start!important;gap:6px 8px!important;width:auto!important;max-width:none!important;height:auto!important}
+html body.dashboard-refresh.selected-dashboard.reference-home-ready .app header.topbar .top-actions>.parent-badge{grid-column:1!important;grid-row:1!important}
+html body.dashboard-refresh.selected-dashboard.reference-home-ready .app header.topbar .top-actions>.display-menu{grid-column:2!important;grid-row:1!important}
+html body.dashboard-refresh.selected-dashboard.reference-home-ready .app header.topbar .top-actions>.sb-entry{grid-column:1!important;grid-row:2!important}
+html body.dashboard-refresh.selected-dashboard.reference-home-ready .app header.topbar .top-actions>.safe-refresh{grid-column:2!important;grid-row:2!important}
+html body.dashboard-refresh.selected-dashboard.reference-home-ready .app header.topbar .top-actions>.fb-pill{grid-column:1/-1!important;grid-row:3!important}
+@media (orientation:portrait){
+html body.dashboard-refresh.selected-dashboard .app header.topbar.topbar{grid-template-rows:130px 150px!important;height:286px!important;min-height:286px!important;max-height:286px!important;flex:0 0 286px!important}
+html body.dashboard-refresh.selected-dashboard.reference-home-ready .app header.topbar .top-actions.top-actions{height:130px!important}
+}
+@media (orientation:landscape){
+html body.dashboard-refresh.selected-dashboard.reference-home-ready .app header.topbar.topbar{grid-template-columns:132px minmax(0,1fr) 176px!important}
+html body.dashboard-refresh.selected-dashboard.reference-home-ready .app header.topbar .selected-top{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)!important}
+}
+@media (orientation:portrait){
+html body.dashboard-refresh.selected-dashboard.reference-home-ready .app header.topbar .selected-top{grid-template-columns:minmax(0,0.85fr) minmax(0,1.15fr)!important}
+}
