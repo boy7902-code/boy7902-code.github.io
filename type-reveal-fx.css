@@ -1,0 +1,19 @@
+/* 획득 팝업: 실루엣 → 번쩍 → 컬러 등장 (type-reveal-fx.js) */
+.levelup-card.catch.has-video.tfx-on .catch-video{opacity:1}
+.levelup-card.catch.has-video.tfx-on .catch-veil{background:radial-gradient(circle at 50% 60%,rgba(255,255,255,0),rgba(20,10,40,.22))}
+.levelup-card.catch.has-video.tfx-on .catch-sparkle{display:none}
+.levelup-card.catch.has-video.tfx-on .levelup-poke img.catch-late{animation:none;transform-origin:50% 60%;will-change:transform,filter}
+.levelup-card.catch.tfx-on .levelup-poke img.tfx-wait{opacity:0}
+.levelup-card.catch.tfx-on .levelup-poke img.tfx-sil{opacity:1;filter:brightness(0) invert(1) drop-shadow(0 0 8px #fff) drop-shadow(0 0 22px var(--tfx-glow,#ffe08a))}
+.levelup-card.catch.tfx-on .levelup-poke img.tfx-sil.tfx-warm{filter:brightness(0) invert(1) sepia(.7) saturate(2.2) drop-shadow(0 0 6px #fff6d0) drop-shadow(0 0 26px var(--tfx-glow,#ffe08a))}
+.levelup-card.catch.has-video.tfx-on .levelup-poke img.tfx-reveal{animation:tfx-reveal 1.25s ease-out both}
+@keyframes tfx-reveal{
+  0%{opacity:1;transform:scale(1);filter:brightness(0) invert(1) drop-shadow(0 0 14px #fff) drop-shadow(0 0 30px var(--tfx-glow,#ffe08a))}
+  30%{transform:scale(1.1);filter:brightness(1.7) drop-shadow(0 0 18px #fff) drop-shadow(0 0 30px var(--tfx-glow,#ffe08a))}
+  48%{transform:scale(1.06) translateY(0);filter:brightness(1) drop-shadow(0 0 14px var(--tfx-glow,#ffe08a))}
+  64%{transform:scale(1.06) translateY(-8%)}
+  80%{transform:scale(1.06) translateY(0)}
+  90%{transform:scale(1.06) translateY(-2%)}
+  100%{opacity:1;transform:scale(1.06) translateY(0);filter:drop-shadow(0 0 10px var(--tfx-glow,#ffe08a))}
+}
+@media(prefers-reduced-motion:reduce){.levelup-card.catch .levelup-poke img.tfx-sil,.levelup-card.catch .levelup-poke img.tfx-reveal{animation:none!important;filter:none!important;transform:none!important;opacity:1!important}}
