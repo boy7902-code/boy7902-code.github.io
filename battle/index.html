@@ -4831,14 +4831,17 @@
             return m.doneOn === today || logs.some(function (l) { return l && l.date === today && l.mid === m.id; });
           });
         }
-        function advAllowed(r) { return 1 + (missionsDoneToday() ? 1 : 0) + (r.parent ? 1 : 0); }
+        // 하루 모험: 기본 1 + 미션 다 하면 1 + 부모님 PIN 한 번에 1씩 (최대 3번), 합쳐서 하루 최대 5번
+        var ADV_MAX = 5, PARENT_MAX = 3;
+        function advAllowed(r) { return Math.min(ADV_MAX, 1 + (missionsDoneToday() ? 1 : 0) + Math.min(PARENT_MAX, r.parent | 0)); }
+        function canParentAdd(r) { return (r.parent | 0) < PARENT_MAX && advAllowed(r) < ADV_MAX; }
         function renderAdv() {
           var r = advRec(), max = advAllowed(r), left = Math.max(0, max - r.used);
           var el = $("adv-info");
           if (!el) return left;
-          var tip = left > 0 ? "" : !missionsDoneToday() ? " 오늘 미션을 다 하면 1번 더!" : !r.parent ? " 내일 또 만나요!" : " 내일 또 만나요!";
+          var tip = left > 0 ? "" : !missionsDoneToday() ? " 오늘 미션을 다 하면 1번 더!" : " 내일 또 만나요!";
           el.textContent = "🗺️ 오늘 남은 모험 " + left + "번 (" + r.used + "/" + max + ")" + tip;
-          $("btn-parent-adv").classList.toggle("x-hidden", left > 0 || !!r.parent);
+          $("btn-parent-adv").classList.toggle("x-hidden", left > 0 || !canParentAdd(r));
           // 지도는 언제나 열 수 있다(배지·전설 보기). 필드 출발은 남은 모험이 있을 때만
           $("btn-start").textContent = left > 0 ? "모험 지도 열기 ▶" : "🗺️ 지도 보기 (오늘 모험 끝)";
           renderResume();
@@ -4850,7 +4853,9 @@
           var v = window.prompt("부모님 PIN을 넣으면 오늘 모험 1번을 더 할 수 있어요");
           if (v === null) return;
           if (String(v).trim() !== pin) { window.alert("PIN이 맞지 않아요"); return; }
-          var r = advRec(); r.parent = 1; advSave(r);
+          var r = advRec();
+          if (!canParentAdd(r)) { window.alert("오늘은 더 늘릴 수 없어요 (하루 최대 " + ADV_MAX + "번)"); return; }
+          r.parent = (r.parent | 0) + 1; advSave(r);
           renderCollection();
         }
 
