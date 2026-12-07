@@ -1428,6 +1428,90 @@
       .x-result-badge img { width: 96px; height: 96px; animation: x-badgein 0.9s cubic-bezier(0.3, 1.6, 0.5, 1); filter: drop-shadow(0 0 14px #ffd23f); }
       @keyframes x-badgein { 0% { transform: scale(0.2) rotate(-40deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
       @media (prefers-reduced-motion: reduce) { .x-hitfx, .x-spot.is-sel .x-spot__b, .x-result-badge img { animation: none !important; } .x-hitfx { display: none; } }
+
+      /* ===== v9: 첫 화면 리디자인 (놀이방 톤: 크림·베이지·주황) ===== */
+      body:has(#screen-start:not(.x-hidden)) { background: #fff4dc fixed !important; }
+      .x-app:has(#screen-start:not(.x-hidden)) { max-width: 1280px; }
+      #screen-start.x-start { background: transparent; border: 0; box-shadow: none; padding: 0; display: flex; flex-direction: row; align-items: flex-start; gap: 18px; text-align: left; color: #3d3326; }
+      #screen-start .x-pick-main { flex: 1 1 auto; min-width: 0; display: block; background: #fffdf6; border: 2px solid #efe3c8; border-radius: 28px; padding: 22px 24px; box-shadow: 0 8px 24px rgba(185, 138, 58, 0.14); }
+      #screen-start h1 { font-family: inherit; font-size: 34px; font-weight: 900; color: #3d3326; letter-spacing: 0; margin: 0; }
+      #screen-start .x-subtitle { font-size: 18px; font-weight: 700; color: #8a7a5c; margin: 4px 0 14px; }
+      #screen-start .x-filterbar { display: flex; gap: 10px; margin-bottom: 14px; }
+      #screen-start .x-filterbar .x-search { flex: 1.5; width: auto; min-width: 0; margin: 0; height: 56px; min-height: 56px; border-radius: 999px; border: 2px solid #e8dcc0; background: #fff; font-size: 19px; font-weight: 800; color: #5a4a30; padding: 0 20px; box-shadow: none; }
+      #screen-start .x-filterbar .x-search:focus { border-color: #ff8f3f; box-shadow: 0 0 0 4px rgba(255, 143, 63, 0.25); }
+      #screen-start .x-filterbar .x-filters { flex: 2; display: flex; gap: 10px; margin: 0; }
+      #screen-start .x-filterbar .x-filters select { flex: 1; min-width: 0; height: 56px; min-height: 56px; border-radius: 999px; border: 2px solid #e8dcc0; background: #fff; font: inherit; font-size: 19px; font-weight: 800; color: #5a4a30; padding: 0 16px; }
+      #screen-start .x-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+      #screen-start .x-mon { background: #fffdf6; border: 3px solid #efe3c8; border-radius: 24px; box-shadow: none; padding: 10px 6px 12px; gap: 3px; transform: none; }
+      #screen-start .x-mon[aria-pressed="true"] { border-color: #ff8f3f; background: #fff3e6; box-shadow: 0 6px 18px rgba(255, 143, 63, 0.2); transform: none; }
+      #screen-start .x-mon .x-pic { width: 100%; max-width: 110px; }
+      #screen-start .x-mon .x-pic img { height: 96px; object-fit: contain; }
+      #screen-start .x-mon__name { font-size: 24px; font-weight: 900; }
+      #screen-start .x-mon .x-type { font-size: 16px; font-weight: 800; padding: 3px 13px; }
+      #screen-start .x-mon .x-stats { display: none; }
+      #screen-start .x-mon .x-power { font-size: 17px; font-weight: 800; color: #8a6a3a; }
+      #screen-start .x-mon .x-power span { font-size: 21px; letter-spacing: 2px; }
+      #screen-start .x-badge { background: transparent; color: #ff8f3f; width: 40px; height: 40px; line-height: 40px; font-size: 36px; font-weight: 900; left: 6px; top: 6px; text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
+      #screen-start .x-qcount { font-size: 17px; font-weight: 800; color: #8a7a5c; text-align: center; margin-top: 12px; }
+      #screen-start .x-panel { flex: 0 0 350px; width: 350px; align-self: flex-start; background: transparent; border: 0; box-shadow: none; padding: 0; gap: 10px; display: flex; flex-direction: column; }
+      #screen-start .x-teamcard { background: #fffdf6; border: 2px solid #efe3c8; border-radius: 28px; padding: 14px 18px 16px; box-shadow: 0 8px 24px rgba(185, 138, 58, 0.14); display: flex; flex-direction: column; gap: 10px; }
+      #screen-start .x-panel #pick-count { background: transparent; border: 0; padding: 0; margin: 0; font-size: 21px; font-weight: 900; color: #3d3326; text-align: center; }
+      #screen-start .x-panel #pick-count b { color: #ff8f3f; }
+      #screen-start .x-slots { display: flex; gap: 12px; justify-content: center; }
+      #screen-start .x-slot { width: 78px; height: 78px; border-radius: 22px; background: #f7f0df; border: 3px solid #efe3c8; display: flex; align-items: center; justify-content: center; }
+      #screen-start .x-slot.is-full { background: #fff3e6; border-color: #ff8f3f; }
+      #screen-start .x-slot img { width: 66px; height: 66px; object-fit: contain; }
+      #screen-start .x-panel #btn-start { height: 172px; min-height: 172px; border-radius: 24px; border: 3px solid #fff; color: #fff; font-size: 27px !important; font-weight: 900 !important; display: flex; align-items: flex-end; justify-content: center; padding: 0 12px 12px; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65); background: linear-gradient(rgba(0, 0, 0, 0) 30%, rgba(0, 0, 0, 0.55)), url("../playroom/map.svg") center / cover; box-shadow: 0 0 0 3px #ff8f3f, 0 8px 18px rgba(255, 143, 63, 0.33); }
+      #screen-start .x-panel #btn-start:disabled { filter: grayscale(0.7); opacity: 0.6; box-shadow: 0 0 0 3px #e8dcc0; }
+      #screen-start .x-panel #btn-resume { height: 60px; min-height: 60px; font-size: 22px !important; border-radius: 999px; background: #ff8f3f; color: #fff; border: 0; }
+      #screen-start .x-badgecard { background: #fffdf6; border: 2px solid #efe3c8; border-radius: 28px; padding: 14px 10px; box-shadow: 0 8px 24px rgba(185, 138, 58, 0.14); width: 100%; text-align: center; }
+      #screen-start .x-badgecard h2 { font-size: 21px; font-weight: 900; margin: 0 0 8px; color: #3d3326; }
+      #screen-start .x-badgecard h2 b { color: #ff8f3f; }
+      .x-bdgrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px 4px; }
+      .x-bd { display: flex; align-items: center; justify-content: center; }
+      .x-bd img { width: 50px; height: 50px; object-fit: contain; filter: grayscale(1) brightness(1.15); opacity: 0.4; }
+      .x-bd.is-on img { filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.27)); opacity: 1; }
+      #screen-start .x-panel .x-homebtn { height: 58px; min-height: 58px; border-radius: 999px; background: #fff; border: 2px solid #e8dcc0; box-shadow: none; font-size: 22px; font-weight: 900; color: #5a4a30; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+      .x-info2 { display: flex; gap: 12px; }
+      .x-info2 > div { flex: 1; background: #fffdf6; border: 2px solid #efe3c8; border-radius: 24px; padding: 8px; text-align: center; font-weight: 800; font-size: 17px; color: #8a7a5c; }
+      .x-info2 b { display: block; font-size: 34px; font-weight: 900; color: #3d3326; line-height: 1.2; }
+      html.force-port #screen-start.x-start { flex-direction: column-reverse; align-items: stretch; }
+      html.force-port #screen-start .x-panel { width: auto; flex: none; align-self: stretch; }
+      html.force-port #screen-start .x-pick-main { padding: 18px; }
+      html.force-port #screen-start .x-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      html.force-port #screen-start .x-bdgrid { grid-template-columns: repeat(9, 1fr); }
+      html.force-port #screen-start .x-bd img { width: 60px; height: 60px; }
+      html.force-port #screen-start .x-panel #btn-start { height: 150px; min-height: 150px; }
+      html.force-port #screen-start .x-slot { width: 92px; height: 92px; }
+      #screen-start { container-type: inline-size; }
+      html.x-short #screen-start .x-mon .x-power { display: block; }
+      @container (max-width: 860px) { .x-filterbar { flex-wrap: wrap; } .x-filterbar .x-search { flex: 1 1 100% !important; } }
+      #screen-start .x-mon .x-types { flex-wrap: nowrap; gap: 3px; }
+      #screen-start .x-mon .x-type { font-size: 15px; padding: 3px 9px; white-space: nowrap; }
+      @container (max-width: 1000px) {
+        .x-mon .x-power span { font-size: 17px !important; letter-spacing: 0 !important; }
+        html:not(.force-port) .x-panel { flex-basis: 290px !important; width: 290px !important; }
+        .x-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+        html:not(.force-port) .x-bd img { width: 40px !important; height: 40px !important; }
+        html:not(.force-port) .x-slot { width: 66px !important; height: 66px !important; }
+        html:not(.force-port) .x-slot img { width: 56px !important; height: 56px !important; }
+      }
+      @container (max-width: 700px) {
+        .x-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+        .x-filterbar { flex-wrap: wrap; }
+        .x-filterbar .x-search { flex: 1 1 100% !important; }
+        .x-mon__name { font-size: 20px !important; }
+      }
+      html.force-port .x-app:has(#screen-start:not(.x-hidden)) { padding-top: 60px; }
+      @container (max-width: 520px) {
+        .x-mon .x-power { font-size: 14px !important; }
+        .x-mon .x-power span { font-size: 15px !important; letter-spacing: 0 !important; }
+        .x-mon__name { font-size: 18px !important; }
+        .x-mon .x-type { font-size: 12px !important; padding: 2px 7px !important; }
+        .x-pick-main { padding: 14px !important; }
+        .x-bdgrid { grid-template-columns: repeat(6, 1fr) !important; }
+        .x-bd img { width: 48px !important; height: 48px !important; }
+      }
     </style>
   </head>
   <body>
@@ -1438,25 +1522,30 @@
           <div class="x-pick-main">
             <div>
               <h1 id="start-title">포켓몬 배틀!</h1>
-              <p class="x-subtitle">내가 잡은 포켓몬으로 야생 포켓몬과 겨뤄보자</p>
+              <p class="x-subtitle">내 포켓몬 3마리를 골라 모험을 떠나자 · 놀이방 친구만 갈 수 있어요</p>
             </div>
-            <div>
-              <h2>내 포켓몬</h2>
-              <p class="x-sample">🐾 놀이방에 있는 포켓몬만 데려갈 수 있어요</p>
+            <div class="x-filterbar">
+              <input class="x-search" id="search" type="search" placeholder="이름이나 번호로 찾기" aria-label="포켓몬 이름이나 번호로 찾기" autocomplete="off" />
+              <div class="x-filters"><select id="f-star" aria-label="별 등급으로 보기"><option value="0">★ 별 전체</option><option value="5">★★★★★ 5성</option><option value="4">★★★★ 4성</option><option value="3">★★★ 3성</option><option value="2">★★ 2성</option><option value="1">★ 1성</option></select><select id="f-type" aria-label="타입으로 보기"><option value="">타입 전체</option><option value="노말">노말</option><option value="불꽃">불꽃</option><option value="물">물</option><option value="풀">풀</option><option value="전기">전기</option><option value="얼음">얼음</option><option value="격투">격투</option><option value="독">독</option><option value="땅">땅</option><option value="비행">비행</option><option value="에스퍼">에스퍼</option><option value="벌레">벌레</option><option value="바위">바위</option><option value="고스트">고스트</option><option value="드래곤">드래곤</option><option value="악">악</option><option value="강철">강철</option><option value="페어리">페어리</option></select></div>
             </div>
             <div class="x-grid" id="collection"></div>
             <p class="x-qcount" id="adv-info"></p>
             <div class="x-row"><button class="x-btn x-hidden" id="btn-parent-adv" type="button">👨‍👩‍👦 부모님 PIN으로 1번 더</button></div>
-            <p class="x-qcount">📚 오늘 맞힌 문제 <b class="js-qcount">0</b>개</p>
           </div>
           <div class="x-panel">
-            <button class="x-btn x-btn--primary x-hidden" id="btn-resume" type="button">▶ 이어하기</button>
-            <button class="x-btn x-btn--primary" id="btn-start" disabled>모험 지도 열기 ▶</button>
-            <button class="x-btn" id="btn-badges" type="button">🏅 배지 모음</button>
-            <a class="x-btn" href="../" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">🏠 보드로 돌아가기</a>
-            <p class="x-count" id="pick-count">같이 싸울 포켓몬을 3마리까지 골라줘</p>
-            <input class="x-search" id="search" type="search" placeholder="이름이나 번호로 찾기" aria-label="포켓몬 이름이나 번호로 찾기" autocomplete="off" />
-            <div class="x-filters"><select id="f-star" aria-label="별 등급으로 보기"><option value="0">★ 별 전체</option><option value="5">★★★★★ 5성</option><option value="4">★★★★ 4성</option><option value="3">★★★ 3성</option><option value="2">★★ 2성</option><option value="1">★ 1성</option></select><select id="f-type" aria-label="타입으로 보기"><option value="">타입 전체</option><option value="노말">노말</option><option value="불꽃">불꽃</option><option value="물">물</option><option value="풀">풀</option><option value="전기">전기</option><option value="얼음">얼음</option><option value="격투">격투</option><option value="독">독</option><option value="땅">땅</option><option value="비행">비행</option><option value="에스퍼">에스퍼</option><option value="벌레">벌레</option><option value="바위">바위</option><option value="고스트">고스트</option><option value="드래곤">드래곤</option><option value="악">악</option><option value="강철">강철</option><option value="페어리">페어리</option></select></div>
+            <div class="x-teamcard">
+              <p class="x-count" id="pick-count">같이 싸울 친구를 3마리까지 골라줘</p>
+              <div class="x-slots" id="team-slots"></div>
+              <button class="x-btn x-btn--primary x-hidden" id="btn-resume" type="button">▶ 이어하기</button>
+              <button class="x-btn x-btn--primary" id="btn-start" disabled>모험 지도 열기 ▶</button>
+            </div>
+            <button class="x-badgecard" id="badge-panel" type="button" aria-label="배지 모음 자세히 보기"></button>
+            <button class="x-btn x-hidden" id="btn-badges" type="button">🏅 배지 모음</button>
+            <a class="x-btn x-homebtn" href="../">🏠 보드로 돌아가기</a>
+            <div class="x-info2">
+              <div>오늘 남은 모험<b id="info-left">0번</b></div>
+              <div>오늘 맞힌 문제<b><span class="js-qcount">0</span>개</b></div>
+            </div>
           </div>
         </section>
 
@@ -2119,6 +2208,23 @@
           return '<span class="x-types">' + types.map(typeChip).join("") + "</span>";
         }
 
+        function renderTeamSlots() {
+          var h = "";
+          for (var i = 0; i < 3; i++) {
+            var id = state.picked[i];
+            h += '<span class="x-slot' + (id ? " is-full" : "") + '">' + (id ? '<img src="' + IMG + id + '.png" alt="">' : "") + "</span>";
+          }
+          $("team-slots").innerHTML = h;
+        }
+        function renderBadgePanel() {
+          var bset = badges(), h = "";
+          ISLANDS.forEach(function (isl) {
+            isl.fields.forEach(function (f) {
+              h += '<span class="x-bd' + (bset[f.id] ? " is-on" : "") + '"><img src="' + badgeImg(f.id) + '" alt="' + f.name + (bset[f.id] ? " 배지" : " 배지 아직") + '"></span>';
+            });
+          });
+          $("badge-panel").innerHTML = '<h2>내 배지 <b>' + badgeCount() + '/18</b></h2><div class="x-bdgrid">' + h + "</div>";
+        }
         function renderCollection() {
           var box = $("collection");
           box.innerHTML = "";
@@ -2135,7 +2241,9 @@
             box.appendChild(b);
           });
           var n = state.picked.length;
-          $("pick-count").textContent = n === 0 ? "같이 싸울 포켓몬을 3마리까지 골라줘" : "고른 포켓몬 " + n + " / 3";
+          $("pick-count").innerHTML = n === 0 ? "같이 싸울 친구를 3마리까지 골라줘" : "같이 싸울 친구 <b>" + n + "/3</b>";
+          renderTeamSlots();
+          renderBadgePanel();
           $("btn-start").disabled = n === 0;
           renderAdv();
         }
@@ -4843,6 +4951,7 @@
         function renderAdv() {
           var r = advRec(), max = advAllowed(r), left = Math.max(0, max - r.used);
           var el = $("adv-info");
+          if ($("info-left")) $("info-left").textContent = left + "번";
           if (!el) return left;
           var tip = left > 0 ? "" : !missionsDoneToday() ? " 오늘 미션을 다 하면 1번 더!" : " 내일 또 만나요!";
           el.textContent = "🗺️ 오늘 남은 모험 " + left + "번 (" + r.used + "/" + max + ")" + tip;
@@ -5128,6 +5237,7 @@
         $("btn-map-team").addEventListener("click", backToTeam);
         $("btn-map-badges").addEventListener("click", renderBadges);
         $("btn-badges").addEventListener("click", renderBadges);
+        $("badge-panel").addEventListener("click", renderBadges);
         $("btn-badges-close").addEventListener("click", function () { $("ov-badges").hidden = true; });
         $("btn-parent-adv").addEventListener("click", parentAdv);
         $("btn-switch").addEventListener("click", function () { if (!state.busy) openSwitch(false); });
