@@ -5,7 +5,7 @@ function typeOf(id){try{var s=window.PokemonEncyclopediaData&&window.PokemonEncy
 function setT(el,id){if(!el)return;var c='tbg-'+typeOf(id);if(el.dataset.bpT===c)return;[].slice.call(el.classList).forEach(function(x){if(x.indexOf('tbg-')===0)el.classList.remove(x)});el.classList.add(c);el.dataset.bpT=c}
 var busy=false;
 function paint(){if(busy)return;busy=true;try{
-document.querySelectorAll('#choreList .chore').forEach(function(c){var a=c.querySelector('.mission-art');var id=c.getAttribute('data-mission-art-species')||(a&&a.getAttribute('src')||'').replace(/^.*\/(\d+)\.png.*$/,'$1');setT(c,id)});
+document.querySelectorAll('#choreList .chore').forEach(function(c){var a=c.querySelector('.mission-art');var id=c.getAttribute('data-mission-art-species')||(a&&a.getAttribute('src')||'').replace(/^.*\/(\d+)\.png.*$/,'$1');setT(c,id);if(a&&!a.dataset.bpS){a.dataset.bpS=1;a.style.setProperty('width','140px','important');a.style.setProperty('height','140px','important');a.style.setProperty('max-width','none','important');a.style.setProperty('max-height','none','important');a.style.setProperty('filter','saturate(.8) drop-shadow(0 4px 4px rgba(0,0,0,.2))','important')}});
 var img=document.querySelector('.char-panel .poke-img');var p=document.querySelector('.char-panel');if(p&&img)setT(p,img.getAttribute('data-poke'));
 var b=document.getElementById('schoolBoardBtn'),t=document.querySelector('.top-actions');if(b&&t&&b.parentNode!==t)t.insertBefore(b,t.firstChild);
 }finally{busy=false}}
