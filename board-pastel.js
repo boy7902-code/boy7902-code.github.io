@@ -15,4 +15,10 @@ var b=document.getElementById('schoolBoardBtn'),t=document.querySelector('.top-a
 var timer=0;function sched(){clearTimeout(timer);timer=setTimeout(paint,60)}
 function start(){paint();setInterval(paint,2000);new MutationObserver(sched).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src','data-poke','class','style']})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+
+(function(){function arrows(){var l=document.getElementById('choreList'),m=document.getElementById('missionScroll');if(!l||!m)return;var L=m.querySelector('.m-arrow.l'),R=m.querySelector('.m-arrow.r');
+if(!L){L=document.createElement('button');L.className='m-arrow l';L.textContent='\u2039';R=document.createElement('button');R.className='m-arrow r';R.textContent='\u203a';m.appendChild(L);m.appendChild(R);
+L.onclick=function(){l.scrollBy({left:-l.clientWidth*0.8,behavior:'smooth'})};R.onclick=function(){l.scrollBy({left:l.clientWidth*0.8,behavior:'smooth'})};l.addEventListener('scroll',arrows)}
+var ov=l.scrollWidth>l.clientWidth+4;L.classList.toggle('show',ov&&l.scrollLeft>4);R.classList.toggle('show',ov&&l.scrollLeft<l.scrollWidth-l.clientWidth-4)}
+setInterval(arrows,700)})();
 })();
