@@ -1452,6 +1452,7 @@
       .x-nt.is-lock img { filter: grayscale(1) brightness(0.8); opacity: 0.6; }
       .x-nt.is-tried img { filter: grayscale(0.7); }
       .x-nt.is-today { border-color: #ffb300; box-shadow: 0 0 0 3px #ffe27a; }
+      @media (max-height: 720px) and (orientation: landscape) { .x-nt img { max-width: 100px; } #nests-grid { gap: 6px; } }
       .x-nt i { position: absolute; top: 2px; right: 6px; font-style: normal; font-size: 18px; color: #e6a100; }
 
       /* 배지 모음 */
@@ -1663,6 +1664,7 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
             <span class="x-gold x-map__left" id="map-left"></span>
             <button class="x-gold x-hidden" id="btn-map-parent" type="button">부모님 PIN으로 1번 더</button>
             <span class="x-gold" id="map-prog"></span>
+            <button class="x-gold" id="btn-map-nests" type="button">★ 둥지 18개</button>
             <button class="x-gold" id="btn-map-badges" type="button">🏅 배지 모음</button>
           </div>
           <div class="x-map__board" id="map-board"></div>
@@ -5493,6 +5495,7 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
         $("btn-reteam").addEventListener("click", function () { clearRun(); showMap(); });
         $("btn-map-team").addEventListener("click", backToTeam);
         $("btn-map-badges").addEventListener("click", renderBadges);
+        $("btn-map-nests").addEventListener("click", openNestList);
         $("btn-badges").addEventListener("click", renderBadges);
         $("badge-panel").addEventListener("click", renderBadges);
         $("btn-badges-close").addEventListener("click", function () { $("ov-badges").hidden = true; });
