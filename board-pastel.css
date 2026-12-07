@@ -122,3 +122,10 @@ html body.dashboard-refresh.selected-dashboard.reference-home-ready header.topba
 html body .app:has(#tabPlay:not([hidden])) #tabPlay{flex:1 1 0!important;min-height:0!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
 html body .app:has(#tabPlay:not([hidden])) #cardPlay{height:auto!important;flex:0 0 auto!important;overflow:visible!important}
 }
+/* 20261207-7: top-right buttons same column, visible mission scrollbar */
+html body.dashboard-refresh.selected-dashboard.reference-home-ready header.topbar .top-actions{grid-template-columns:1fr 1fr!important}
+html body.dashboard-refresh.selected-dashboard.reference-home-ready header.topbar .top-actions>.parent-badge,html body.dashboard-refresh.selected-dashboard.reference-home-ready header.topbar .top-actions>.sb-entry,html body.dashboard-refresh.selected-dashboard.reference-home-ready header.topbar .top-actions>.display-menu{width:100%!important;min-width:0!important;justify-self:stretch!important;box-sizing:border-box}
+html body.dashboard-refresh.selected-dashboard.reference-home-ready header.topbar .top-actions>.safe-refresh{justify-self:center!important}
+html body #cardChores .mission-scroll{scrollbar-width:thin;scrollbar-color:#c9b48a rgba(255,253,246,.5)}
+html body #cardChores .mission-scroll::-webkit-scrollbar{height:10px;width:10px}
+html body #cardChores .mission-scroll::-webkit-scrollbar-thumb{background:#c9b48a;border-radius:6px}
