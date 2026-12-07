@@ -34,3 +34,24 @@ html body #choreList .chore:before{height:100%;filter:saturate(.5) brightness(1.
 html body #choreList .chore .chore-main{margin-top:154px!important}
 html body #choreList .chore .chore-title{text-shadow:0 0 6px #fff,0 0 10px #fff,0 0 3px #fff;color:#2d2418}
 html body #choreList .chore img.mission-art{top:30px!important}
+
+/* 상단 글자 잘림 방지 + 파트너 포켓몬 크기 */
+html body #cardOverview#cardOverview,html body #cardSchool#cardSchool{max-height:none!important;padding-top:8px!important;padding-bottom:6px!important;box-sizing:border-box!important;overflow:visible!important}
+html body #cardOverview#cardOverview{padding-left:12px!important;padding-right:12px!important}
+html body .char-panel .poke-img{transform:scale(1.6)!important;transform-origin:bottom center!important}
+@media (orientation:landscape){
+html body.dashboard-refresh.selected-dashboard .app header.topbar.topbar{height:148px!important;min-height:148px!important;max-height:148px!important;flex:0 0 148px!important}
+html body.dashboard-refresh.selected-dashboard .app header.topbar .selected-top{height:148px!important}
+html body #cardOverview#cardOverview,html body #cardSchool#cardSchool{height:140px!important}
+}
+@media (orientation:landscape) and (max-width:1100px){
+html body.dashboard-refresh.selected-dashboard .app header.topbar.topbar{height:158px!important;min-height:158px!important;max-height:158px!important;flex:0 0 158px!important}
+html body.dashboard-refresh.selected-dashboard .app header.topbar .selected-top{height:158px!important}
+html body #cardOverview#cardOverview,html body #cardSchool#cardSchool{height:150px!important}
+}
+@media (orientation:portrait){
+html body.dashboard-refresh.selected-dashboard .app header.topbar.topbar{grid-template-rows:96px 150px!important;height:252px!important;min-height:252px!important;max-height:252px!important;flex:0 0 252px!important}
+html body.dashboard-refresh.selected-dashboard .app header.topbar .selected-top{height:150px!important}
+html body #cardOverview#cardOverview,html body #cardSchool#cardSchool{height:142px!important}
+html body.dashboard-refresh.selected-dashboard.reference-home-ready .app header.topbar .top-actions.top-actions{grid-area:1/2/2/4!important;display:flex!important;flex-wrap:wrap!important;align-content:center!important;justify-content:flex-end!important;width:auto!important;max-width:none!important;justify-self:stretch!important;height:96px!important;gap:6px!important}
+}
