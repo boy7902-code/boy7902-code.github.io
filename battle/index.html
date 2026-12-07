@@ -1252,6 +1252,33 @@
       .x-cmd__btn:first-child { background: linear-gradient(#ff8a5c, #e2462f) !important; color: #fff !important; }
       /* 그림 속 둥근 발판 위에 서도록 기준점을 옮긴다 (필드 그림: 상대 발판 ≈ 가로 69%, 내 발판 ≈ 가로 33%) */
       html.x-land .x-field { --me-x: 31%; --me-y: 7%; --foe-x: 69%; --foe-y: 33%; }
+      /* 필드 그림마다 둔덕 위치가 조금씩 달라서 필드별로 기준점을 따로 맞춘다 (불꽃 필드는 둔덕이 없어 기본값) */
+      html.x-land .x-field[data-field="grass"] { --me-x: 37%; --me-y: 9%; --foe-x: 74%; --foe-y: 39%; }
+      html.x-land .x-field[data-field="fairy"] { --me-x: 35%; --me-y: 10%; --foe-x: 71%; --foe-y: 29%; }
+      html.x-land .x-field[data-field="water"] { --me-x: 32%; --me-y: 15%; --foe-x: 69%; --foe-y: 28%; }
+      html.x-land .x-field[data-field="normal"] { --me-x: 34%; --me-y: 13%; --foe-x: 70%; --foe-y: 28%; }
+      html.x-land .x-field[data-field="bug"] { --me-x: 34%; --me-y: 8%; --foe-x: 68%; --foe-y: 30%; }
+      html.x-land .x-field[data-field="flying"] { --me-x: 33%; --me-y: 6%; --foe-x: 69%; --foe-y: 30%; }
+      html.x-land .x-field[data-field="rock"] { --me-x: 33%; --me-y: 16%; --foe-x: 70%; --foe-y: 30%; }
+      html.x-land .x-field[data-field="ground"] { --me-x: 30%; --me-y: 11%; --foe-x: 70%; --foe-y: 28%; }
+      html.x-land .x-field[data-field="electric"] { --me-x: 36%; --me-y: 14%; --foe-x: 69%; --foe-y: 30%; }
+      html.x-land .x-field[data-field="steel"] { --me-x: 31%; --me-y: 11%; --foe-x: 70%; --foe-y: 27%; }
+      html.x-land .x-field[data-field="fighting"] { --me-x: 30%; --me-y: 11%; --foe-x: 69%; --foe-y: 31%; }
+      html.x-land .x-field[data-field="poison"] { --me-x: 33%; --me-y: 9%; --foe-x: 70%; --foe-y: 29%; }
+      html.x-land .x-field[data-field="ice"] { --me-x: 35%; --me-y: 11%; --foe-x: 70%; --foe-y: 28%; }
+      html.x-land .x-field[data-field="ghost"] { --me-x: 33%; --me-y: 8%; --foe-x: 69%; --foe-y: 27%; }
+      html.x-land .x-field[data-field="psychic"] { --me-x: 33%; --me-y: 11%; --foe-x: 69%; --foe-y: 28%; }
+      html.x-land .x-field[data-field="dark"] { --me-x: 33%; --me-y: 11%; --foe-x: 70%; --foe-y: 29%; }
+      html.x-land .x-field[data-field="dragon"] { --me-x: 33%; --me-y: 11%; --foe-x: 69%; --foe-y: 28%; }
+      /* 좁은 세로 화면: 그리드 칸이 안쪽 그림 폭 때문에 화면보다 넓어지지 않게 한다 */
+      .x-battle > *, .x-field, .x-controls, .x-app { min-width: 0; max-width: 100%; }
+      html.force-port .x-map__top { padding-right: 0; padding-top: 64px; }
+      html.force-port .x-tools { flex-wrap: wrap; }
+      .x-cmd > *, .x-msg, .x-menu, .x-menu > * { min-width: 0; }
+      html.force-port .x-tools .x-btn { flex: 1 1 calc(50% - 6px); min-width: 0; white-space: normal; line-height: 1.2; padding: 0 10px; }
+      .x-spot__pick, .x-nav, .x-map__list button { touch-action: manipulation; }
+      .x-spot__pick { position: relative; min-width: 44px; min-height: 44px; }
+      .x-spot__pick:focus-visible, .x-nav:focus-visible, .x-map__list button:focus-visible, .x-app .x-go:focus-visible { outline: 4px solid #3b82f6; outline-offset: 3px; border-radius: 12px; }
       html.x-land .x-info--me { left: calc(47% + 8px); }
       html.x-land .x-info--foe { right: calc(42% + 8px); }
       html.x-land .x-spr--foe.is-boss ~ .x-info--foe { right: calc(44% + 8px); }
@@ -1805,6 +1832,23 @@
         }
         function legendSave(r) { try { localStorage.setItem(LEGEND_KEY, JSON.stringify(r)); } catch (e) {} }
         function legendTriedToday(key) { return legendRec().tried.keys.indexOf(key) >= 0; }
+        // 전설 도전은 시작할 때가 아니라 끝났을 때(이김·짐·그만둠) 그날 한 번으로 센다.
+        // 중간에 새로고침하면 한 번은 다시 도전할 수 있게 시작 횟수(pend)만 센다. 같은 전설을 세 번째 시작하려 하면 막는다.
+        function legendDone(key) {
+          var r = legendRec();
+          if (r.tried.keys.indexOf(key) < 0) r.tried.keys.push(key);
+          if (r.tried.pend) delete r.tried.pend[key];
+          legendSave(r);
+        }
+        function legendBegin(key) {
+          var r = legendRec();
+          if (r.tried.keys.indexOf(key) >= 0) return false;
+          if (!r.tried.pend || typeof r.tried.pend !== "object") r.tried.pend = {};
+          if ((r.tried.pend[key] | 0) >= 2) { r.tried.keys.push(key); delete r.tried.pend[key]; legendSave(r); return false; }
+          r.tried.pend[key] = (r.tried.pend[key] | 0) + 1;
+          legendSave(r);
+          return true;
+        }
         function badgeImg(id) { return IMGDIR + "badge_" + id + ".webp"; }
         function fieldBg(id) { return IMGDIR + "bf_" + id + ".webp"; }
         function curFieldName() { return state.legend ? state.legend.place : state.field ? state.field.name : ""; }
@@ -1960,10 +2004,13 @@
             state.foe.legend = true;
             return;
           }
-          // 섬이 뒤로 갈수록 조금씩 강해진다 (섬 하나당 웨이브 4만큼)
-          var lvW = state.wave + (state.field ? state.field.isle * 4 : 0);
-          var limit = boss ? 300 + lvW * 5 : 220 + lvW * 15;
-          var fits = function (s) { var t = bstOf(s.id); return boss ? t >= limit : t <= limit; };
+          // 섬이 뒤로 갈수록 조금씩 강해진다. 보스는 [하한, 하한+70] 띠 안에서만 고르고(최고 종족값 500대가 한 번에 나오지 않게),
+          // 야생은 그 필드 보스 하한보다 30 낮은 곳까지만 나온다(야생이 보스보다 세지 않게)
+          var isle = state.field ? state.field.isle : 0;
+          var bossFloor = 300 + (MAX_WAVE + isle * 2) * 5;
+          var lvW = state.wave + isle * 2;
+          var limit = boss ? bossFloor : Math.min(220 + lvW * 15, bossFloor - 30);
+          var fits = function (s) { var t = bstOf(s.id); return boss ? t >= limit && t <= limit + 70 : t <= limit; };
           var bp = (state.field && FIELD_POOLS[state.field.id]) || WILD;
           // 야생은 70%가 그 필드 타입, 보스는 항상 그 필드 타입
           var src = (boss || Math.random() < 0.7) && bp.length > 1 ? bp : WILD;
@@ -2953,11 +3000,11 @@
             fist(g, c.x, c.y, ang, (0.7 + e * 0.8) * S, col);
           } else impact(sg(p, 0.48, 1));
         }
-        function sigFx(name, attEl, defEl) {
+        function sigFx(name, attEl, defEl, quakeMs) {
           var field = $("field");
           if (name === "flash") flash();
           else if (name === "shake") replay(field, "is-shake");
-          else if (name === "quake") { replay(field, "is-quake"); setTimeout(function () { field.classList.remove("is-quake"); }, 820); }
+          else if (name === "quake") { replay(field, "is-quake"); setTimeout(function () { field.classList.remove("is-quake"); }, quakeMs || 820); }
           else if (name === "flicker") { replay(field, "is-flicker"); setTimeout(function () { field.classList.remove("is-flicker"); }, 380); }
           else if (name === "lift") { replay(defEl, "is-lift"); setTimeout(function () { defEl.classList.remove("is-lift"); }, 680); }
         }
@@ -2971,7 +3018,7 @@
           attEl.classList.remove("is-tackle", "is-lunge", "is-rage", "is-flurry");
           aimBody(attEl, defEl);
           if (body) { replay(attEl, body); setTimeout(function () { attEl.classList.remove(body); }, sig.bodyMs || 480); }
-          (sig.fx || []).forEach(function (f) { setTimeout(function () { sigFx(f[1], attEl, defEl); }, f[0] * dur); });
+          (sig.fx || []).forEach(function (f) { setTimeout(function () { sigFx(f[1], attEl, defEl, Math.round(Math.min(820, dur - f[0] * dur + 320))); }, f[0] * dur); });
           return new Promise(function (resolve) {
             var t0 = performance.now();
             (function frame(now) {
@@ -3707,7 +3754,9 @@
           var field = $("field");
           var c = centerIn(field, defEl);
           var r = defEl.getBoundingClientRect(), fr = field.getBoundingClientRect();
-          var z = fr.width ? field.offsetWidth / fr.width : 1; // 화면 확대·회전 보정
+          // 화면 확대·회전 보정: 90° 돌린 화면(x-rot)에서는 화면상 높이가 원래 가로폭이다
+          var visW = document.documentElement.classList.contains("x-rot") ? fr.height : fr.width;
+          var z = visW ? field.offsetWidth / visW : 1;
           var sz = Math.max(110, Math.min(300, Math.max(r.width, r.height) * z * (big ? 1.45 : 1.15)));
           var im = document.createElement("img");
           im.className = "x-hitfx";
@@ -4592,6 +4641,7 @@
               var lr = legendRec();
               if (!lr.met[state.legend.key]) lr.met[state.legend.key] = kstToday();
               legendSave(lr);
+              legendDone(state.legend.key);
               title.textContent = "전설의 " + state.legend.name + josa(state.legend.name, "을", "를") + " 만났다! ✨";
               $("result-text").textContent = state.legend.name + josa(state.legend.name, "이", "가") + " 마음을 열었어! 잡으려면 부모님께 볼을 허락받자.";
               badgeEl.innerHTML = '<img src="' + IMG + state.legend.dex + '.png" alt="' + state.legend.name + '"><b>' + state.legend.name + " 만남 ✓</b>";
@@ -4600,11 +4650,12 @@
               state.best = Math.max(state.best, state.wave);
               var gotNew = !hasBadge(state.field.id);
               addBadge(state.field.id);
-              title.textContent = state.field.name + " 배지 획득! 🏅";
+              title.textContent = state.field.name + (gotNew ? " 배지 획득! 🏅" : " 클리어! 🏅");
               var isl = state.field.isle;
-              var tail = islandDone(isl) ? (isl < 2 ? " " + ISLANDS[isl].name + " 배지를 다 모았어! 전설 " + ISLANDS[isl].legend.name + josa(ISLANDS[isl].legend.name, "과", "와") + " 다음 섬이 열렸어!" :
+              // 섬 완성 안내는 배지를 새로 딴 판에서만 (이미 가진 배지로 다시 이기면 반복하지 않는다)
+              var tail = gotNew && islandDone(isl) ? (isl < 2 ? " " + ISLANDS[isl].name + " 배지를 다 모았어! 전설 " + ISLANDS[isl].legend.name + josa(ISLANDS[isl].legend.name, "과", "와") + " 다음 섬이 열렸어!" :
                 " " + ISLANDS[isl].name + " 배지를 다 모았어! 전설 " + ISLANDS[isl].legend.name + josa(ISLANDS[isl].legend.name, "이", "가") + " 기다려!") : "";
-              if (allBadges()) tail = " 배지 18개 완성! 숨겨진 무지개 섬이 열렸어! 🌈";
+              if (gotNew && allBadges()) tail = " 배지 18개 완성! 숨겨진 무지개 섬이 열렸어! 🌈";
               $("result-text").textContent = "보스 " + state.foe.name + josa(state.foe.name, "을", "를") + " 이겼어!" + (gotNew ? "" : " (이미 가진 배지)") + tail;
               badgeEl.innerHTML = '<img src="' + badgeImg(state.field.id) + '" alt="' + state.field.name + ' 배지"><b>' + state.field.name + " 배지</b>";
               badgeEl.classList.remove("x-hidden");
@@ -4614,6 +4665,7 @@
             }
           } else {
             state.best = Math.max(state.best, state.wave);
+            if (state.legend) legendDone(state.legend.key); // 졌거나 그만둔 전설 도전도 그날 한 번으로 센다
             title.textContent = win === "run" ? "모험 끝!" : "아쉽다! 다시 도전해볼까? 💪";
             $("result-text").textContent = state.legend ? state.legend.name + josa(state.legend.name, "은", "는") + " 내일 다시 만날 수 있어." :
               curFieldName() + " " + state.wave + "판까지 왔어! (최고 " + state.best + "판)";
@@ -4709,7 +4761,15 @@
         function loadRun() {
           try {
             var r = JSON.parse(localStorage.getItem(RUN_KEY) || "null");
-            if (!r || r.date !== kstToday() || !(r.wave >= 1) || r.wave > MAX_WAVE || !FIELDS[r.field] || !Array.isArray(r.team) || !r.team.length) return null;
+            if (!r || r.date !== kstToday() || !(r.wave >= 1) || !Array.isArray(r.team) || !r.team.length) return null;
+            if (!FIELDS[r.field]) {
+              // 이전 버전 이어하기 기록(필드 정보 없음, 웨이브가 계속 올라감)을 버리지 않고 옮긴다:
+              // 10판마다 풀숲 → 바닷가 → 동굴 → 화산 → 설원 순으로 돌던 지역을 같은 이름의 필드로, 웨이브는 그 지역 안의 판 번호로 바꾼다
+              var OLD = ["grass", "water", "rock", "fire", "ice"], w0 = Math.floor(r.wave);
+              r.field = OLD[Math.floor((w0 - 1) / MAX_WAVE) % OLD.length];
+              r.wave = ((w0 - 1) % MAX_WAVE) + 1;
+            }
+            if (r.wave > MAX_WAVE) return null;
             for (var i = 0; i < r.team.length; i++) {
               var m = r.team[i];
               if (!m || !SPECIES[m.id] || typeof m.hp !== "number" || typeof m.max !== "number") return null;
@@ -4784,8 +4844,7 @@
         function startBattle(field, legend) {
           if (!state.picked.length) { backToTeam(); return; }
           if (legend) {
-            if (legendTriedToday(legend.key)) { renderMap(); return; }
-            var lr = legendRec(); lr.tried.keys.push(legend.key); legendSave(lr);
+            if (!legendBegin(legend.key)) { renderMap(); return; }
           } else {
             if (!field) return;
             if (renderAdv() <= 0) { renderMap(); return; }
@@ -4918,6 +4977,15 @@
         function renderMap() {
           var i = state.isle, rainbow = i === 3, isl = rainbow ? RAINBOW : ISLANDS[i];
           var board = $("map-board"), bset = badges();
+          // 다시 그리면 눌렀던 버튼이 사라져 키보드·스위치 사용자의 포커스가 날아가므로, 같은 자리 버튼으로 되돌린다
+          var ae = document.activeElement, fk = null;
+          if (ae && ae.classList) {
+            if (ae.classList.contains("x-spot__pick")) fk = ".x-spot.is-sel .x-spot__pick";
+            else if (ae.classList.contains("x-go")) fk = ".x-spot.is-sel .x-go";
+            else if (ae.closest && ae.closest("#map-list")) fk = "#map-list .x-gold.is-sel";
+            else if (ae.classList.contains("x-nav--prev")) fk = ".x-nav--prev";
+            else if (ae.classList.contains("x-nav--next")) fk = ".x-nav--next";
+          }
           var r = advRec(), left = Math.max(0, advAllowed(r) - r.used);
           $("map-title").textContent = rainbow ? "🌈 무지개 섬" : (i + 1) + ". " + isl.name;
           $("map-left").innerHTML = "오늘 남은 모험 <b>" + left + "번</b>";
@@ -4995,6 +5063,7 @@
             list.appendChild(b);
           });
           sizeMap();
+          if (fk) { var fe = document.querySelector(fk); if (fe && !fe.disabled) { try { fe.focus({ preventScroll: true }); } catch (e) { fe.focus(); } } }
         }
         function renderBadges() {
           var bset = badges(), lr = legendRec();
