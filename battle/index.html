@@ -1421,6 +1421,12 @@
       .x-spot--nest.is-lock .x-spot__b img, .x-spot--nest.is-tried .x-spot__b img { filter: grayscale(0.8) brightness(0.85) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55)); }
       .x-spot--nest.is-lock .x-spot__b, .x-spot--nest.is-tried .x-spot__b { box-shadow: none; }
       .x-spot--nest.is-lock .x-spot__n, .x-spot--nest.is-tried .x-spot__n { background: #e4e1ec; color: #6a6380 !important; }
+      /* no ring around badges: badge only, same look as the badge collection */
+      .x-spot .x-spot__b, .x-spot.is-next .x-spot__b, .x-spot.is-sel .x-spot__b, .x-spot--legend .x-spot__b, .x-spot--nest .x-spot__b, .x-spot--nest.is-lock .x-spot__b, .x-spot--nest.is-tried .x-spot__b { background: none; border-color: transparent; border-radius: 0; box-shadow: none; }
+      .x-spot.is-sel .x-spot__b { animation: none; }
+      .x-spot.is-next .x-spot__b img, .x-spot.is-sel .x-spot__b img { filter: drop-shadow(0 0 1.2cqw #ffd23f) drop-shadow(0 2px 2px rgba(0, 0, 0, 0.6)); }
+      .x-spot--nest .x-spot__b img { border: 0; border-radius: 0; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55)); }
+      .x-spot--nest.is-lock .x-spot__b img, .x-spot--nest.is-tried .x-spot__b img { filter: grayscale(0.8) brightness(0.85) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55)); }
       .x-nest, .x-nests, .x-pin { width: min(900px, 100%); gap: 8px; padding: 12px 16px; overflow: visible; background: linear-gradient(#fffdf3, #f6ecd0); color: #3b2606; border: 4px solid #5a3d0c; box-shadow: inset 0 0 0 3px #e9c46a; text-shadow: none; }
       .x-nest { width: min(520px, 100%); text-align: center; }
       .x-pin { width: min(360px, 100%); text-align: center; }
