@@ -55,3 +55,31 @@ html body.dashboard-refresh.selected-dashboard .app header.topbar .selected-top{
 html body #cardOverview#cardOverview,html body #cardSchool#cardSchool{height:142px!important}
 html body.dashboard-refresh.selected-dashboard.reference-home-ready .app header.topbar .top-actions.top-actions{grid-area:1/2/2/4!important;display:flex!important;flex-wrap:wrap!important;align-content:center!important;justify-content:flex-end!important;width:auto!important;max-width:none!important;justify-self:stretch!important;height:96px!important;gap:6px!important}
 }
+
+/* 가로 폭 맞춤 + 한 화면 (2026-12-07) */
+@media (orientation:landscape) and (min-width:900px){
+html body.dashboard-refresh.selected-dashboard #cardChores .mission-scroll{height:auto!important;min-height:280px!important;max-height:none!important;flex:1 1 auto!important}
+html body.dashboard-refresh.selected-dashboard #cardChores #choreList#choreList,html body.dashboard-refresh.selected-dashboard #cardChores #choreList:has(.long-title){width:100%!important;min-width:100%!important;height:100%!important;min-height:280px!important;grid-auto-columns:calc((100% - 42px)/4)!important;grid-template-rows:minmax(280px,1fr)!important;grid-auto-rows:minmax(280px,1fr)!important}
+html body.dashboard-refresh.selected-dashboard #cardChores #choreList>.chore{height:100%!important;min-height:280px!important;max-height:none!important}
+html body.dashboard-refresh.selected-dashboard.reference-home-ready #cardChores .selected-lower.selected-lower.selected-lower{height:auto!important;flex:0 0 auto!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:auto!important;gap:10px!important}
+html body.dashboard-refresh.selected-dashboard.reference-home-ready #cardChores .selected-lower>.reading-stamp-board{grid-column:1/-1}
+}
+@media (orientation:landscape) and (min-width:900px){
+html body.dashboard-refresh.selected-dashboard.reference-home-ready #cardChores .selected-lower>#cardWish{grid-column:auto!important}
+html body.dashboard-refresh.selected-dashboard.reference-home-ready #cardChores .selected-lower #wishList{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media (orientation:landscape) and (min-width:900px){
+html body.dashboard-refresh.selected-dashboard.reference-home-ready #cardChores .selected-lower>.reading-stamp-board{display:none!important}
+html body.dashboard-refresh.selected-dashboard.reference-home-ready #cardChores .selected-lower>#cardWish,html body.dashboard-refresh.selected-dashboard.reference-home-ready #cardChores .selected-lower>.weekly-report{grid-row:1!important;min-height:0!important}
+html body.dashboard-refresh.selected-dashboard.reference-home-ready #cardChores .selected-lower>#cardWish{grid-column:1!important}
+html body.dashboard-refresh.selected-dashboard.reference-home-ready #cardChores .selected-lower>.weekly-report{grid-column:2!important}
+}
+@media (orientation:landscape) and (min-width:900px){
+html body.dashboard-refresh.selected-dashboard.reference-home-ready #cardChores #choreList>.chore{width:100%!important;min-width:0!important;max-width:none!important}
+html body.dashboard-refresh.selected-dashboard.reference-home-ready #cardChores .selected-lower>#cardWish .card-head{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;height:auto!important;min-height:0!important;padding:0!important;gap:8px!important}
+html body.dashboard-refresh.selected-dashboard.reference-home-ready #cardChores .selected-lower>#cardWish #wishPane{min-height:0!important;height:auto!important;padding:0!important}
+html body.dashboard-refresh.selected-dashboard.reference-home-ready #cardChores .selected-lower>#cardWish,html body.dashboard-refresh.selected-dashboard.reference-home-ready #cardChores .selected-lower>.weekly-report{height:auto!important;align-self:start!important}
+}
+@media (orientation:landscape) and (min-width:900px){
+html body.dashboard-refresh.selected-dashboard.reference-home-ready #cardChores .mission-area.mission-area{grid-template-rows:minmax(280px,1fr) auto!important}
+}
