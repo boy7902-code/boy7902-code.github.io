@@ -3958,3 +3958,4 @@ html[data-theme="dark"] .stamp-cells li.filled { background: rgba(245, 190, 66, 
 .dc-cell.dc-pcell.lock .dc-pi{filter:grayscale(1) opacity(.45)}
 .dc-prop img{height:130px;width:auto;display:block;filter:drop-shadow(0 5px 4px rgba(0,0,0,.25))}
 @media (max-width:1023px){.dc-prop img{height:90px}.dc-cell.dc-art{min-height:92px}.dc-cell.dc-art .dc-l{font-size:16px}.dc-pi{height:48px}.dc-cell.dc-pcell{flex-direction:column;min-height:92px}}
+.dc-cell.dc-pcell small{white-space:nowrap;font-size:14px}.dc-cell.dc-pcell{gap:4px;padding:4px}.dc-pcell .dc-pi{max-width:64px;height:64px}
