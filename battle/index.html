@@ -4292,15 +4292,16 @@
           title.classList.toggle("is-clear", clear);
           // 이 모험에는 경험치가 없다(레벨 고정): EXP 막대는 장식이라 항상 숨김
           $("result-exp").classList.add("x-hidden");
-          // 판과 판 사이에는 보상 없이 HP만 회복. 보스(10판)를 이기면 모험 끝
+          // 판과 판 사이에는 보상 없이 HP만 회복. 보스(10판)를 이기면 다음 스테이지로 이어간다(원하면 여기서 끝내기)
           $("reward-box").classList.add("x-hidden");
-          $("btn-next").classList.toggle("x-hidden", !isWin || clear);
+          $("btn-next").classList.toggle("x-hidden", !isWin);
+          $("btn-next").textContent = clear ? "다음 스테이지 ▶" : "다음 웨이브 ▶";
           $("btn-next").disabled = false;
           $("btn-again").classList.toggle("x-hidden", isWin);
           $("btn-reteam").classList.toggle("x-hidden", isWin && !clear);
-          $("btn-reteam").textContent = clear ? "처음으로" : "팀 다시 고르기";
+          $("btn-reteam").textContent = clear ? "여기서 끝내기" : "팀 다시 고르기";
           if (isWin) state.team.forEach(function (m) { m.hp = m.max; });
-          if (isWin && !clear) saveRun(state.wave + 1); else clearRun();
+          if (isWin) saveRun(state.wave + 1); else clearRun();
           fill.style.width = "0";
           if (caught) {
             title.textContent = "잡았다!";
@@ -4310,8 +4311,9 @@
             var me = state.team[state.active];
 
             if (clear) {
-              title.textContent = "모험 성공! 🏆";
-              $("result-text").textContent = "보스 " + state.foe.name + josa(state.foe.name, "을", "를") + " 이겼어! 오늘 모험 완료!";
+              state.best = Math.max(state.best, state.wave);
+              title.textContent = "스테이지 " + stageOf(state.wave) + " 클리어! 🏆";
+              $("result-text").textContent = "보스 " + state.foe.name + josa(state.foe.name, "을", "를") + " 이겼어! 다음은 스테이지 " + stageOf(state.wave + 1) + " · " + BIOMES[biomeIndex(state.wave + 1)].name + ". 다음 판 전에 모두 HP 회복!";
             } else {
               title.textContent = "승리!";
               $("result-text").textContent = "야생 " + state.foe.name + josa(state.foe.name, "을", "를") + " 이겼어! 다음 판 전에 모두 HP 회복!";
@@ -4332,7 +4334,7 @@
             sfx("win");
             void fill.offsetWidth;
             fill.style.width = state.wins % 2 === 0 ? "100%" : "50%";
-            (clear ? $("btn-reteam") : $("btn-next")).focus();
+            $("btn-next").focus();
           } else {
             $("btn-again").focus();
           }
@@ -4558,7 +4560,7 @@
         $("btn-resume").addEventListener("click", resumeBattle);
         $("btn-again").addEventListener("click", startBattle);
         $("btn-next").addEventListener("click", function () { if (!this.disabled) nextWave(); });
-        $("btn-reteam").addEventListener("click", backToTeam);
+        $("btn-reteam").addEventListener("click", function () { clearRun(); backToTeam(); });
         $("btn-parent-adv").addEventListener("click", parentAdv);
         $("btn-switch").addEventListener("click", function () { if (!state.busy) openSwitch(false); });
         $("btn-switch-cancel").addEventListener("click", closeSwitch);
