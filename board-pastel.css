@@ -126,6 +126,15 @@ html body .app:has(#tabPlay:not([hidden])) #cardPlay{height:auto!important;flex:
 html body.dashboard-refresh.selected-dashboard.reference-home-ready header.topbar .top-actions{grid-template-columns:1fr 1fr!important}
 html body.dashboard-refresh.selected-dashboard.reference-home-ready header.topbar .top-actions>.parent-badge,html body.dashboard-refresh.selected-dashboard.reference-home-ready header.topbar .top-actions>.sb-entry,html body.dashboard-refresh.selected-dashboard.reference-home-ready header.topbar .top-actions>.display-menu{width:100%!important;min-width:0!important;justify-self:stretch!important;box-sizing:border-box}
 html body.dashboard-refresh.selected-dashboard.reference-home-ready header.topbar .top-actions>.safe-refresh{justify-self:center!important}
-html body #cardChores .mission-scroll{scrollbar-width:thin;scrollbar-color:#c9b48a rgba(255,253,246,.5)}
-html body #cardChores .mission-scroll::-webkit-scrollbar{height:10px;width:10px}
+html body #cardChores .mission-scroll{scrollbar-width:none}
+html body #cardChores .mission-scroll::-webkit-scrollbar{display:none}
 html body #cardChores .mission-scroll::-webkit-scrollbar-thumb{background:#c9b48a;border-radius:6px}
+/* 20261207-8: transparent top cards, school beside title, no school scrollbar */
+html body #cardOverview#cardOverview,html body #cardSchool#cardSchool,html body .clock,html body .header-clock,html body #weather{background:transparent!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body #cardOverview,html body #cardSchool,html body .header-clock,html body .clock{text-shadow:0 0 6px rgba(255,255,255,.95),0 0 3px rgba(255,255,255,.95)}
+html body #cardSchool #schoolBody{overflow:visible!important;height:auto!important;max-height:none!important}
+html body #cardSchool .card-head>div:not(.card-tools):not(.card-ico){display:flex!important;flex-direction:row!important;align-items:baseline!important;gap:10px!important;flex-wrap:nowrap!important;height:auto!important;width:auto!important;white-space:nowrap}
+html body #cardSchool #schoolSub{overflow:visible!important;height:auto!important;white-space:nowrap}
+@media (orientation:landscape){
+html body.dashboard-refresh.selected-dashboard.reference-home-ready .app header.topbar .selected-top{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+}
