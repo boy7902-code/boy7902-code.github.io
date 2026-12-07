@@ -1401,6 +1401,37 @@
       /* 결과·교체 창: 오버레이는 .x-app 밖이라 --x-card가 없어 투명했다. 그림 배경 위에서도 읽히게 크림색 판을 깐다 */
       #result-sheet, #ov-switch .x-sheet { background: rgba(255, 253, 243, 0.94); border: 4px solid #5a3d0c; box-shadow: inset 0 0 0 3px #e9c46a, 0 8px 18px rgba(0, 0, 0, 0.35); color: #3b2606; }
 
+      /* 전설 둥지 */
+      #ov-nest, #ov-nests { place-items: safe center; }
+      .x-spot--nest { transform: translate(-50%, -5cqw); }
+      .x-spot--nest .x-spot__b { border-radius: 50%; box-shadow: 0 0 2.2cqw 0.6cqw rgba(255, 226, 120, 0.9); }
+      .x-spot--nest .x-spot__b img { width: 9.5cqw; height: 9.5cqw; object-fit: cover; border-radius: 50%; border: 0.4cqw solid #fff; filter: none; }
+      .x-spot--nest .x-spot__n { background: linear-gradient(#ffe98a, #ffc93d); }
+      .x-spot--nest.is-lock .x-spot__b img, .x-spot--nest.is-tried .x-spot__b img { filter: grayscale(0.8) brightness(0.85) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55)); }
+      .x-spot--nest.is-lock .x-spot__b, .x-spot--nest.is-tried .x-spot__b { box-shadow: none; }
+      .x-spot--nest.is-lock .x-spot__n, .x-spot--nest.is-tried .x-spot__n { background: #e4e1ec; color: #6a6380 !important; }
+      .x-nest, .x-nests { width: min(900px, 100%); gap: 8px; padding: 12px 16px; overflow: visible; background: linear-gradient(#fffdf3, #f6ecd0); color: #3b2606; border: 4px solid #5a3d0c; box-shadow: inset 0 0 0 3px #e9c46a; text-shadow: none; }
+      .x-nest { width: min(520px, 100%); text-align: center; }
+      .x-nest h2, .x-nests h2 { font-family: "Jua", sans-serif; font-size: 26px !important; color: #3b2606; margin: 0; }
+      .x-nest__art { position: relative; display: grid; place-items: center; height: 150px; }
+      .x-nest__art img.n { position: absolute; bottom: 0; width: 180px; }
+      .x-nest__art img.m { position: relative; width: 110px; height: 110px; margin-bottom: 40px; filter: brightness(0) opacity(0.78); }
+      .x-nest__art b { position: absolute; top: 14px; font-size: 54px; color: #fff; text-shadow: 0 2px 6px #5a3d0c; line-height: 1; }
+      .x-nest__art.is-seen img.m { filter: none; }
+      .x-nest__art.is-seen b { display: none; }
+      .x-nest p { margin: 0; font-size: 19px; font-weight: 800; color: #5a3d0c; line-height: 1.4; }
+      .x-nest .x-row .x-btn { min-height: 54px; font-size: 21px !important; }
+      #nests-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+      html.force-port #nests-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .x-nt { position: relative; display: flex; flex-direction: column; align-items: center; padding: 4px 2px 6px; border: 3px solid #e2c98a; border-radius: 16px; background: rgba(255, 255, 255, 0.6); font: inherit; color: #3b2606; cursor: pointer; min-height: 44px; }
+      .x-nt img { width: 100%; max-width: 120px; height: auto; display: block; }
+      .x-nt span { font-size: 17px; font-weight: 800; }
+      .x-nt small { font-size: 13px; font-weight: 800; color: #8a6a3a; min-height: 1.1em; }
+      .x-nt.is-lock img { filter: grayscale(1) brightness(0.8); opacity: 0.6; }
+      .x-nt.is-tried img { filter: grayscale(0.7); }
+      .x-nt.is-today { border-color: #ffb300; box-shadow: 0 0 0 3px #ffe27a; }
+      .x-nt i { position: absolute; top: 2px; right: 6px; font-style: normal; font-size: 18px; color: #e6a100; }
+
       /* 배지 모음 */
       #ov-badges, #ov-result { place-items: safe center; }
       html.x-short .x-result-badge img { width: 56px; height: 56px; }
@@ -1681,6 +1712,23 @@
       </div>
     </div>
 
+    <!-- 전설 둥지 -->
+    <div class="x-overlay" id="ov-nest" hidden>
+      <div class="x-sheet x-card x-nest" role="dialog" aria-modal="true" aria-labelledby="nest-title">
+        <h2 id="nest-title"></h2>
+        <div id="nest-body"></div>
+        <div class="x-row"><button class="x-btn x-btn--primary" id="btn-nest-go">도전하기</button></div>
+        <div class="x-row"><button class="x-btn" id="btn-nest-list">둥지 모두 보기</button><button class="x-btn" id="btn-nest-close">닫기</button></div>
+      </div>
+    </div>
+    <div class="x-overlay" id="ov-nests" hidden>
+      <div class="x-sheet x-card x-nests" role="dialog" aria-modal="true" aria-labelledby="nests-title">
+        <h2 id="nests-title">★ 전설 둥지</h2>
+        <div id="nests-grid"></div>
+        <div class="x-row"><button class="x-btn x-btn--primary" id="btn-nests-close">닫기</button></div>
+      </div>
+    </div>
+
     <!-- 배지 모음 -->
     <div class="x-overlay" id="ov-badges" hidden>
       <div class="x-sheet x-card x-badges" role="dialog" aria-modal="true" aria-labelledby="badges-title">
@@ -1737,6 +1785,7 @@
     <script src="pokemon-dex-lite.js"></script>
     <script src="pokemon-stats.js"></script>
     <script src="pokemon-moves.js"></script>
+    <script src="nests.js?v=nest1"></script>
     <script>
       /* =========================================================
          포켓몬 기술 배틀 (시안 v1)
@@ -1947,6 +1996,83 @@
         }
         function badgeImg(id) { return IMGDIR + "badge_" + id + ".webp"; }
         function fieldBg(id) { return IMGDIR + "bf_" + id + ".webp"; }
+        // ---------- 전설 둥지 ----------
+        // 배지 3개부터 열린다. 둥지는 타입마다 하나(18개), 그 타입 배지가 있어야 열린다.
+        // 둥지마다 그날 전설 1마리(랜덤)가 있고, 이기면 볼 던지기(20%)로 잡는다. 못 잡으면 도망, 하루 한 번.
+        var NEST_TYPES = ["풀", "불꽃", "물", "얼음", "전기", "에스퍼", "고스트", "노말", "벌레", "독", "땅", "바위", "비행", "드래곤", "악", "강철", "격투", "페어리"];
+        var NEST_LEG = {};
+        [144,145,146,150,151,243,244,245,249,250,251,377,378,379,380,381,382,383,384,385,386,480,481,482,483,484,485,486,487,488,489,490,491,492,493,494,638,639,640,641,642,643,644,645,646,647,648,649,716,717,718,719,720,721,772,773,785,786,787,788,789,790,791,792,793,794,795,796,797,798,799,800,801,802,803,804,805,806,807,808,809,888,889,890,891,892,893,894,895,896,897,898,905,1001,1002,1003,1004,1007,1008,1014,1015,1016,1017,1024,1025].forEach(function (id) {
+          var sp = SPECIES[id] || SPECIES[String(id)];
+          if (!sp || !sp.types || !sp.types.length) return;
+          (NEST_LEG[sp.types[0]] = NEST_LEG[sp.types[0]] || []).push(id);
+        });
+        var NEST_CHANCE = 0.2;
+        function nestHash(str) { var h = 0; for (var i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0; return h; }
+        function nestObj(type) {
+          var l = NEST_LEG[type] || [], dex = l.length ? l[nestHash(kstToday() + type) % l.length] : 0;
+          var sp = SPECIES[dex] || SPECIES[String(dex)];
+          return { key: "nest-" + type, nest: true, type: type, dex: dex, name: sp ? sp.name : "???", place: type + " 둥지", bg: TYPE_EN[type] };
+        }
+        function nestStatus(type) {
+          if (badgeCount() < 3) return "lock3";
+          if (!hasBadge(TYPE_EN[type])) return "locktype";
+          if (legendTriedToday("nest-" + type)) return "tried";
+          return "open";
+        }
+        function nestCaught(dex) { var o = loadJSON("battle:caught", {}); return !!o[dex]; }
+        function nestImg(type) { return (window.NEST_IMG && window.NEST_IMG[TYPE_EN[type]]) || ""; }
+        function nestToday(i) {
+          var types = ISLANDS[i].fields.map(function (f) { return f.type; });
+          var owned = types.filter(function (t) { return hasBadge(TYPE_EN[t]); });
+          var pool = owned.length ? owned : types;
+          return pool[nestHash(kstToday() + "isle" + i) % pool.length];
+        }
+        var nestCur = null;
+        function nestSpot(i) {
+          var type = nestToday(i), st = nestStatus(type), L = ISLANDS[i].legend;
+          var d = document.createElement("div");
+          d.className = "x-spot x-spot--nest" + (st === "tried" ? " is-tried" : st !== "open" ? " is-lock" : "");
+          d.style.left = (i === 0 ? 14 : L.x) + "%"; d.style.top = (i === 0 ? 20 : L.y) + "%";
+          var b = document.createElement("button");
+          b.type = "button"; b.className = "x-spot__pick";
+          b.setAttribute("aria-label", "오늘의 전설 둥지 (" + type + ")");
+          b.innerHTML = '<span class="x-spot__b"><img src="' + nestImg(type) + '" alt=""></span><span class="x-spot__n">' + (st === "open" ? "★ 오늘의 전설 둥지" : st === "tried" ? "오늘은 끝" : "잠김 · 전설 둥지") + "</span>";
+          b.addEventListener("click", function () { openNest(type); });
+          d.appendChild(b);
+          return d;
+        }
+        function openNest(type) {
+          nestCur = type;
+          var L = nestObj(type), st = nestStatus(type), seen = st === "tried";
+          $("nest-title").textContent = "★ " + type + " 둥지";
+          var msg = st === "lock3" ? "배지를 3개 모으면 열려요. (지금 " + badgeCount() + "개)" :
+            st === "locktype" ? type + " 배지를 따면 열려요." :
+            st === "tried" ? "오늘은 이미 도전했어. 내일 다시 와!" :
+            "오늘의 전설이 둥지에 있어! 이기면 볼을 던져. 잡힐 확률은 20%, 못 잡으면 도망가. 하루 한 번만 도전할 수 있어.";
+          $("nest-body").innerHTML = '<div class="x-nest__art' + (seen ? " is-seen" : "") + '"><img class="n" src="' + nestImg(type) + '" alt=""><img class="m" src="' + IMG + L.dex + '.png" alt="">' +
+            (seen ? "" : "<b>?</b>") + "</div><p>" + (seen ? L.name + "<br>" : "") + msg + "</p>";
+          var go = $("btn-nest-go");
+          go.disabled = st !== "open";
+          go.textContent = st === "open" ? "도전하기" : st === "tried" ? "내일 다시" : "아직 닫혀 있어";
+          $("ov-nests").hidden = true;
+          $("ov-nest").hidden = false;
+          (go.disabled ? $("btn-nest-close") : go).focus();
+        }
+        function openNestList() {
+          var html = "";
+          NEST_TYPES.forEach(function (t) {
+            var st = nestStatus(t), L = nestObj(t), today = false;
+            ISLANDS.forEach(function (x, i) { if (nestToday(i) === t) today = true; });
+            html += '<button type="button" class="x-nt' + (st === "open" ? "" : st === "tried" ? " is-tried" : " is-lock") + (today ? " is-today" : "") + '" data-t="' + t + '" aria-label="' + t + " 둥지" + (st === "open" ? "" : st === "tried" ? " 오늘 끝" : " 잠김") + '">' +
+              '<img src="' + nestImg(t) + '" alt=""><span>' + t + "</span><small>" + (st === "open" ? "도전!" : st === "tried" ? "오늘 끝" : "잠김") + "</small>" +
+              (NEST_LEG[t] && NEST_LEG[t].some(nestCaught) ? "<i>★</i>" : "") + "</button>";
+          });
+          $("nests-grid").innerHTML = html;
+          [].forEach.call($("nests-grid").querySelectorAll(".x-nt"), function (b) { b.addEventListener("click", function () { openNest(b.getAttribute("data-t")); }); });
+          $("ov-nest").hidden = true;
+          $("ov-nests").hidden = false;
+          $("btn-nests-close").focus();
+        }
         function curFieldName() { return state.legend ? state.legend.place : state.field ? state.field.name : ""; }
         var MAX_WAVE = 10;
 
@@ -4762,7 +4888,16 @@
             state.wins += 1;
             var me = state.team[state.active];
 
-            if (legendWin) {
+            if (legendWin && state.legend.nest) {
+              legendDone(state.legend.key);
+              var got = Math.random() < NEST_CHANCE, nm = state.legend.name;
+              if (got) saveCaught(state.legend.dex);
+              title.textContent = got ? "잡았다! ★" : nm + josa(nm, "이", "가") + " 도망쳤어…";
+              $("result-text").textContent = got ? "볼 던지기 성공! 전설의 " + nm + josa(nm, "을", "를") + " 친구로 만났어!" :
+                "볼을 던졌지만 " + nm + josa(nm, "이", "가") + " 도망갔어. 내일 또 도전해 보자!";
+              badgeEl.innerHTML = '<img src="' + IMG + state.legend.dex + '.png" alt="' + nm + '"><b>' + (got ? nm + " 잡음 ✓" : "도망…") + "</b>";
+              badgeEl.classList.remove("x-hidden");
+            } else if (legendWin) {
               var lr = legendRec();
               if (!lr.met[state.legend.key]) lr.met[state.legend.key] = kstToday();
               legendSave(lr);
@@ -5141,7 +5276,7 @@
           var next = null;
           if (!rainbow) {
             next = isl.fields.filter(function (f) { return !bset[f.id]; })[0] || null;
-            if (!state.sel || state.sel.isle !== i) state.sel = next || (islandDone(i) ? isl.legend : null);
+            if (!state.sel || state.sel.isle !== i) state.sel = next || null;
             isl.fields.forEach(function (f) {
               var done = !!bset[f.id];
               var b = spotEl("x-spot" + (done ? " is-done" : f === next ? " is-next" : " is-open"), f,
@@ -5151,7 +5286,7 @@
                 f.type + " 타입 · 10판째 보스를 이기면 배지!" + (left > 0 ? "" : " (오늘 모험 끝)"));
               board.appendChild(b);
             });
-            if (islandDone(i)) board.appendChild(legendSpot(isl.legend));
+            board.appendChild(nestSpot(i));
           } else {
             if (!state.sel || state.sel !== RAINBOW.legend) state.sel = RAINBOW.legend;
             board.appendChild(legendSpot(RAINBOW.legend, " x-spot--rainbow"));
@@ -5179,7 +5314,7 @@
           // 세로 보기용 목록: 한 번 누르면 고르고, 고른 것을 한 번 더 누르면 출발
           var list = $("map-list");
           list.innerHTML = "";
-          var items = rainbow ? [RAINBOW.legend] : isl.fields.concat(islandDone(i) ? [isl.legend] : []);
+          var items = rainbow ? [RAINBOW.legend] : isl.fields;
           items.forEach(function (o) {
             var lg = !!o.key, sel = state.sel === o;
             var off = lg ? legendTriedToday(o.key) : left <= 0;
@@ -5195,6 +5330,13 @@
             });
             list.appendChild(b);
           });
+          if (!rainbow) {
+            var nt = nestToday(i), nst = nestStatus(nt), nb = document.createElement("button");
+            nb.type = "button"; nb.className = "x-gold";
+            nb.innerHTML = '<img src="' + nestImg(nt) + '" alt=""><span>' + (nst === "open" ? "★ 오늘의 전설 둥지" : nst === "tried" ? "★ 전설 둥지 · 오늘 끝" : "잠김 · 전설 둥지") + "</span>";
+            nb.addEventListener("click", function () { openNest(nt); });
+            list.appendChild(nb);
+          }
           sizeMap();
           if (fk) { var fe = document.querySelector(fk); if (fe && !fe.disabled) { try { fe.focus({ preventScroll: true }); } catch (e) { fe.focus(); } } }
         }
@@ -5239,6 +5381,15 @@
         $("btn-badges").addEventListener("click", renderBadges);
         $("badge-panel").addEventListener("click", renderBadges);
         $("btn-badges-close").addEventListener("click", function () { $("ov-badges").hidden = true; });
+        $("btn-nest-close").addEventListener("click", function () { $("ov-nest").hidden = true; });
+        $("btn-nests-close").addEventListener("click", function () { $("ov-nests").hidden = true; });
+        $("btn-nest-list").addEventListener("click", openNestList);
+        $("btn-nest-go").addEventListener("click", function () {
+          if (this.disabled || !nestCur || nestStatus(nestCur) !== "open") return;
+          var L = nestObj(nestCur);
+          $("ov-nest").hidden = true;
+          startBattle(null, L);
+        });
         $("btn-parent-adv").addEventListener("click", parentAdv);
         $("btn-switch").addEventListener("click", function () { if (!state.busy) openSwitch(false); });
         $("btn-switch-cancel").addEventListener("click", closeSwitch);
