@@ -1867,7 +1867,6 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
     <script src="pokemon-dex-lite.js"></script>
     <script src="pokemon-stats.js"></script>
     <script src="pokemon-moves.js"></script>
-    <script src="img/isle1w.js"></script>
     <script src="nests.js?v=nest1"></script>
     <script>
       /* =========================================================
@@ -2018,21 +2017,32 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
         var IMGDIR = "img/";
         var TYPE_EN = { 노말: "normal", 불꽃: "fire", 물: "water", 풀: "grass", 전기: "electric", 얼음: "ice", 격투: "fighting", 독: "poison", 땅: "ground",
           비행: "flying", 에스퍼: "psychic", 벌레: "bug", 바위: "rock", 고스트: "ghost", 드래곤: "dragon", 악: "dark", 강철: "steel", 페어리: "fairy" };
-        function isleUrl(isl) { var d = window.ISLE_DATA && window.ISLE_DATA[isl.img]; return "url(" + (d || IMGDIR + (isl.img === "isle1w" ? "isle1.webp" : isl.img)) + ")"; }
+        var isleLoading = {};
+        function isleUrl(isl) {
+          var d = window.ISLE_DATA && window.ISLE_DATA[isl.img];
+          if (d) return "url(" + d + ")";
+          if (!isleLoading[isl.img]) {
+            isleLoading[isl.img] = 1;
+            var sc = document.createElement("script"); sc.src = IMGDIR + isl.img + ".js";
+            sc.onload = function () { if (!$("screen-map").classList.contains("x-hidden")) renderMap(); };
+            document.head.appendChild(sc);
+          }
+          return "none";
+        }
         function F(name, type, x, y) { return { id: TYPE_EN[type], name: name, type: type, x: x, y: y }; }
         var ISLANDS = [
-          { name: "시작의 섬", img: "isle1w", ar: 1.6, fields: [F("풀숲", "풀", 20, 63), F("꽃밭", "페어리", 24, 33), F("바닷가", "물", 42, 73),
-            F("마을", "노말", 47, 38), F("벌레 숲", "벌레", 75, 62), F("바람 언덕", "비행", 70, 22)],
-            legend: { key: "mew", dex: 151, name: "뮤", place: "꽃밭", bg: "fairy", x: 14, y: 20 } },
-          { name: "모험의 섬", img: "isle2.webp", fields: [F("동굴", "바위", 15.8, 49.1), F("협곡", "땅", 32.8, 40.9), F("발전소", "전기", 45.5, 61.0),
-            F("공장", "강철", 58.1, 36.5), F("도장", "격투", 77.7, 30.5), F("독 늪", "독", 84.6, 67.0)],
-            legend: { key: "zapdos", dex: 145, name: "썬더", place: "발전소", bg: "electric", x: 47, y: 30 } },
-          { name: "전설의 섬", img: "isle3.webp", fields: [F("화산", "불꽃", 15.8, 69.9), F("설원", "얼음", 32.8, 64.0), F("유령 저택", "고스트", 43.6, 49.1),
-            F("신전", "에스퍼", 59.3, 44.6), F("그림자 숲", "악", 69.4, 67.0), F("용의 봉우리", "드래곤", 87.1, 69.9)],
-            legend: { key: "rayquaza", dex: 384, name: "레쿠쟈", place: "용의 봉우리", bg: "dragon", x: 86, y: 30 } }
+          { name: "시작의 섬", img: "isle1w", ar: 1.6, fields: [F("풀숲", "풀", 14, 27), F("꽃밭", "페어리", 38, 29), F("바닷가", "물", 47, 68),
+            F("마을", "노말", 56, 40), F("벌레 숲", "벌레", 76, 57), F("바람 언덕", "비행", 86, 24)],
+            legend: { key: "mew", dex: 151, name: "뮤", place: "꽃밭", bg: "fairy", x: 27, y: 15 } },
+          { name: "모험의 섬", img: "isle2w", ar: 1.6, fields: [F("동굴", "바위", 14, 40), F("협곡", "땅", 35, 55), F("발전소", "전기", 44, 28),
+            F("공장", "강철", 62, 32), F("도장", "격투", 71, 46), F("독 늪", "독", 87, 42)],
+            legend: { key: "zapdos", dex: 145, name: "썬더", place: "발전소", bg: "electric", x: 50, y: 12 } },
+          { name: "전설의 섬", img: "isle3w", ar: 1.6, fields: [F("화산", "불꽃", 16, 38), F("설원", "얼음", 31, 58), F("유령 저택", "고스트", 46, 30),
+            F("신전", "에스퍼", 63, 40), F("그림자 숲", "악", 78, 56), F("용의 봉우리", "드래곤", 88, 42)],
+            legend: { key: "rayquaza", dex: 384, name: "레쿠쟈", place: "용의 봉우리", bg: "dragon", x: 88, y: 13 } }
         ];
         // 배지 18개를 다 모으면 숨겨진 무지개 섬이 열린다
-        var RAINBOW = { name: "무지개 섬", img: "bf_rainbow.webp", legend: { key: "hooh", dex: 250, name: "칠색조", place: "무지개 섬", bg: "rainbow", x: 50, y: 46 } };
+        var RAINBOW = { name: "무지개 섬", img: "isle4w", ar: 1.6, legend: { key: "hooh", dex: 250, name: "칠색조", place: "무지개 섬", bg: "rainbow", x: 57, y: 36 } };
         var FIELDS = {};
         RAINBOW.legend.isle = 3;
         ISLANDS.forEach(function (isl, i) {
@@ -2116,7 +2126,7 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
           var type = nestToday(i), st = nestStatus(type), L = ISLANDS[i].legend;
           var d = document.createElement("div");
           d.className = "x-spot x-spot--nest" + (st === "tried" ? " is-tried" : st !== "open" ? " is-lock" : "");
-          d.style.left = (i === 0 ? 14 : L.x) + "%"; d.style.top = (i === 0 ? 20 : L.y) + "%";
+          d.style.left = L.x + "%"; d.style.top = L.y + "%";
           var b = document.createElement("button");
           b.type = "button"; b.className = "x-spot__pick";
           b.setAttribute("aria-label", "오늘의 전설 둥지 (" + type + ")");
@@ -5362,7 +5372,7 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
               return '<img src="' + badgeImg(f.id) + '" alt="' + f.name + (bset[f.id] ? " 배지 있음" : " 배지 없음") + '"' + (bset[f.id] ? "" : ' class="is-no"') + ">";
             }).join("") + "</span>";
           }
-          document.documentElement.style.setProperty("--map-ar", String((!rainbow && isl.ar) || 2.357));
+          document.documentElement.style.setProperty("--map-ar", String(isl.ar || 2.357));
           board.classList.toggle("is-rainbow", rainbow);
           board.style.backgroundImage = isleUrl(isl);
           document.documentElement.style.setProperty("--isle-bg", isleUrl(isl));
