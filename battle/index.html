@@ -1774,7 +1774,8 @@
           var b = baseOf(m.id), lv = m.lv;
           var taken = typeof m.max === "number" ? m.max - m.hp : 0;
           var max = Math.floor(2 * b[0] * lv / 100) + lv + 10;
-          m.max = m.boss ? Math.round(max * 1.5) : max;
+          // 상대 HP: 보스·전설 ×2, 야생 ×1.5 (수호 포켓몬은 그대로)
+          m.max = m.boss ? max * 2 : m.wild ? Math.round(max * 1.5) : max;
           m.atk = Math.floor(2 * b[1] * lv / 100) + 5;
           m.def = Math.floor(2 * b[2] * lv / 100) + 5;
           m.spe = Math.floor(2 * b[3] * lv / 100) + 5;
@@ -1957,7 +1958,7 @@
           if (c < 0xac00 || c > 0xd7a3) return without;
           return (c - 0xac00) % 28 ? withBatchim : without;
         }
-        // 배율은 모두 곱하되 합쳐서 최대 ×2.5 (한 방 데미지 상한은 없음)
+        // 상성(자속×타입)은 그대로 곱하고, 실력 보너스(급소·부스터·타이밍·문제)는 합쳐서 최대 ×1.5 (한 방 데미지 상한은 없음)
         function calcDamage(move, att, def, critRate, extra) {
           var m = DATA.moves[move];
           var mult = eff(m.type, def.types);
@@ -1966,8 +1967,8 @@
           // 본가 데미지 공식 (단순화)
           var base = Math.floor(((2 * att.lv / 5 + 2) * m.power * att.atk / def.def) / 50 + 2);
           var stab = att.types.indexOf(m.type) >= 0 ? 1.5 : 1;
-          var total = stab * mult * (crit ? 1.5 : 1) * Math.pow(1.2, Math.min(3, att.boost || 0)) * (extra || 1);
-          var dmg = Math.floor(base * Math.min(2.5, total) * (0.85 + Math.random() * 0.15));
+          var skill = (crit ? 1.5 : 1) * Math.pow(1.2, Math.min(3, att.boost || 0)) * (extra || 1);
+          var dmg = Math.floor(base * stab * mult * Math.min(1.5, skill) * (0.85 + Math.random() * 0.15));
           return { dmg: Math.max(1, dmg), mult: mult, crit: crit };
         }
         // 별 등급은 포켓몬마다 고정 (종족값 합계 HP+공격+방어+스피드): ~240 ★1, ~319 ★2, ~359 ★3, ~399 ★4, 400+ ★5
@@ -1998,6 +1999,7 @@
         }
         function newFoe() {
           var w;
+          state.team.forEach(function (m) { m.braced = false; }); // 버티기는 판마다 포켓몬당 한 번
           var boss = isBossWave(state.wave);
           // 종족값 합계 단계 (PokéRogue식): 일반은 상한, 보스는 하한
           if (state.legend) { // 전설 배틀: 그 전설 하나만, 보스로 나온다 (볼로 잡을 수 없음)
@@ -2009,6 +2011,8 @@
           // 섬이 뒤로 갈수록 조금씩 강해진다 (섬 하나당 웨이브 4만큼)
           var lvW = state.wave + (state.field ? state.field.isle * 4 : 0);
           var limit = boss ? 300 + lvW * 5 : 220 + lvW * 15;
+          // 보스는 적어도 내 팀 평균 종족값만큼은 세게 (센 팀이면 보스도 세진다)
+          if (boss && state.team.length) limit = Math.max(limit, Math.round(state.team.reduce(function (a, m) { return a + bstOf(m.id); }, 0) / state.team.length));
           var fits = function (s) { var t = bstOf(s.id); return boss ? t >= limit : t <= limit; };
           var bp = (state.field && FIELD_POOLS[state.field.id]) || WILD;
           // 야생은 70%가 그 필드 타입, 보스는 항상 그 필드 타입
@@ -2020,6 +2024,7 @@
           do { w = pool[Math.floor(Math.random() * pool.length)]; } while (pool.length > 1 && w.id === state.lastFoeId);
           state.lastFoeId = w.id;
           state.foe = makeMon(w, 4 + state.wave, boss);
+          if (!boss) { state.foe.wild = true; applyStats(state.foe); }
         }
         function searchMons(q) {
           q = q.trim();
@@ -4269,6 +4274,9 @@
             await say("효과가 없는 것 같다…", { wait: 800 });
             return false;
           }
+          // 버티기: 수호 포켓몬이 HP가 꽉 찬 상태에서 한 방에 쓰러질 공격을 받으면 판마다 한 번 HP 1로 버틴다
+          var braced = false;
+          if (!isPlayer && !def.braced && def.hp === def.max && r.dmg >= def.hp) { r.dmg = def.hp - 1; def.braced = true; braced = true; }
           replay(defSpr, "is-hit");
           // 타입 공격 그림은 급소이거나 특수기(시그니처 기술·위력 90 이상)일 때만 띄운다
           var special = hasSig(move) || (mv.power || 0) >= 90;
@@ -4283,6 +4291,7 @@
           await sleep(RM ? 100 : 500);
 
           if (r.crit) await say("급소에 맞았다!", { wait: 500 });
+          if (braced) await say(def.name + josa(def.name, "은", "는") + " 꾹 버텼다! 💪", { big: true, wait: 800 });
           if (r.mult >= 2) {
             starBurst(defSpr);
             await say(r.mult >= 4 ? "효과가 엄청 굉장했다!!" : "효과가 굉장했다!", { big: true, wait: 800 });
