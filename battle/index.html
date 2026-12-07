@@ -2048,7 +2048,7 @@
           var msg = st === "lock3" ? "배지를 3개 모으면 열려요. (지금 " + badgeCount() + "개)" :
             st === "locktype" ? type + " 배지를 따면 열려요." :
             st === "tried" ? "오늘은 이미 도전했어. 내일 다시 와!" :
-            "오늘의 전설이 둥지에 있어! 이기면 볼을 던져. 잡힐 확률은 20%, 못 잡으면 도망가. 하루 한 번만 도전할 수 있어.";
+            "오늘의 전설이 둥지에 있어! 이기면 볼을 던져. 못 잡으면 도망가. 하루 한 번만 도전할 수 있어.";
           $("nest-body").innerHTML = '<div class="x-nest__art' + (seen ? " is-seen" : "") + '"><img class="n" src="' + nestImg(type) + '" alt=""><img class="m" src="' + IMG + L.dex + '.png" alt="">' +
             (seen ? "" : "<b>?</b>") + "</div><p>" + (seen ? L.name + "<br>" : "") + msg + "</p>";
           var go = $("btn-nest-go");
