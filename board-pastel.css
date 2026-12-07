@@ -28,3 +28,9 @@ html body #choreList .chore .chore-title{text-align:center;white-space:normal;fl
 html body #choreList .chore .chore-meta{justify-content:center}
 html body #cardOverview#cardOverview,html body #cardSchool#cardSchool,html body .clock,html body #referenceHomeAgenda{border-radius:22px!important}
 html body #schoolBoardBtn *{background:none!important;border:0!important;box-shadow:none!important}
+/* 미션 카드: 그림이 카드 아래까지, 글씨 판은 카드 폭에 맞춘 반투명 */
+html body #choreList .chore{background:transparent!important;backdrop-filter:blur(2px)}
+html body #choreList .chore:before{height:100%;filter:saturate(.5) brightness(1.05);background:linear-gradient(transparent 0,transparent 150px,rgba(255,253,246,.58) 150px),linear-gradient(rgba(255,248,232,.4) 0,rgba(255,248,232,.4) 40%,rgba(255,248,232,.8) 100%),var(--tbg) center/cover!important}
+html body #choreList .chore .chore-main{margin-top:154px!important}
+html body #choreList .chore .chore-title{text-shadow:0 0 6px #fff,0 0 10px #fff,0 0 3px #fff;color:#2d2418}
+html body #choreList .chore img.mission-art{top:30px!important}
