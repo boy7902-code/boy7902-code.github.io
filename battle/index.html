@@ -1556,7 +1556,36 @@
         .x-bd img { width: 48px !important; height: 48px !important; }
       }
     </style>
-  </head>
+  <style id="fit-one-page">
+html:has(#screen-start:not(.x-hidden)),html:has(#screen-start:not(.x-hidden)) body{height:100%;overflow:hidden!important}
+html body .page:has(#screen-start:not(.x-hidden)){height:100dvh;min-height:0!important;box-sizing:border-box;padding-top:8px!important;padding-bottom:8px!important;overflow:hidden}
+html body .x-app:has(#screen-start:not(.x-hidden)){height:100%;min-height:0!important;box-sizing:border-box;padding-top:0!important;padding-bottom:0!important;display:flex;flex-direction:column}
+html body #screen-start.x-start{flex:1 1 auto;min-height:0!important;height:100%;align-items:stretch!important}
+html body #screen-start .x-pick-main{min-height:0!important;height:100%;display:flex!important;flex-direction:column;box-sizing:border-box}
+html body #screen-start #collection{flex:1 1 auto;min-height:0;overflow-y:auto;align-content:start}
+html body #screen-start .x-panel{min-height:0;overflow-y:auto}
+html body .x-app:has(#screen-start:not(.x-hidden)) .x-foot{display:none!important}
+html body #screen-start #collection{grid-auto-rows:max-content!important}
+@media (orientation:landscape) and (max-height:780px){
+html:not(.force-port) body #screen-start #btn-start{height:112px!important;min-height:0!important}
+html:not(.force-port) body #screen-start .x-info2{height:70px!important}
+html:not(.force-port) body #screen-start .x-info2 b{font-size:28px!important;line-height:1.1!important}
+}
+html.force-port body #screen-start .x-panel{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px!important;align-items:stretch;overflow:visible}
+html.force-port body #screen-start .x-panel>.x-teamcard{grid-column:1;grid-row:1}
+html.force-port body #screen-start .x-panel>.x-badgecard{grid-column:2;grid-row:1}
+html.force-port body #screen-start .x-panel>.x-homebtn{grid-column:1;grid-row:2}
+html.force-port body #screen-start .x-panel>.x-info2{grid-column:2;grid-row:2;height:auto}
+html.force-port body #screen-start .x-panel>.x-btn.x-hidden{display:none!important}
+html.force-port body #screen-start .x-panel #btn-start{height:120px!important}
+html.force-port body #screen-start .x-slots{gap:6px!important}
+html.force-port body #screen-start .x-pick-main{flex:1 1 0;min-height:0}
+html body #screen-start .x-pick-main{gap:10px!important}
+html body #screen-start .x-pick-main>div:first-child{margin:0!important}
+html body #screen-start .x-filterbar{margin:0!important}
+html body #screen-start .x-qcount{margin:0!important}
+</style>
+</head>
   <body>
     <div class="page" id="top">
       <main class="main x-app" id="app">
