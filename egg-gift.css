@@ -1,0 +1,72 @@
+/* egg-gift.css — 미션 전부 완료 시 알 부화 연출 (보드 팔레트: 크림/브라운/오렌지) */
+#eggGift{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;overflow:hidden;
+ font-family:inherit;color:#3d3326;background:radial-gradient(120% 90% at 50% 20%,#fff9ea 0%,#ffe9c4 55%,#f6d7a6 100%)}
+#eggGift[hidden]{display:none}
+#eggGift [hidden]{display:none!important}
+#eggGift .eg-chip{white-space:nowrap}
+#eggGift .eg-rays{position:absolute;left:50%;top:50%;width:140vmax;height:140vmax;margin:-70vmax 0 0 -70vmax;
+ background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.55) 0 7deg,rgba(255,255,255,0) 7deg 22deg);
+ animation:eg-spin 18s linear infinite;opacity:.8;pointer-events:none;-webkit-mask:radial-gradient(circle,#000 0,transparent 55%);mask:radial-gradient(circle,#000 0,transparent 55%)}
+@keyframes eg-spin{to{transform:rotate(360deg)}}
+#eggGift .eg-row{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.4vmin;width:100%;padding:2vmin 4vmin;text-align:center}
+@media (orientation:landscape) and (max-height:520px){#eggGift .eg-row{flex-direction:row;gap:7vmin}}
+#eggGift .eg-panel{display:flex;flex-direction:column;align-items:center;gap:1.6vmin;max-width:520px}
+#eggGift h1{margin:0;font-size:clamp(20px,4.4vmin,34px);font-weight:900}
+#eggGift .eg-sub{margin:0;font-size:clamp(14px,2.6vmin,20px);opacity:.8}
+#eggGift .eg-chip{display:inline-block;padding:.35em 1em;border-radius:999px;background:#ff8f3f;color:#fff;border:2px solid #fff;font-weight:800;font-size:clamp(13px,2.4vmin,18px)}
+#eggGift .eg-wrap{position:relative;width:min(44vmin,60vw);aspect-ratio:1;display:grid;place-items:center;cursor:pointer;flex:0 0 auto}
+#eggGift .eg-halo{position:absolute;inset:-12%;border-radius:50%;background:radial-gradient(circle,rgba(255,217,138,.95) 0,rgba(255,217,138,0) 68%);animation:eg-pulse 2.2s ease-in-out infinite}
+@keyframes eg-pulse{50%{transform:scale(1.12);opacity:.75}}
+#eggGift .eg-egg{position:relative;width:78%;aspect-ratio:3/4;animation:eg-bob 2.4s ease-in-out infinite;filter:drop-shadow(0 2.4vmin 2vmin rgba(90,60,20,.35))}
+@keyframes eg-bob{50%{transform:translateY(-3%) rotate(-1.5deg)}}
+#eggGift .eg-half{position:absolute;inset:0;background:url(bg/egg.webp) center/contain no-repeat}
+#eggGift .eg-half.top{clip-path:polygon(0 0,100% 0,100% 52%,88% 44%,76% 56%,62% 45%,50% 57%,38% 45%,24% 56%,12% 44%,0 52%)}
+#eggGift .eg-half.bot{clip-path:polygon(0 52%,12% 44%,24% 56%,38% 45%,50% 57%,62% 45%,76% 56%,88% 44%,100% 52%,100% 100%,0 100%)}
+#eggGift .eg-cracks{position:absolute;inset:0;opacity:0;pointer-events:none}
+#eggGift .eg-cracks path{fill:none;stroke:#3d3326;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:140;stroke-dashoffset:140}
+#eggGift.shake .eg-egg{animation:eg-shake .5s ease-in-out infinite}
+#eggGift.shake.hard .eg-egg{animation:eg-shake2 .28s ease-in-out infinite}
+@keyframes eg-shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg) translateX(-2%)}75%{transform:rotate(9deg) translateX(2%)}}
+@keyframes eg-shake2{0%,100%{transform:rotate(0) scale(1.02)}25%{transform:rotate(-14deg) translateX(-3%) scale(1.04)}75%{transform:rotate(14deg) translateX(3%) scale(1.04)}}
+#eggGift.shake .eg-cracks{opacity:1}
+#eggGift.shake .eg-cracks path{animation:eg-draw 1.6s ease-out forwards}
+#eggGift.shake .eg-cracks path:nth-child(2){animation-delay:.5s}
+#eggGift.shake .eg-cracks path:nth-child(3){animation-delay:1s}
+@keyframes eg-draw{to{stroke-dashoffset:0}}
+#eggGift.hatch .eg-half.top{animation:eg-flyT 1s cubic-bezier(.2,.7,.3,1) forwards}
+#eggGift.hatch .eg-half.bot{animation:eg-flyB 1s cubic-bezier(.2,.7,.3,1) forwards}
+#eggGift.hatch .eg-egg{animation:none}
+@keyframes eg-flyT{60%{opacity:1}to{transform:translate(-40%,-70%) rotate(-42deg);opacity:0}}
+@keyframes eg-flyB{60%{opacity:1}to{transform:translate(34%,52%) rotate(28deg);opacity:0}}
+#eggGift .eg-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:9}
+#eggGift.hatch .eg-flash{animation:eg-flash 1s ease-out}
+@keyframes eg-flash{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+#eggGift .eg-btn{min-height:64px;padding:0 34px;border-radius:999px;border:3px solid #fff;background:#ff8f3f;color:#fff;
+ font-size:clamp(18px,3.4vmin,26px);font-weight:900;box-shadow:0 .8vmin 0 #d9722a,0 1.6vmin 2.4vmin rgba(120,70,20,.3);cursor:pointer;font-family:inherit}
+#eggGift .eg-btn.eg-ghost{background:#fff;color:#3d3326;border-color:#efe3c8;box-shadow:0 .6vmin 0 #e8dcc0;font-size:clamp(15px,2.6vmin,20px);min-height:52px}
+#eggGift .eg-hint{font-weight:800;animation:eg-blink 1.4s ease-in-out infinite;font-size:clamp(14px,2.6vmin,20px)}
+@keyframes eg-blink{50%{opacity:.45}}
+#eggGift .eg-art{position:relative;width:min(46vmin,56vw);aspect-ratio:1;flex:0 0 auto;display:grid;place-items:center}
+#eggGift .eg-aura{position:absolute;inset:-10%;border-radius:50%;background:radial-gradient(circle,var(--eg-glow,#ffd98a) 0,rgba(255,255,255,0) 70%);animation:eg-pulse 2.6s ease-in-out infinite}
+#eggGift .eg-art img{position:relative;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2vmin 1.6vmin rgba(60,40,10,.4));opacity:0;transform:scale(.2) translateY(12%)}
+#eggGift.reveal .eg-art img{animation:eg-pop .9s cubic-bezier(.2,1.4,.4,1) .15s forwards}
+@keyframes eg-pop{60%{transform:scale(1.14) translateY(-2%)}to{opacity:1;transform:scale(1)}}
+#eggGift .eg-pname{font-size:clamp(26px,6vmin,46px);font-weight:900;margin:0}
+#eggGift .eg-stars{font-size:clamp(30px,7vmin,52px);letter-spacing:.06em;line-height:1}
+#eggGift .eg-stars span{display:inline-block;opacity:0;transform:scale(0) rotate(-40deg)}
+#eggGift.reveal .eg-stars span.on{animation:eg-star .5s cubic-bezier(.2,1.6,.4,1) forwards;animation-delay:calc(1s + var(--i)*.28s)}
+#eggGift.reveal .eg-stars span.off{animation:eg-fade .4s forwards;animation-delay:1s}
+#eggGift .eg-stars span.off{color:#c9bda3}#eggGift .eg-stars span.on{color:#e7a100;text-shadow:0 0 .4em rgba(255,200,60,.9)}
+@keyframes eg-star{0%{opacity:0;transform:scale(0) rotate(-40deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes eg-fade{to{opacity:1;transform:none}}
+#eggGift .eg-types{display:flex;gap:8px;justify-content:center}
+#eggGift .eg-types b{padding:.2em .9em;border-radius:999px;color:#fff;font-size:clamp(14px,2.6vmin,20px);background:#999}
+#eggGift .eg-banner{padding:.4em 1.2em;border-radius:999px;font-weight:900;color:#fff;font-size:clamp(15px,2.8vmin,22px);opacity:0}
+#eggGift.reveal .eg-banner{animation:eg-fade .5s forwards;animation-delay:2.2s}
+#eggGift .eg-fade{opacity:0}#eggGift.reveal .eg-fade{animation:eg-fade .5s forwards;animation-delay:2.4s}
+#eggGift.r3{--eg-glow:#cfe9ff}#eggGift.r3 .eg-banner{background:#5aa8f0}
+#eggGift.r4{--eg-glow:#e6cbff}#eggGift.r4 .eg-banner{background:#a066e0}
+#eggGift.r5{--eg-glow:#ffe08a}#eggGift.r5 .eg-banner{background:linear-gradient(90deg,#ff8f3f,#f0508c)}
+#eggGift .eg-sparks{position:absolute;inset:-14%;pointer-events:none}
+#eggGift .eg-sparks i{position:absolute;width:2.2vmin;height:2.2vmin;background:radial-gradient(circle,#fff 0,#ffe08a 45%,transparent 70%);border-radius:50%;opacity:0;animation:eg-spark 1.8s ease-out infinite}
+@keyframes eg-spark{0%{opacity:0;transform:scale(.2)}30%{opacity:1}100%{opacity:0;transform:scale(1.6) translateY(-6vmin)}}
