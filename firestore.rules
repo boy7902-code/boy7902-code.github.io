@@ -372,7 +372,7 @@ service cloud.firestore {
       return d.keys().hasOnly(['caught', 'caughtTimes', 'caughtSrc', 'dex', 'updatedAt'])
         && d.keys().hasAll(['caught', 'caughtTimes', 'caughtSrc', 'dex', 'updatedAt'])
         && d.caught is map && d.caughtTimes is map && d.caughtSrc is map && d.dex is map
-        && d.caught.size() <= 500 && d.caughtTimes.size() <= 500 && d.caughtSrc.size() <= 500 && d.dex.size() <= 100
+        && d.caught.size() <= 1100 && d.caughtTimes.size() <= 1100 && d.caughtSrc.size() <= 1100 && d.dex.size() <= 100
         && d.caught.diff(d.caughtSrc).removedKeys().size() == 0  // 출처(caughtSrc)는 잡은 목록의 키만 가짐
         && d.updatedAt == request.time;
     }
