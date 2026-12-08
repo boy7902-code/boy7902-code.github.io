@@ -194,7 +194,7 @@
     const card = node('section', 'pe-stage-card ph-card');
     const scene = node('div', 'ph-scene');
     const backdrop = art('stage', 'ph-backdrop');
-    const badge = node('span', 'pe-badge ph-badge', '새 파트너의 첫 만남');
+    const badge = node('span', 'pe-badge ph-badge', data.badge || '새 파트너의 첫 만남');
     const rays = node('span', 'ph-rays'); rays.setAttribute('aria-hidden', 'true');
     const aura = node('span', 'ph-aura'); aura.setAttribute('aria-hidden', 'true');
     const egg = node('button', 'ph-egg'); egg.type = 'button'; egg.setAttribute('aria-label', '알 톡톡 두드리기');
@@ -224,7 +224,8 @@
       for (let k = 0; k < 6; k++) { const sp = node('i'); sp.style.setProperty('--k', String(k)); st.append(sp); }
       starEls.push(st); starRow.append(st);
     }
-    const description = node('p', 'pe-description ph-desc', `파트너 경험치 ${Math.max(0, Math.round(Number(data.xp) || 0))}P`); description.id = 'pe-description';
+    const xpTxt = data.xp == null ? '' : `파트너 경험치 ${Math.max(0, Math.round(Number(data.xp) || 0))}P`;
+    const description = node('p', 'pe-description ph-desc', xpTxt); description.id = 'pe-description';
     const actions = node('div', 'ph-actions');
     const info = node('button', 'pe-info', `${name} 정보 보기`); info.type = 'button';
     info.addEventListener('click', () => { const stage = data.to; close(); if (root.PokemonEncyclopedia) root.PokemonEncyclopedia.show(stage.id, {name: stage.name, art: ART + (stage.shiny ? 'shiny/' : '') + Number(stage.id) + '.png'}); });
@@ -296,7 +297,7 @@
         if (!ok) { starRow.hidden = true; finish(); return; }
         const id = Number(data.to.id), n = starCount(id);
         starRow.setAttribute('aria-label', `별 ${n}개`); starRow.dataset.count = String(n);
-        description.textContent = `파트너 경험치 ${Math.max(0, Math.round(Number(data.xp) || 0))}P · 전투력 ${bst(id)}`;
+        description.textContent = (xpTxt ? xpTxt + ' · ' : '') + `전투력 ${bst(id)}`;
         set('stars');
         if (reduced) { starEls.slice(0, n).forEach(s => s.classList.add('on')); finish(); return; }
         starEls.slice(0, n).forEach((s, i) => later(() => { if (!alive()) return; s.classList.add('on', 'pop'); chime([784 * Math.pow(1.1225, i * 2)], .1, .08); if (i === n - 1) later(finish, 700); }, 500 + 430 * i));
