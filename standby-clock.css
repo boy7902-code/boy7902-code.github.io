@@ -41,3 +41,5 @@
 @media(max-width:600px){#standby.clock-standby .sb-grid{grid-template-rows:minmax(0,1fr) 142px}#standby.clock-standby .sb-clock-weather{gap:12px}#standby.clock-standby .sb-clock{font-size:clamp(48px,14vw,70px)}#standby.clock-standby .sb-date{font-size:12px}#standby.clock-standby .sb-wx-now b,#standby.clock-standby .sb-wx-ico{font-size:23px}#standby.clock-standby .sb-wx-desc{font-size:12px}#standby.clock-standby .sb-prep{font-size:10px}#standby.clock-standby .sb-poke{width:90px;height:90px;margin-bottom:8px}#standby.clock-standby .sb-name{font-size:17px;padding-top:4px}}
 #standby.clock-standby .sb-stage{overflow:hidden;min-height:0!important;min-width:0!important}
 #standby.clock-standby .sb-stage img{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;min-height:0!important;min-width:0!important;object-fit:contain!important;margin:0!important;padding:0!important;transform:none!important}
+.sb-next b+b{font-size:.85em;opacity:.85;line-height:1.35}
+@media (max-height:560px){.sb-next b+b{display:none}}
