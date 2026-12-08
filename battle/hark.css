@@ -883,3 +883,12 @@ html.force-land:not(.x-rot):not(.x-short):not(.x-w):not(.x-v) body #screen-battl
 html.force-land:not(.x-rot):not(.x-short):not(.x-w):not(.x-v) body #screen-battle .x-msg{min-height:100px!important;font-size:24px!important}
 html.force-land:not(.x-rot):not(.x-short):not(.x-w):not(.x-v) body #screen-battle .x-cmd__btn,html.force-land:not(.x-rot):not(.x-short):not(.x-w):not(.x-v) body #screen-battle .x-move,html.force-land:not(.x-rot):not(.x-short):not(.x-w):not(.x-v) body #screen-battle .x-back{min-height:100px!important}
 }
+
+/* phone resume fit */
+@media (max-height:500px),(max-width:500px){
+html:not(.x-w):not(.x-v) body #screen-start .x-panel:has(#btn-resume:not(.x-hidden)){gap:4px!important}
+html:not(.x-w):not(.x-v) body #screen-start .x-panel:has(#btn-resume:not(.x-hidden)) #btn-resume{height:44px!important;min-height:44px!important;flex:0 0 44px!important}
+html:not(.x-w):not(.x-v) body #screen-start .x-panel:has(#btn-resume:not(.x-hidden)) #btn-start{flex:0 0 52px!important}
+html:not(.x-w):not(.x-v) body #screen-start .x-panel:has(#btn-resume:not(.x-hidden)) .x-slots>*{width:44px!important;height:44px!important;flex:0 0 44px}
+html:not(.x-w):not(.x-v) body #screen-start .x-panel:has(#btn-resume:not(.x-hidden)) #pick-count{padding:3px 8px!important;font-size:12px!important;line-height:1.15}
+}
