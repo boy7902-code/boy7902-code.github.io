@@ -791,3 +791,8 @@ html.x-short body #screen-start .x-mon .x-power{grid-area:power;text-align:left;
 html.x-short body #screen-start .x-slots>*{width:44px!important;height:44px!important;flex:0 0 44px}
 html.x-short body #screen-start .x-panel #btn-start{height:44px!important;min-height:44px!important}
 }
+
+@media (max-height:500px),(max-width:500px){
+html:not(.force-port):not(.x-w) body #screen-start.x-start .x-panel{width:196px!important;min-width:0!important;max-width:196px!important;flex:0 0 196px!important}
+html.x-rot:not(.force-port):not(.x-w) body #screen-start.x-start .x-panel{width:196px!important;max-width:196px!important}
+}
