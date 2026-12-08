@@ -733,3 +733,12 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
 .band img { width: 100%; height: clamp(240px, 40vw, 520px); object-fit: cover; border-radius: var(--r-xl); }
 .band figcaption { font-size: var(--size-caption); color: var(--text-secondary); padding: 10px 4px 0; }
 .is-portrait img { width: auto; max-width: 100%; height: clamp(320px, 48vw, 560px); }
+#ov-quiz{background:rgba(40,30,80,.55)!important}
+#ov-quiz .x-sheet.x-quiz{background:rgba(255,253,243,.97)!important;border:4px solid #5a3d0c;border-radius:22px;box-shadow:inset 0 0 0 3px #e9c46a,0 8px 22px rgba(0,0,0,.4);color:#2b1c05;padding:18px 20px;max-height:calc(100% - 16px);box-sizing:border-box}
+#ov-quiz .x-quiz h2{color:#5b3fc4!important;font-size:22px}
+#ov-quiz .x-sheet .x-quiz__q{color:#1f1405!important;font-size:42px;font-weight:800;line-height:1.2}
+#ov-quiz .x-quiz__opts .x-btn{background:#fff;color:#1f1405;border:3px solid #8a6a2c;font-weight:800;min-height:72px}
+#ov-quiz .x-quiz__opts .x-btn.is-right{background:#dff5e1;border-color:#3fa55a}
+#ov-quiz .x-quiz__opts .x-btn.is-wrong{background:#fde2e2;border-color:#d94545}
+@media (max-width:600px){#ov-quiz .x-sheet .x-quiz__q{font-size:32px}#ov-quiz .x-quiz__opts .x-btn{font-size:28px!important}}
+html.x-short #ov-quiz .x-sheet .x-quiz__q{font-size:32px}
