@@ -237,7 +237,7 @@ html body #choreList .chore.special-mission-card.secret-sealed .mission-egg{opac
 
 /* 비밀 미션 카드 제자리 플립 (2026-12-09) */
 html body #choreList{perspective:1400px}
-html body #choreList .chore.secret-flipping{transition:transform .95s cubic-bezier(.25,.8,.3,1.08)!important;transform:rotateY(180deg)!important;transform-style:preserve-3d!important;backface-visibility:hidden!important;-webkit-backface-visibility:hidden!important}
+html body #choreList .chore.secret-flipping{transition:transform .95s cubic-bezier(.25,.8,.3,1.08)!important;transform:rotateY(180deg)!important;transform-style:preserve-3d!important;backface-visibility:hidden!important;-webkit-backface-visibility:hidden!important;overflow:visible!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;contain:none!important}
 html body #choreList .chore .secret-flip-back{position:absolute;inset:0;border-radius:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;padding:10px;background:linear-gradient(165deg,#ffedd2,#ffdcb0 52%,#ffcf96);transform:rotateY(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden;z-index:30;pointer-events:none}
 html body #choreList .chore .secret-flip-back img{width:54%;max-height:48%;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(61,51,38,.28))}
 html body #choreList .chore .secret-flip-back .sfb-name{font-weight:800;color:#3d3326;font-size:1.02rem;line-height:1.15;text-align:center}
