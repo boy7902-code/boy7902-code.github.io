@@ -907,3 +907,11 @@ html:not(.x-w):not(.x-v) body #screen-start .x-mon{min-width:0!important;overflo
 html:not(.x-w):not(.x-v) body #screen-start .x-mon__name,html:not(.x-w):not(.x-v) body #screen-start .x-mon .x-power{max-width:100%;overflow-wrap:anywhere;word-break:keep-all;text-align:center}
 html:not(.x-w):not(.x-v) body #screen-start .x-mon .x-stars{max-width:100%}
 }
+
+/* tablet search wrap */
+@media (min-width:501px) and (max-width:1200px) and (min-height:501px){
+html:not(.x-w):not(.x-v) body #screen-start .x-filterbar{flex-wrap:wrap!important}
+html:not(.x-w):not(.x-v) body #screen-start .x-filterbar .x-search{flex:1 1 100%!important;width:100%!important;max-width:none!important;min-width:0}
+html:not(.x-w):not(.x-v) body #screen-start .x-filterbar .x-filters{flex:1 1 100%;width:100%!important;display:flex!important;gap:8px}
+html:not(.x-w):not(.x-v) body #screen-start .x-filterbar .x-filters select{flex:1 1 0;min-width:0}
+}
