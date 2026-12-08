@@ -204,3 +204,28 @@ html body.dashboard-refresh.selected-phone .selected-top>#cardOverview#cardOverv
 html body.dashboard-refresh.selected-phone #cardSchool .card-head>div:not(.card-tools):not(.card-ico){flex-wrap:wrap!important;white-space:normal!important;row-gap:0!important}
 html body.dashboard-refresh.selected-phone #cardSchool .card-title{white-space:nowrap!important}
 }
+
+/* 20261208: type backgrounds = user illustrations (poison keeps the old art); unopened egg = nest background + illustrated egg, same for every type */
+html body .tbg-normal{--tbg:url(bg/normal.webp)}
+html body .tbg-fire{--tbg:url(bg/fire.webp)}
+html body .tbg-water{--tbg:url(bg/water.webp)}
+html body .tbg-electric{--tbg:url(bg/electric.webp)}
+html body .tbg-grass{--tbg:url(bg/grass.webp)}
+html body .tbg-ice{--tbg:url(bg/ice.webp)}
+html body .tbg-fighting{--tbg:url(bg/fighting.webp)}
+html body .tbg-ground{--tbg:url(bg/ground.webp)}
+html body .tbg-flying{--tbg:url(bg/flying.webp)}
+html body .tbg-psychic{--tbg:url(bg/psychic.webp)}
+html body .tbg-bug{--tbg:url(bg/bug.webp)}
+html body .tbg-rock{--tbg:url(bg/rock.webp)}
+html body .tbg-ghost{--tbg:url(bg/ghost.webp)}
+html body .tbg-dragon{--tbg:url(bg/dragon.webp)}
+html body .tbg-dark{--tbg:url(bg/dark.webp)}
+html body .tbg-steel{--tbg:url(bg/steel.webp)}
+html body .tbg-fairy{--tbg:url(bg/fairy.webp)}
+html body #choreList .chore:has(.mission-art.mission-egg){--tbg:url(bg/nest.webp)!important}
+html body.dashboard-refresh #choreList .chore.secret-mission-card .mission-art.mission-egg.egg-svg{position:absolute!important;left:50%!important;top:30px!important;right:auto!important;bottom:auto!important;width:84px!important;height:106px!important;min-height:0!important;max-height:none!important;max-width:none!important;margin:0 0 0 -42px!important;transform:none!important;background:url(bg/egg.webp) center/contain no-repeat;filter:drop-shadow(0 6px 7px rgba(40,30,10,.38))}
+html body #choreList .chore .mission-art.mission-egg.egg-svg>svg{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;margin:0!important;overflow:visible}
+html body .mission-egg svg path[fill="#f7efff"]{fill:none!important;stroke:none!important}
+html body .mission-egg svg ellipse{display:none!important}
+html body .mission-egg svg [stroke="#5b2a96"]{stroke:#6b4a1c}
