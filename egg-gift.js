@@ -3,12 +3,94 @@
    7일 연속 전부 완료면 4성 이상 확정(4성30:5성10).
    저장: 뽑힌 포켓몬은 기존 도감 동기화 경로(fe.pokemon.caught/caughtSrc, dex-sync)로
    올라가 폰·태블릿이 공유한다. 같은 날 중복 지급은 caughtSrc의 "egg@날짜" 표시와
-   기기 안 기록으로 막는다. 새 Firestore 필드/규칙은 쓰지 않는다. */
+   기기 안 기록으로 막는다. 새 Firestore 필드/규칙은 쓰지 않는다.
+   연출(2026-12-09 v2): 알 도착·부화 화면은 pokemon-evolution-effect.js의
+   showHatch(hatch/ 그림)를 그대로 쓴다. 도감 저장은 연출을 여는 순간 확정한다
+   (연출을 닫아도 포켓몬은 도감에 남는다). */
 (function () {
   'use strict';
   var LS_KEY = 'family-dashboard:egg-gift';
-  var IMG = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/';
-  var TC = { '노말': '#a8a77a', '불꽃': '#ee8130', '물': '#6390f0', '전기': '#e7b800', '풀': '#4fb34f', '얼음': '#74cec0', '격투': '#c22e28', '독': '#a33ea1', '땅': '#c9a24a', '비행': '#8f9be8', '에스퍼': '#f95587', '벌레': '#a6b91a', '바위': '#b6a136', '고스트': '#735797', '드래곤': '#6f35fc', '악': '#705746', '강철': '#8a8aa8', '페어리': '#e87aa8' };
+
+  /* ───── 일회성 정리(2026-12-09): 테스트 항목과 잘못 들어온 뮤츠를 기기 로컬에서 지운다.
+     - src가 "test@"로 시작하는 항목: 동기화 실측 때 넣은 테스트 포켓몬.
+     - id 150(뮤츠)이고 src가 정확히 "battle@2026-12-07": 사용자가 제거를 지시한 항목.
+     이후 정상 경로로 다시 잡힌 포켓몬은 출처·날짜가 달라 지워지지 않는다.
+     원격(Firestore) 정리는 부모 세션에서 따로 한다(아이 기기는 규칙상 삭제 불가). */
+  function scrubPokemon(p) {
+    if (!p || !p.caught) return false;
+    var ch = false;
+    Object.keys(p.caught).forEach(function (k) {
+      var src = p.caughtSrc && p.caughtSrc[k];
+      var bad = (typeof src === 'string' && src.indexOf('test@') === 0) ||
+                (String(k) === '150' && src === 'battle@2026-12-07');
+      if (bad) {
+        delete p.caught[k];
+        if (p.caughtTimes) delete p.caughtTimes[k];
+        if (p.caughtSrc) delete p.caughtSrc[k];
+        ch = true;
+      }
+    });
+    return ch;
+  }
+  function scrubLocal() {
+    var changed = false;
+    try {
+      var st = window.FamilyDashboard && window.FamilyDashboard.state;
+      if (scrubPokemon(st && st.pokemon)) {
+        changed = true;
+        if (window.FamilyDashboard.refreshSaveLocal) window.FamilyDashboard.refreshSaveLocal();
+      }
+    } catch (e) {}
+    try {
+      var raw = localStorage.getItem('family-dashboard:v1');
+      if (raw) {
+        var s = JSON.parse(raw);
+        if (s && s.pokemon && scrubPokemon(s.pokemon)) {
+          localStorage.setItem('family-dashboard:v1', JSON.stringify(s));
+          changed = true;
+        }
+      }
+    } catch (e) {}
+    try {
+      /* 놀이방은 도감에서 파생된 캐시: 도감에 없는 150/133만 지운다
+         (나중에 다시 잡히면 도감에 있으므로 여기서도 살아난다) */
+      var have = {};
+      try {
+        var snap = window.FamilyDexSync && window.FamilyDexSync.snapshot ? window.FamilyDexSync.snapshot() : null;
+        if (snap && snap.caught) have = snap.caught;
+      } catch (e2) {}
+      var a = JSON.parse(localStorage.getItem('family-dashboard:playroom') || '[]') || [];
+      if (Array.isArray(a)) {
+        var keep = a.filter(function (x) {
+          var id = String(x && typeof x === 'object' && x.id != null ? x.id : x);
+          if (id !== '150' && id !== '133') return true;
+          return !!have[id];
+        });
+        if (keep.length !== a.length) {
+          localStorage.setItem('family-dashboard:playroom', JSON.stringify(keep));
+          changed = true;
+        }
+      }
+    } catch (e) {}
+    try {
+      var bc = JSON.parse(localStorage.getItem('battle:caught') || '{}') || {};
+      var bcCh = false;
+      if (bc['150'] === '2026-12-07') { delete bc['150']; bcCh = true; }
+      if (bc['133']) { delete bc['133']; bcCh = true; }
+      if (bcCh) { localStorage.setItem('battle:caught', JSON.stringify(bc)); changed = true; }
+    } catch (e) {}
+    return changed;
+  }
+  /* 동기화가 되살린 항목도 잡도록 열고 나서 10분간 5초 간격으로 돌린다 */
+  var scrubTimer = null, scrubUntil = 0;
+  function scrubBoot() {
+    scrubLocal();
+    scrubUntil = Date.now() + 10 * 60 * 1000;
+    if (!scrubTimer) scrubTimer = setInterval(function () {
+      scrubLocal();
+      if (Date.now() > scrubUntil) { clearInterval(scrubTimer); scrubTimer = null; }
+    }, 5000);
+  }
 
   function today() {
     var d = (window.FamilyBoardClock && window.FamilyBoardClock.now) ? window.FamilyBoardClock.now() : new Date();
@@ -127,90 +209,22 @@
     return false;
   }
 
-  /* ─────────────── 화면 ─────────────── */
-  var ov = null, grant = null, busy = false;
-  function build() {
-    ov = document.createElement('div');
-    ov.id = 'eggGift'; ov.hidden = true;
-    ov.innerHTML =
-      '<div class="eg-rays"></div><div class="eg-flash"></div>' +
-      '<div class="eg-row" id="egGiftRow">' +
-      ' <div class="eg-panel" id="egGiftPanel">' +
-      '  <span class="eg-chip" id="egChip" hidden>7일 연속 달성! 4성 이상 확정</span>' +
-      '  <h1>오늘 미션 완료! 알이 도착했어요</h1>' +
-      '  <p class="eg-sub">알을 눌러서 열어봐요</p>' +
-      '  <span class="eg-hint" id="egHint">알을 톡 눌러요</span>' +
-      ' </div>' +
-      ' <div class="eg-wrap" id="egWrap"><div class="eg-halo"></div>' +
-      '  <div class="eg-egg"><div class="eg-half bot"></div><div class="eg-half top"></div>' +
-      '  <svg class="eg-cracks" viewBox="0 0 100 133" preserveAspectRatio="none"><path d="M50 18 L45 36 L55 48 L46 64"/><path d="M30 52 L40 60 L35 76 L47 86"/><path d="M72 46 L62 58 L68 72 L56 84"/></svg></div></div>' +
-      '</div>' +
-      '<div class="eg-row" id="egRevRow" hidden>' +
-      ' <div class="eg-art"><div class="eg-aura"></div><img id="egImg" alt=""><div class="eg-sparks" id="egSparks"></div></div>' +
-      ' <div class="eg-panel">' +
-      '  <div class="eg-banner" id="egBanner"></div>' +
-      '  <h2 class="eg-pname" id="egName"></h2>' +
-      '  <div class="eg-types" id="egTypes"></div>' +
-      '  <div class="eg-stars" id="egStars"></div>' +
-      '  <div class="eg-sub eg-fade" id="egPower"></div>' +
-      '  <div class="eg-fade" style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">' +
-      '   <button class="eg-btn" id="egOk">도감에 넣기</button>' +
-      '  </div>' +
-      ' </div>' +
-      '</div>' +
-      '<button class="eg-btn eg-ghost" id="egLater" style="position:absolute;right:14px;bottom:14px;z-index:5">나중에 열기</button>';
-    document.body.appendChild(ov);
-    ov.querySelector('#egWrap').addEventListener('click', hatch);
-    ov.querySelector('#egHint').addEventListener('click', hatch);
-    ov.querySelector('#egOk').addEventListener('click', close);
-    ov.querySelector('#egLater').addEventListener('click', function () { ov.hidden = true; });
-  }
+  /* ─────────────── 화면: hatch/ 그림 부화 연출(showHatch)로 연결 ─────────────── */
   function show(g) {
-    grant = g; busy = false;
-    if (!ov) build();
-    ov.hidden = false; ov.className = g.star ? 'r' + g.star : '';
-    ov.querySelector('#egGiftRow').hidden = false;
-    ov.querySelector('#egRevRow').hidden = true;
-    ov.querySelector('#egChip').hidden = !g.guaranteed;
-    ov.querySelector('#egLater').style.display = '';
-  }
-  function hatch() {
-    if (busy || !grant) return; busy = true;
-    ov.querySelector('#egHint').style.visibility = 'hidden';
-    ov.querySelector('#egLater').style.display = 'none';
-    ov.classList.add('shake');
-    setTimeout(function () { ov.classList.add('hard'); }, 900);
-    setTimeout(function () { ov.classList.remove('shake', 'hard'); ov.classList.add('hatch'); }, 1900);
-    setTimeout(reveal, 2650);
-  }
-  function reveal() {
-    var sp = (window.PokemonEncyclopediaData.species || {})[String(grant.id)] || {};
-    var st = starsOf(grant.id);
-    ov.querySelector('#egGiftRow').hidden = true;
-    var rr = ov.querySelector('#egRevRow'); rr.hidden = false;
-    ov.querySelector('#egImg').src = IMG + grant.id + '.png';
-    ov.querySelector('#egName').textContent = sp.name || ('No.' + grant.id);
-    ov.querySelector('#egTypes').innerHTML = (sp.types || []).map(function (t) { return '<b style="background:' + (TC[t] || '#999') + '">' + t + '</b>'; }).join('');
-    ov.querySelector('#egStars').innerHTML = [0, 1, 2, 3, 4].map(function (i) {
-      return '<span class="' + (i < grant.star ? 'on' : 'off') + '" style="--i:' + i + '">' + (i < grant.star ? '★' : '☆') + '</span>';
-    }).join('');
-    ov.querySelector('#egBanner').textContent = grant.star === 5 ? '5성! 전설급 포켓몬이 나왔어요' : grant.star === 4 ? '4성! 멋진 포켓몬이 나왔어요' : '3성 포켓몬이 나왔어요';
-    ov.querySelector('#egPower').textContent = '전투력 ' + st.t + (grant.guaranteed ? ' · 연속 달성 보너스' : '');
-    var sk = ov.querySelector('#egSparks'); sk.innerHTML = '';
-    for (var i = 0; i < 14; i++) {
-      var e = document.createElement('i');
-      e.style.left = (Math.random() * 90 + 2) + '%'; e.style.top = (Math.random() * 90 + 2) + '%';
-      e.style.animationDelay = (Math.random() * 1.8) + 's'; sk.appendChild(e);
-    }
-    ov.classList.remove('hatch'); ov.classList.add('reveal');
-    /* 열어본 것으로 표시하고 도감에 저장 */
+    /* 도감 저장은 연출을 여는 순간 확정한다(연출을 닫아도 도감에는 남는다) */
     var r = rec(); r.grants = r.grants || {};
     if (r.grants[today()]) { r.grants[today()].opened = true; saveRec(r); }
-    commitCaught(grant.id);
-  }
-  function close() {
-    ov.hidden = true; ov.classList.remove('reveal');
-    ov.querySelector('#egHint').style.visibility = '';
+    commitCaught(g.id);
+    var sp = (window.PokemonEncyclopediaData.species || {})[String(g.id)] || {};
+    var badge = g.guaranteed ? '7일 연속 달성! 4성 이상 확정' : '오늘 미션 전부 완료!';
+    if (window.PokemonEvolutionEffect && window.PokemonEvolutionEffect.show) {
+      window.PokemonEvolutionEffect.show({
+        hatch: true,
+        from: { egg: true },
+        to: { id: g.id, name: sp.name || ('No.' + g.id) },
+        badge: badge
+      });
+    }
   }
 
   /* ─────────────── 지급 감지: #choreList 의 카드가 모두 완료 ─────────────── */
@@ -267,10 +281,11 @@
   }
   function boot() {
     if (!document.body) return setTimeout(boot, 300);
+    scrubBoot();
     watch();
     setTimeout(reopenPending, 2500);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
-  window.FamilyEggGift = { check: check, today: today, grantedToday: grantedToday };
+  window.FamilyEggGift = { check: check, today: today, grantedToday: grantedToday, scrub: scrubLocal };
 })();
