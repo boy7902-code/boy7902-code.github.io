@@ -32,3 +32,12 @@
 @media(min-width:768px){.mission-card-timebar .timebar-bonus-time{font-size:16px;line-height:20px}}
 
 #choreList>.chore.has-timebar .chore-main{overflow:visible!important}
+
+/* 2026-12-09 태블릿 겹침 수정: 제목·메타 위에 겹치던 타임바를 그림 아래쪽 띠로 옮긴다
+   (카드·글자 크기는 그대로, ≥1024px 가로 화면에만 적용) */
+@media(min-width:1024px) and (orientation:landscape){
+ #choreList>.chore.has-timebar .chore-main{padding-bottom:0!important}
+ #choreList>.chore.has-timebar .mission-card-timebar{position:absolute;left:10px;right:10px;top:116px;bottom:auto;width:auto;margin:0;padding:4px 6px;background:rgba(255,253,246,.88);border-radius:10px}
+ #choreList>.chore.has-timebar .mission-card-timebar .timebar-tier{display:none!important}
+ #choreList>.chore.has-timebar .mission-card-timebar .timebar-track{margin:3px 0 0}
+}
