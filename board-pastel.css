@@ -188,3 +188,19 @@ html body #standby.clock-standby{background:linear-gradient(rgba(22,26,48,.5),rg
 html body.dashboard-refresh.reference-home-ready.family-information-open .app{display:flex!important;flex-direction:column!important}
 html body.dashboard-refresh.reference-home-ready.family-information-open #mainGrid{flex:1 1 0!important;height:auto!important;min-height:0!important;padding-bottom:8px!important;box-sizing:border-box!important}
 html body.dashboard-refresh.reference-home-ready.family-information-open #mainGrid #familyInformation#familyInformation,html body.dashboard-refresh.reference-home-ready.family-information-open #mainGrid #cardSchedule#cardSchedule{height:100%!important;max-height:100%!important}
+
+/* 폰(좁은 화면): 날씨/급식 카드는 내용만큼 늘어나게 (고정 높이 때문에 겹침 방지) */
+@media (max-width:767px){
+html body.dashboard-refresh.selected-phone .app header.topbar.topbar{height:auto!important;min-height:0!important;max-height:none!important;flex:0 0 auto!important}
+html body.dashboard-refresh.selected-phone.reference-home-ready .app header.topbar .top-actions.top-actions{height:auto!important}
+html body.dashboard-refresh.selected-phone .app header.topbar .selected-top,html body.dashboard-refresh.selected-phone.reference-home-ready .app header.topbar .selected-top{height:auto!important;min-height:0!important;max-height:none!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:none!important;overflow:visible!important}
+html body.dashboard-refresh.selected-phone .selected-top>#cardOverview#cardOverview,html body.dashboard-refresh.selected-phone .selected-top>#cardSchool#cardSchool{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}
+}
+@media (max-width:767px){
+html body.dashboard-refresh.selected-phone #cardOverview .outfit-item *{word-break:keep-all!important}
+}
+@media (max-width:767px){
+html body.dashboard-refresh.selected-phone .selected-top>#cardOverview#cardOverview,html body.dashboard-refresh.selected-phone .selected-top>#cardSchool#cardSchool{background:rgba(255,250,240,.82)!important;border:1px solid rgba(239,227,200,.9)!important;border-radius:22px!important;padding:12px 14px!important}
+html body.dashboard-refresh.selected-phone #cardSchool .card-head>div:not(.card-tools):not(.card-ico){flex-wrap:wrap!important;white-space:normal!important;row-gap:0!important}
+html body.dashboard-refresh.selected-phone #cardSchool .card-title{white-space:nowrap!important}
+}
