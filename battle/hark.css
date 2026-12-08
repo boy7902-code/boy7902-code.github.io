@@ -892,3 +892,10 @@ html:not(.x-w):not(.x-v) body #screen-start .x-panel:has(#btn-resume:not(.x-hidd
 html:not(.x-w):not(.x-v) body #screen-start .x-panel:has(#btn-resume:not(.x-hidden)) .x-slots>*{width:44px!important;height:44px!important;flex:0 0 44px}
 html:not(.x-w):not(.x-v) body #screen-start .x-panel:has(#btn-resume:not(.x-hidden)) #pick-count{padding:3px 8px!important;font-size:12px!important;line-height:1.15}
 }
+
+/* phone start map label */
+@media (max-height:500px),(max-width:500px){
+html:not(.x-w):not(.x-v) body #screen-start .x-panel #btn-start{align-items:center!important;justify-content:center!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis;font-size:0!important;padding:0 6px!important}
+html:not(.x-w):not(.x-v) body #screen-start .x-panel #btn-start::after{content:'지도 보기 ▶';font-size:16px;font-weight:900;line-height:1;color:#fff;text-shadow:0 1px 3px rgba(40,30,15,.95),0 0 3px rgba(40,30,15,.95)}
+html:not(.x-w):not(.x-v) body #screen-start #btn-parent-adv{height:48px!important;min-height:48px!important;font-size:16px!important;padding:0 14px!important}
+}
