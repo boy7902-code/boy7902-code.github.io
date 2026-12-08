@@ -873,3 +873,13 @@ html.force-land:not(.x-rot):not(.x-short):not(.x-w):not(.x-v) body #screen-battl
 html.force-land:not(.x-rot):not(.x-short):not(.x-w):not(.x-v) body #screen-battle .x-msg{min-height:64px!important;font-size:20px!important}
 html.force-land:not(.x-rot):not(.x-short):not(.x-w):not(.x-v) body #screen-battle .x-cmd__btn,html.force-land:not(.x-rot):not(.x-short):not(.x-w):not(.x-v) body #screen-battle .x-move,html.force-land:not(.x-rot):not(.x-short):not(.x-w):not(.x-v) body #screen-battle .x-back{min-height:64px!important}
 }
+
+/* tablet battle mid2 */
+@media (min-width:501px) and (min-height:501px){
+html.force-land:not(.x-rot):not(.x-short):not(.x-w):not(.x-v) body #screen-battle .x-field{height:clamp(400px,70dvh,600px)!important}
+html.force-land:not(.x-rot):not(.x-short):not(.x-w):not(.x-v) body #screen-battle .x-controls{grid-template-columns:minmax(0,1fr) auto!important;gap:8px!important;min-height:0!important;align-items:stretch!important}
+html.force-land:not(.x-rot):not(.x-short):not(.x-w):not(.x-v) body #screen-battle .x-tools{display:grid!important;grid-template-columns:repeat(2,150px)!important;grid-auto-rows:78px!important;gap:6px!important;flex-direction:row!important}
+html.force-land:not(.x-rot):not(.x-short):not(.x-w):not(.x-v) body #screen-battle .x-tools .x-btn{width:auto!important;min-height:78px!important;height:78px!important;font-size:17px!important;padding:0 6px!important;line-height:1.15!important}
+html.force-land:not(.x-rot):not(.x-short):not(.x-w):not(.x-v) body #screen-battle .x-msg{min-height:100px!important;font-size:24px!important}
+html.force-land:not(.x-rot):not(.x-short):not(.x-w):not(.x-v) body #screen-battle .x-cmd__btn,html.force-land:not(.x-rot):not(.x-short):not(.x-w):not(.x-v) body #screen-battle .x-move,html.force-land:not(.x-rot):not(.x-short):not(.x-w):not(.x-v) body #screen-battle .x-back{min-height:100px!important}
+}
