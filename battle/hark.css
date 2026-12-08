@@ -899,3 +899,11 @@ html:not(.x-w):not(.x-v) body #screen-start .x-panel #btn-start{align-items:cent
 html:not(.x-w):not(.x-v) body #screen-start .x-panel #btn-start::after{content:'지도 보기 ▶';font-size:16px;font-weight:900;line-height:1;color:#fff;text-shadow:0 1px 3px rgba(40,30,15,.95),0 0 3px rgba(40,30,15,.95)}
 html:not(.x-w):not(.x-v) body #screen-start #btn-parent-adv{height:48px!important;min-height:48px!important;font-size:16px!important;padding:0 14px!important}
 }
+
+/* tablet dex columns */
+@media (min-width:501px) and (min-height:501px){
+html:not(.x-w):not(.x-v) body #screen-start #collection,html:not(.x-w):not(.x-v) body #screen-start .x-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))!important}
+html:not(.x-w):not(.x-v) body #screen-start .x-mon{min-width:0!important;overflow:hidden}
+html:not(.x-w):not(.x-v) body #screen-start .x-mon__name,html:not(.x-w):not(.x-v) body #screen-start .x-mon .x-power{max-width:100%;overflow-wrap:anywhere;word-break:keep-all;text-align:center}
+html:not(.x-w):not(.x-v) body #screen-start .x-mon .x-stars{max-width:100%}
+}
