@@ -846,3 +846,20 @@ html.x-short:not(.x-w):not(.x-v) body #screen-start .x-slots>*{width:44px!import
 html.x-short:not(.x-w):not(.x-v) body #screen-start .x-panel #btn-start{height:44px!important;min-height:44px!important}
 
 }
+
+/* tablet landscape big map */
+@media (min-width:501px) and (min-height:501px){
+html:not(.x-rot):not(.x-w):not(.x-v) body #screen-start .x-panel{width:560px!important;max-width:560px!important;flex:0 0 560px!important;display:flex!important;flex-direction:column!important;gap:8px!important;padding:10px!important}
+html:not(.x-rot):not(.x-w):not(.x-v) body #screen-start .x-teamcard{flex:1 1 auto!important;min-height:0;display:flex!important;flex-direction:column!important;gap:8px!important;padding:0!important}
+html:not(.x-rot):not(.x-w):not(.x-v) body #screen-start #btn-start{flex:1 1 auto!important;height:auto!important;min-height:300px!important;font-size:22px!important}
+html:not(.x-rot):not(.x-w):not(.x-v) body #screen-start .x-badgecard{height:48px!important;min-height:48px!important;padding:0 12px!important;display:flex!important;align-items:center;justify-content:center}
+html:not(.x-rot):not(.x-w):not(.x-v) body #screen-start .x-badgecard .x-bdgrid{display:none!important}
+html:not(.x-rot):not(.x-w):not(.x-v) body #screen-start .x-badgecard h2{font-size:17px!important;margin:0!important}
+html:not(.x-rot):not(.x-w):not(.x-v) body #screen-start .x-panel .x-homebtn{height:48px!important;min-height:48px!important}
+html:not(.x-rot):not(.x-w):not(.x-v) body #screen-start .x-info2{display:flex!important;flex-direction:row!important;gap:8px!important}
+html:not(.x-rot):not(.x-w):not(.x-v) body #screen-start .x-info2>div{flex:1;display:flex!important;justify-content:space-between;align-items:center;padding:4px 10px!important;height:auto!important;min-height:0!important;font-size:14px!important}
+html:not(.x-rot):not(.x-w):not(.x-v) body #screen-start .x-info2 b{font-size:18px!important}
+html:not(.x-rot):not(.x-w):not(.x-v) body #screen-start .x-panel{align-self:stretch!important;height:auto!important;justify-content:flex-start}
+html:not(.x-rot):not(.x-w):not(.x-v) body #screen-start .x-teamcard{flex:1 1 0!important}
+html:not(.x-rot):not(.x-w):not(.x-v) body #screen-start #btn-start{background-size:cover!important;background-position:center!important}
+}
