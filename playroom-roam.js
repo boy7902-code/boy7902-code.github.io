@@ -1,0 +1,37 @@
+(()=>{"use strict";
+const css=`
+.play-deco #tabPlayYard{position:absolute!important;left:0;right:0;top:0;bottom:0;height:auto!important;pointer-events:none}
+.play-deco #tabPlayYard .dp-mon{pointer-events:auto;left:0!important;top:0;bottom:auto!important;margin-left:0!important;animation:none!important;transform-origin:50% 100%;will-change:transform}
+.play-deco #tabPlayYard .dp-mon:first-child .dp-bubble,.play-deco #tabPlayYard .dp-mon:last-child .dp-bubble{left:50%!important;right:auto!important;transform:translate(-50%,6px) scale(.86)}
+.play-deco #tabPlayYard .dp-mon.jump .dp-bubble{transform:translate(-50%,-2px) scale(1)!important}
+@media (prefers-reduced-motion:reduce){.play-deco #tabPlayYard .dp-mon{transition:none!important}}`;
+const st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
+const R=(a,b)=>a+Math.random()*(b-a);
+const mons=new Map();
+function area(y){const W=y.clientWidth,H=y.clientHeight;return{W,H,top:H*.5}}
+function place(m){const y=m.el.parentElement,A=area(y),w=m.el.offsetWidth,h=m.el.offsetHeight||w;
+  const s=.62+.4*Math.max(0,Math.min(1,m.fy));
+  const px=m.fx*Math.max(0,A.W-w*s)+ (w*(1-s))/2*0;
+  const py=A.top+m.fy*(A.H-A.top-h*s)-h*(1-s)*0;
+  m.el.style.zIndex=String(2+Math.round(m.fy*100));
+  m.el.style.transform=`translate(${px.toFixed(1)}px,${py.toFixed(1)}px) scale(${s.toFixed(3)})`;
+  return{px,py}}
+function pick(m){const others=[...mons.values()].filter(o=>o!==m);let best=null,bd=-1;
+  for(let i=0;i<14;i++){const c={fx:R(0,1),fy:R(0,1)};const d=Math.min(...others.map(o=>Math.hypot((o.fx-c.fx)*4,(o.fy-c.fy)*2.5)),9);if(d>bd){bd=d;best=c}}return best}
+function step(m){if(!m.el.isConnected){mons.delete(m.el);return}
+  if(m.hold){m.t=setTimeout(()=>step(m),800);return}
+  if(Math.random()<.3){m.t=setTimeout(()=>step(m),R(1500,4000));return}
+  const c=pick(m),y=m.el.parentElement,A=area(y);
+  const dist=Math.hypot((c.fx-m.fx)*A.W,(c.fy-m.fy)*(A.H-A.top)),dur=Math.max(2,dist/Math.max(30,A.W*.06));
+  m.el.style.transition=`transform ${dur.toFixed(2)}s linear`;m.fx=c.fx;m.fy=c.fy;place(m);
+  m.t=setTimeout(()=>step(m),dur*1000+R(300,2500))}
+function adopt(el){if(mons.has(el))return;const m={el,fx:R(0,1),fy:R(.1,1),hold:false};mons.set(el,m);
+  el.style.transition="none";place(m);
+  const frz=()=>{const t=getComputedStyle(el).transform;el.style.transition="none";el.style.transform=t;m.hold=true;clearTimeout(m.hold2);m.hold2=setTimeout(()=>{m.hold=false;},2600)};
+  el.addEventListener("pointerdown",frz);
+  setTimeout(()=>step(m),R(300,2500))}
+function scan(){document.querySelectorAll(".play-deco #tabPlayYard .dp-mon").forEach(adopt)}
+new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});
+addEventListener("resize",()=>mons.forEach(m=>{m.el.style.transition="none";place(m)}));
+scan();
+})();
