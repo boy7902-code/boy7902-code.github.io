@@ -4604,8 +4604,8 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
           await playMove(attSpr, defSpr, move, isPlayer);
 
           var r = calcDamage(move, att, def, critRate, isPlayer ? tapMul * quizMul : 1);
-          // 퀴즈를 틀리면 이번 공격 데미지가 절반(최소 1)
-          if (isPlayer && quizWrong && r.mult > 0) r.dmg = Math.max(1, Math.floor(r.dmg * 0.5));
+          // 퀴즈를 틀리면 이번 공격 데미지 ×0.8 (정답 ×1.2와 대칭, 내림, 최소 1)
+          if (isPlayer && quizWrong && r.mult > 0) r.dmg = Math.max(1, Math.floor(r.dmg * 0.8));
           if (r.mult === 0) {
             await say("효과가 없는 것 같다…", { wait: 800 });
             return false;
