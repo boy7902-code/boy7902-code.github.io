@@ -279,3 +279,9 @@ html body .char-stage .poke-img{transform:translateY(22px) scale(1.6)!important}
 @media (orientation:landscape) and (min-width:1200px){
 html body .partner-art-summary .char-nameline{margin-bottom:44px!important}
 }
+
+/* 알림판 버튼: 글자가 오른쪽 끝에 붙어 잘리던 것 (태블릿 가로) */
+@media (orientation:landscape) and (min-width:1024px){
+html body .top-actions .sb-entry{padding:8px 6px!important;gap:2px!important;justify-content:center!important;white-space:nowrap!important}
+html body .top-actions .sb-entry .sb-entry-label{font-size:15px!important}
+}
