@@ -261,3 +261,17 @@ html body.dashboard-refresh.selected-dashboard #cardChores #choreList#choreList>
 html body.dashboard-refresh.selected-dashboard #cardChores #choreList#choreList>.chore .chore-main .days-chip,html body.dashboard-refresh.selected-dashboard #cardChores #choreList#choreList>.chore .chore-main .due-chip{font-size:11px!important}
 html body.dashboard-refresh.selected-dashboard #cardChores #choreList#choreList>.chore:has(.due-chip) .chore-main{margin-top:120px!important}
 }
+
+/* 태블릿 가로: 하단 탭 버튼을 성장 리포트 아래로, 화면 아래까지 확장 */
+@media (orientation:landscape) and (min-width:1024px){
+html body #appTabs#appTabs{position:absolute!important;left:418px!important;top:calc(100vh - 74px)!important;bottom:auto!important;width:374px!important;margin:0!important;padding:0!important;gap:5px!important;justify-content:space-between!important;z-index:30!important;height:48px!important;background:transparent!important}
+html body #appTabs#appTabs>button{flex:1 1 0!important;min-width:0!important;padding:0 2px!important;font-size:12.5px!important;height:48px!important;white-space:nowrap!important}
+html body .app{padding-bottom:16px!important}
+html body .app-version{bottom:2px!important;top:auto!important}
+html body #mainGrid{height:calc(100vh - 216px)!important;max-height:calc(100vh - 216px)!important}
+html body .selected-lower{padding-top:10px!important}
+html body.dashboard-refresh.selected-dashboard #cardChores #choreList#choreList>.chore img.mission-art{top:30px!important}
+html body.dashboard-refresh.selected-dashboard #cardChores #choreList#choreList>.chore .chore-main{margin-top:150px!important}
+html body.dashboard-refresh.selected-dashboard #cardChores #choreList#choreList>.chore:has(.due-chip) .chore-main{margin-top:130px!important}
+html body .char-stage .poke-img{transform:translateY(22px) scale(1.6)!important}
+}
