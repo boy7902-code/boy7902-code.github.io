@@ -251,3 +251,6 @@ html body.dashboard-refresh.selected-dashboard #cardChores #choreList#choreList>
 @media (orientation:landscape) and (min-width:1024px){
 html body.dashboard-refresh.selected-dashboard #cardChores #choreList#choreList>.chore .chore-main{margin-top:134px!important}
 }
+
+/* card art corners follow card radius */
+html body.dashboard-refresh.selected-dashboard #cardChores #choreList#choreList>.chore::before{border-radius:21px!important}
