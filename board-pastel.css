@@ -245,5 +245,5 @@ html body.dashboard-refresh.selected-dashboard #cardChores #choreList#choreList,
 }
 html body #choreList .chore.secret-flip-back{position:absolute!important;inset:0!important;width:auto!important;min-width:0!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;transform:rotateY(180deg)!important;backface-visibility:hidden!important;-webkit-backface-visibility:hidden!important;z-index:30;pointer-events:none;box-sizing:border-box;animation:none!important}
 /* 2026-12-09 열린 비밀 카드: 글씨 블록을 위로 올리고 안내문 글자만 조금 줄여 칩까지 보이게 */
-html body.dashboard-refresh.selected-dashboard #cardChores #choreList#choreList>.chore.secret-mission-card:not(.secret-sealed){padding-bottom:32px!important}
+html body.dashboard-refresh.selected-dashboard #cardChores #choreList#choreList>.chore.secret-mission-card:not(.secret-sealed) .chore-main{margin-top:134px!important}
 html body.dashboard-refresh.selected-dashboard #cardChores #choreList#choreList>.chore.secret-mission-card:not(.secret-sealed) .special-note{font-size:11px!important;line-height:1.2!important}
