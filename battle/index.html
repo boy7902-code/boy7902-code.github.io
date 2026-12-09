@@ -4549,7 +4549,7 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
                   else if (c === b) c.classList.add("is-wrong");
                 });
                 res.className = "x-quiz__res " + (ok ? "is-right" : "is-wrong");
-                res.textContent = ok ? (okText || "정답!") : "아쉬워! 정답은 " + Q.ans;
+                res.textContent = ok ? (okText || "정답!") : "오답! 공격이 약해졌어요 · 정답은 " + Q.ans;
                 if (ok) { state.quizRight += 1; paintQuizCount(); sfx("heal"); }
                 setTimeout(function () { ov.hidden = true; resolve(ok); }, ok ? 1100 : 1500);
               });
@@ -4569,15 +4569,15 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
 
           var mv = DATA.moves[move];
           // 플레이어 기술만: 연타 게이지로 위력 ×1.0~×1.5
-          var tapMul = 1, quizMul = 1, critRate = 0.1, critUp = false;
+          var tapMul = 1, quizMul = 1, critRate = 0.1, critUp = false, quizWrong = false;
           if (isPlayer) {
             // 필살기(SIG) 또는 위력 90 이상: 항상 문제, 맞히면 위력 ×1.5
             // 기본 공격: 40% 확률로 문제, 맞히면 급소 확률 10% → 50%. 나머지는 문제 없이 바로 공격
             var strong = hasSig(move) || (mv.power || 0) >= 90;
             if (state.quiz && strong) {
-              if (await askQuiz("정답! 필살기 파워 ×1.2")) quizMul = 1.2;
+              if (await askQuiz("정답! 필살기 파워 ×1.2")) quizMul = 1.2; else quizWrong = true;
             } else if (state.quiz && Math.random() < 0.4) {
-              if (await askQuiz("정답! 급소 확률 UP")) { critRate = 0.5; critUp = true; }
+              if (await askQuiz("정답! 급소 확률 UP")) { critRate = 0.5; critUp = true; } else quizWrong = true;
             }
             var e0 = eff(mv.type, def.types);
             var tt = DATA.types[mv.type] || {};
@@ -4604,6 +4604,8 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
           await playMove(attSpr, defSpr, move, isPlayer);
 
           var r = calcDamage(move, att, def, critRate, isPlayer ? tapMul * quizMul : 1);
+          // 퀴즈를 틀리면 이번 공격 데미지가 절반(최소 1)
+          if (isPlayer && quizWrong && r.mult > 0) r.dmg = Math.max(1, Math.floor(r.dmg * 0.5));
           if (r.mult === 0) {
             await say("효과가 없는 것 같다…", { wait: 800 });
             return false;
@@ -4624,6 +4626,7 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
           await animateHp($(isPlayer ? "foe-bar" : "me-bar"), isPlayer ? null : $("me-hp"), from, def.hp, def.max);
           await sleep(RM ? 100 : 500);
 
+          if (isPlayer && quizWrong && r.mult > 0) await say("퀴즈를 틀려서 공격이 약해졌어요!", { wait: 600 });
           if (r.crit) await say("급소에 맞았다!", { wait: 500 });
           if (braced) await say(def.name + josa(def.name, "은", "는") + " 꾹 버텼다! 💪", { big: true, wait: 800 });
           if (r.mult >= 2) {
