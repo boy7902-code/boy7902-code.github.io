@@ -2531,14 +2531,19 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
           if (key === "potion") return me.hp >= me.max ? "HP가 가득 차 있어요" : "";
           if (key === "super") return state.team.every(function (m) { return m.hp <= 0 || m.hp >= m.max; }) ? "모두 HP가 가득 차 있어요" : "";
           if (key === "boost") return (me.boost || 0) >= 3 ? "공격이 이미 최대예요" : "";
-          if (key === "ball") return state.foe && state.foe.legend ? "전설은 부모님 허락 볼로만 잡을 수 있어요" : state.foe && state.foe.boss ? "보스는 잡을 수 없어요" : state.bag.ball > 0 ? "" : "몬스터볼이 없어요";
+          if (key === "ball") return state.foe && state.foe.legend ? "전설은 부모님 허락 볼로만 잡을 수 있어요" : state.bag.ball > 0 ? "" : "몬스터볼이 없어요";
           return "";
+        }
+        // 잡기 기본 확률: 20% + 25% × (1 − HP/최대HP). 보스는 거기서 15%p 뺀다 (0 미만 없음)
+        function catchBase(f) {
+          var b = 0.2 + 0.25 * (1 - f.hp / f.max);
+          return f.boss ? Math.max(0, b - 0.15) : b;
         }
         function updateCatchHint() {
           var f = state.foe;
-          var show = !!(f && !f.boss && !state.over && f.hp > 0 && state.bag.ball > 0);
+          var show = !!(f && !f.legend && !state.over && f.hp > 0 && state.bag.ball > 0);
           $("catch-hint").hidden = !show;
-          if (show) $("catch-hint").textContent = "잡을 확률 약 " + Math.round((0.3 + 0.6 * (1 - f.hp / f.max)) * 20) * 5 + "%";
+          if (show) $("catch-hint").textContent = "잡을 확률 약 " + Math.round(catchBase(f) * 20) * 5 + "%";
         }
         // 명령창: 메뉴(싸운다/교체/가방/도망) 또는 하위 목록(기술, 가방)
         function renderCmd() {
@@ -4767,15 +4772,15 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
         }
 
         // 가방: 아이템 (턴을 쓴다)
-        // 몬스터볼: 잡기 확률 = 30% + 60% × (1 − HP/최대HP)
+        // 몬스터볼: 잡기 확률 = 20% + 25% × (1 − HP/최대HP), 보스는 −15%p
         async function throwBall() {
           if (state.busy || state.over) return;
           var foe = state.foe;
           var me = state.team[state.active];
           var prompt = me.name + josa(me.name, "은", "는") + " 무엇을 할까?";
-          if (foe.boss) {
+          if (foe.legend) {
             setBusy(true);
-            await say("보스는 잡을 수 없어!", { wait: 800 });
+            await say("전설은 잡을 수 없어!", { wait: 800 });
             await say(prompt, { wait: 0 });
             setBusy(false);
             return;
@@ -4784,7 +4789,7 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
           state.bag.ball -= 1;
           setBusy(true);
           // 타이밍으로 잡을 확률 + 최대 25%p (상한 95%)
-          var baseCatch = 0.3 + 0.6 * (1 - foe.hp / foe.max);
+          var baseCatch = catchBase(foe);
           var catchAt = function (f) { return Math.min(0.95, baseCatch + 0.25 * f); };
           var cf = await tapGauge({
             title: "몬스터볼을 꽉 잡아!",
@@ -4948,7 +4953,7 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
           var fill = $("exp-fill");
           var caught = win === "caught";
           var isWin = win === true || caught;
-          var clear = win === true && state.foe.boss;
+          var clear = (win === true || (caught && !state.legend)) && state.foe.boss;
           var legendWin = clear && !!state.legend;
           var badgeEl = $("result-badge");
           badgeEl.classList.add("x-hidden");
@@ -4971,7 +4976,7 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
           if (isWin) state.team.forEach(function (m) { m.hp = m.max; });
           if (isWin && !runOver) saveRun(state.wave + 1); else clearRun();
           fill.style.width = "0";
-          if (caught) {
+          if (caught && !clear) {
             title.textContent = "잡았다!";
             $("result-text").textContent = state.foe.name + " 잡기 성공! " + (state.caughtMsg || "") + " 다음 판 전에 모두 HP 회복!";
           } else if (isWin) {
@@ -5006,7 +5011,7 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
               var tail = gotNew && islandDone(isl) ? (isl < 2 ? " " + ISLANDS[isl].name + " 배지를 다 모았어! 전설 " + ISLANDS[isl].legend.name + josa(ISLANDS[isl].legend.name, "과", "와") + " 다음 섬이 열렸어!" :
                 " " + ISLANDS[isl].name + " 배지를 다 모았어! 전설 " + ISLANDS[isl].legend.name + josa(ISLANDS[isl].legend.name, "이", "가") + " 기다려!") : "";
               if (gotNew && allBadges()) tail = " 배지 18개 완성! 숨겨진 무지개 섬이 열렸어! 🌈";
-              $("result-text").textContent = "보스 " + state.foe.name + josa(state.foe.name, "을", "를") + " 이겼어!" + (gotNew ? "" : " (이미 가진 배지)") + tail;
+              $("result-text").textContent = "보스 " + state.foe.name + (caught ? " 잡기 성공! " + (state.caughtMsg || "") : josa(state.foe.name, "을", "를") + " 이겼어!") + (gotNew ? "" : " (이미 가진 배지)") + tail;
               badgeEl.innerHTML = '<img src="' + badgeImg(state.field.id) + '" alt="' + state.field.name + ' 배지"><b>' + state.field.name + " 배지</b>";
               badgeEl.classList.remove("x-hidden");
             } else {
