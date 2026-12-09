@@ -4,11 +4,12 @@ const css=`
 .play-deco #tabPlayYard .dp-mon{pointer-events:auto;left:0!important;top:0;bottom:auto!important;margin-left:0!important;animation:none!important;transform-origin:50% 100%;will-change:transform}
 .play-deco #tabPlayYard .dp-mon:first-child .dp-bubble,.play-deco #tabPlayYard .dp-mon:last-child .dp-bubble{left:50%!important;right:auto!important;transform:translate(-50%,6px) scale(.86)}
 .play-deco #tabPlayYard .dp-mon.jump .dp-bubble{transform:translate(-50%,-2px) scale(1)!important}
+@media(max-width:767px){#tabPlayPrs .dc-pcell>span:last-child{font-size:11px!important;line-height:1.25!important;word-break:keep-all!important;overflow-wrap:break-word!important}}
 @media (prefers-reduced-motion:reduce){.play-deco #tabPlayYard .dp-mon{transition:none!important}}`;
 const st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
 const R=(a,b)=>a+Math.random()*(b-a);
 const mons=new Map();
-function area(y){const W=y.clientWidth,H=y.clientHeight;return{W,H,top:H*.5}}
+function area(y){const W=y.clientWidth,H=y.clientHeight;return{W,H,top:W<520?H*.28:H*.5}}
 function place(m){const y=m.el.parentElement,A=area(y),w=m.el.offsetWidth,h=m.el.offsetHeight||w;
   const s=.62+.4*Math.max(0,Math.min(1,m.fy));
   const px=m.fx*Math.max(0,A.W-w*s)+ (w*(1-s))/2*0;
@@ -17,7 +18,7 @@ function place(m){const y=m.el.parentElement,A=area(y),w=m.el.offsetWidth,h=m.el
   m.el.style.transform=`translate(${px.toFixed(1)}px,${py.toFixed(1)}px) scale(${s.toFixed(3)})`;
   return{px,py}}
 function pick(m){const others=[...mons.values()].filter(o=>o!==m);let best=null,bd=-1;
-  for(let i=0;i<14;i++){const c={fx:R(0,1),fy:R(0,1)};const d=Math.min(...others.map(o=>Math.hypot((o.fx-c.fx)*4,(o.fy-c.fy)*2.5)),9);if(d>bd){bd=d;best=c}}return best}
+  const y=m.el.parentElement,A=area(y),sx=A.W/100,sy=(A.H-A.top)/100;for(let i=0;i<40;i++){const c={fx:R(0,1),fy:R(0,1)};const d=Math.min(...others.map(o=>Math.hypot((o.fx-c.fx)*A.W*.8,(o.fy-c.fy)*(A.H-A.top)*1.6)),9999);if(d>bd){bd=d;best=c}}return best}
 function step(m){if(!m.el.isConnected){mons.delete(m.el);return}
   if(m.hold){m.t=setTimeout(()=>step(m),800);return}
   if(Math.random()<.3){m.t=setTimeout(()=>step(m),R(1500,4000));return}
