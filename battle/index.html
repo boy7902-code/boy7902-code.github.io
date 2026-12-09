@@ -2548,10 +2548,10 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
           if (key === "ball") return state.foe && state.foe.legend ? "전설은 부모님 허락 볼로만 잡을 수 있어요" : state.bag.ball > 0 ? "" : "몬스터볼이 없어요";
           return "";
         }
-        // 잡기 기본 확률: 20% + 25% × (1 − HP/최대HP). 보스는 거기서 15%p 뺀다 (0 미만 없음)
+        // 잡기 기본 확률: 20% × (1 − HP/최대HP) (풀HP는 0). 타이밍 보너스는 일반 최대 +22%p, 보스는 +18%p로 조금 낮다
         function catchBase(f) {
-          var b = 0.2 + 0.25 * (1 - f.hp / f.max);
-          return f.boss ? Math.max(0, b - 0.15) : b;
+          var b = 0.2 * (1 - f.hp / f.max);
+          return b;
         }
         function updateCatchHint() {
           var f = state.foe;
@@ -5002,9 +5002,9 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
           if (!(state.bag.ball > 0)) return;
           state.bag.ball -= 1;
           setBusy(true);
-          // 타이밍으로 잡을 확률 + 최대 25%p (상한 95%)
+          // 타이밍으로 잡을 확률 + 최대 22%p (보스 18%p) (상한 95%)
           var baseCatch = catchBase(foe);
-          var catchAt = function (f) { return Math.min(0.95, baseCatch + 0.25 * f); };
+          var catchAt = function (f) { return Math.min(0.95, baseCatch + (foe.boss ? 0.18 : 0.22) * f); };
           var cf = await tapGauge({
             title: "몬스터볼을 꽉 잡아!",
             color: "#e83b3b",
