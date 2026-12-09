@@ -8,6 +8,7 @@
   'use strict';
   var ID = /^\d{1,5}$/;
   var DATE = /^\d{4}-\d{2}-\d{2}$/;
+  var FAKE_IDS = [1,2,3,43,44,45,69,70,71,102,103,114,152,153,154,187,188,189,191,192,389,465,470];
   var SRC = /^[\w:|.@-]{1,60}$/;
   function str(v, n) { return String(v == null ? '' : v).slice(0, n); }
   function int(v, lo, hi) { var n = Math.round(+v || 0); return Math.max(lo, Math.min(hi, n)); }
@@ -36,6 +37,11 @@
       if (!ID.test(id) || +id <= 0) return;
       var n = int(t[id], 0, 9999);
       if (n > 0) out.caughtTimes[id] = n;
+    });
+    /* 2026-12-09 테스트 때 잘못 섞여 들어간 가짜 23마리(번호+날짜+출처가 모두 맞을 때만)를 걸러낸다. 진짜 기록은 건드리지 않는다. */
+    FAKE_IDS.forEach(function (n) {
+      var id = String(n), want = n % 3 === 0 ? 'egg@2026-12-05' : 'battle@2026-12-01';
+      if (out.caught[id] === '2026-12-09' && out.caughtSrc[id] === want) { delete out.caught[id]; delete out.caughtSrc[id]; delete out.caughtTimes[id]; }
     });
     var d = s.dex;
     var list = Array.isArray(d) ? d : (d && typeof d === 'object' ? Object.keys(d).map(function (k) { var e = d[k]; return e && typeof e === 'object' ? Object.assign({ key: k }, e) : null; }) : []);
