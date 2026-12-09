@@ -254,3 +254,10 @@ html body.dashboard-refresh.selected-dashboard #cardChores #choreList#choreList>
 
 /* card art corners follow card radius */
 html body.dashboard-refresh.selected-dashboard #cardChores #choreList#choreList>.chore::before{border-radius:21px!important}
+
+/* 미션 카드 글자: 내용 많은 카드도 스크롤/잘림 없이, 칩 글자 11px */
+@media (orientation:landscape) and (min-width:1024px){
+html body.dashboard-refresh.selected-dashboard #cardChores #choreList#choreList>.chore .chore-main{overflow:visible!important;max-height:none!important;height:auto!important}
+html body.dashboard-refresh.selected-dashboard #cardChores #choreList#choreList>.chore .chore-main .days-chip,html body.dashboard-refresh.selected-dashboard #cardChores #choreList#choreList>.chore .chore-main .due-chip{font-size:11px!important}
+html body.dashboard-refresh.selected-dashboard #cardChores #choreList#choreList>.chore:has(.due-chip) .chore-main{margin-top:120px!important}
+}
