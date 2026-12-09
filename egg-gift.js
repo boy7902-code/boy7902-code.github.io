@@ -16,13 +16,21 @@
      - id 150(뮤츠)이고 src가 정확히 "battle@2026-12-07": 사용자가 제거를 지시한 항목.
      이후 정상 경로로 다시 잡힌 포켓몬은 출처·날짜가 달라 지워지지 않는다.
      원격(Firestore) 정리는 부모 세션에서 따로 한다(아이 기기는 규칙상 삭제 불가). */
+  /* 2026-12-09 추가: 테스트 때 섞여 들어간 가짜 풀 포켓몬 23마리(번호+날짜+출처가 모두 맞을 때만) */
+  var FAKE_IDS = [1,2,3,43,44,45,69,70,71,102,103,114,152,153,154,187,188,189,191,192,389,465,470];
+  function isFake(k, p) {
+    var n = +k;
+    if (FAKE_IDS.indexOf(n) < 0) return false;
+    var want = n % 3 === 0 ? 'egg@2026-12-05' : 'battle@2026-12-01';
+    return p.caught[k] === '2026-12-09' && p.caughtSrc && p.caughtSrc[k] === want;
+  }
   function scrubPokemon(p) {
     if (!p || !p.caught) return false;
     var ch = false;
     Object.keys(p.caught).forEach(function (k) {
       var src = p.caughtSrc && p.caughtSrc[k];
       var bad = (typeof src === 'string' && src.indexOf('test@') === 0) ||
-                (String(k) === '150' && src === 'battle@2026-12-07');
+                (String(k) === '150' && src === 'battle@2026-12-07') || isFake(k, p);
       if (bad) {
         delete p.caught[k];
         if (p.caughtTimes) delete p.caughtTimes[k];
@@ -63,6 +71,7 @@
       if (Array.isArray(a)) {
         var keep = a.filter(function (x) {
           var id = String(x && typeof x === 'object' && x.id != null ? x.id : x);
+          if (FAKE_IDS.indexOf(+id) >= 0 && !have[id]) return false;
           if (id !== '150' && id !== '133') return true;
           return !!have[id];
         });
@@ -77,6 +86,7 @@
       var bcCh = false;
       if (bc['150'] === '2026-12-07') { delete bc['150']; bcCh = true; }
       if (bc['133']) { delete bc['133']; bcCh = true; }
+      FAKE_IDS.forEach(function (n) { if (bc[n] === '2026-12-09' && !have[n]) { delete bc[n]; bcCh = true; } });
       if (bcCh) { localStorage.setItem('battle:caught', JSON.stringify(bc)); changed = true; }
     } catch (e) {}
     return changed;
