@@ -264,3 +264,11 @@ html body #cardSchool#cardSchool.card.school.sb-host{grid-template-rows:42px 1fr
 html body #cardSchool#cardSchool.card.school.sb-host>.card-body{height:auto!important;max-height:none!important;overflow:visible!important;}
 html body #cardSchool#cardSchool.card.school.sb-host>.btn{position:absolute!important;top:11px!important;left:264px!important;margin:0!important;width:auto!important;white-space:nowrap!important;}
 }
+
+/* 폰: 태블릿에서 한 것처럼 미션 카드 글씨 블록을 위로 올려 그림-글씨 빈 띠를 줄이고, 칩 11px, 내용 많은 카드도 스크롤/잘림 없이 */
+@media (max-width:767px){
+html body.dashboard-refresh.selected-phone #cardChores #choreList#choreList>.chore{align-content:start!important}
+html body.dashboard-refresh.selected-phone #cardChores #choreList#choreList>.chore .chore-main{margin-top:134px!important;overflow:visible!important;max-height:none!important;height:auto!important}
+html body.dashboard-refresh.selected-phone #cardChores #choreList#choreList>.chore:has(.due-chip) .chore-main{margin-top:124px!important}
+html body.dashboard-refresh.selected-phone #cardChores #choreList#choreList>.chore .chore-main .days-chip,html body.dashboard-refresh.selected-phone #cardChores #choreList#choreList>.chore .chore-main .due-chip{font-size:11px!important}
+}
