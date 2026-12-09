@@ -283,5 +283,9 @@ html body .partner-art-summary .char-nameline{margin-bottom:44px!important}
 /* 알림판 버튼: 글자가 오른쪽 끝에 붙어 잘리던 것 (태블릿 가로) */
 @media (orientation:landscape) and (min-width:1024px){
 html body .top-actions .sb-entry{padding:8px 6px!important;gap:2px!important;justify-content:center!important;white-space:nowrap!important}
-html body .top-actions .sb-entry .sb-entry-label{font-size:15px!important}
+html body .top-actions .sb-entry .sb-entry-label{font-size:14px!important}
+/* 학교 카드: 학교 상세 보기를 제목 줄 오른쪽으로 올려 시간표·준비물 줄을 보이게 */
+html body #cardSchool#cardSchool.card.school.sb-host{grid-template-rows:42px 1fr!important}
+html body #cardSchool#cardSchool.card.school.sb-host>.card-body{height:auto!important;max-height:none!important;overflow:visible!important}
+html body #cardSchool#cardSchool.card.school.sb-host>.btn{position:absolute!important;top:11px!important;left:264px!important;margin:0!important;width:auto!important;white-space:nowrap!important}
 }
