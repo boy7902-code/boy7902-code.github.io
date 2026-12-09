@@ -1238,6 +1238,15 @@
       html.x-short .x-sheet .x-quiz__q { font-size: 30px; }
       html.x-short .x-quiz__opts .x-btn { min-height: 64px; font-size: 26px !important; }
       html.x-short .x-sheet .x-quiz__res { font-size: 22px; }
+      /* 아주 낮은 가로 화면(높이 420px 이하): 퀴즈 창이 잘리지 않게 한 번 더 줄임 */
+      @media (max-height: 420px) {
+        html.x-short .x-quiz { padding: 8px 14px; gap: 5px; }
+        html.x-short .x-quiz h2 { font-size: 18px; }
+        html.x-short .x-sheet .x-quiz__q { font-size: 24px; line-height: 1.15; }
+        html.x-short .x-quiz__opts { gap: 6px; }
+        html.x-short .x-quiz__opts .x-btn { min-height: 46px; font-size: 22px !important; }
+        html.x-short .x-sheet .x-quiz__res { font-size: 18px; min-height: 1.2em; }
+      }
 
       /* ===== v9: 섬 지도 · 필드 배경 · 배지 · 전설 (그림 톤) ===== */
       body { background: linear-gradient(160deg, #2b2350, #4a2f6b) fixed !important; }
