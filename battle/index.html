@@ -1659,6 +1659,7 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
         <section class="x-map x-hidden" id="screen-map" aria-labelledby="map-title">
           <div class="x-map__top">
             <button class="x-gold" id="btn-map-team" type="button">◀ 팀</button>
+            <button class="x-gold x-hidden" id="btn-map-resume" type="button">▶ 이어하기</button>
             <h1 class="x-gold x-map__title" id="map-title">1. 시작의 섬</h1>
             <span class="x-sp"></span>
             <span class="x-gold x-map__left" id="map-left"></span>
@@ -5129,6 +5130,12 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
           if (!b) return;
           b.classList.toggle("x-hidden", !r);
           if (r) b.textContent = "▶ 이어하기 (" + FIELDS[r.field].name + " " + r.wave + "판)";
+          // 지도 화면 왼쪽 줄의 이어하기 버튼도 저장된 판이 있을 때만 보인다
+          var mb = $("btn-map-resume");
+          if (mb) {
+            mb.classList.toggle("x-hidden", !r);
+            if (r) mb.textContent = "▶ 이어하기 (" + FIELDS[r.field].name + " " + r.wave + "판)";
+          }
         }
         function resumeBattle() {
           var r = loadRun();
@@ -5144,6 +5151,7 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
           state.wins = r.wins | 0;
           state.best = Math.max(state.best, r.best | 0);
           $("screen-start").classList.add("x-hidden");
+          $("screen-map").classList.add("x-hidden");
           $("screen-battle").classList.remove("x-hidden");
           encounter();
         }
@@ -5289,6 +5297,7 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
           $("screen-battle").classList.add("x-hidden");
           $("screen-start").classList.add("x-hidden");
           $("screen-map").classList.remove("x-hidden");
+          renderResume();
           state.sel = null;
           // 처음 열 때는 아직 다 못 모은 가장 앞 섬을 보여 준다
           if (state.isle == null || !islandOpen(state.isle)) state.isle = 0;
@@ -5469,6 +5478,7 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
         // ---------- 연결 ----------
         $("btn-start").addEventListener("click", function () { if (state.picked.length) showMap(); });
         $("btn-resume").addEventListener("click", resumeBattle);
+        $("btn-map-resume").addEventListener("click", resumeBattle);
         $("btn-again").addEventListener("click", showMap);
         $("btn-next").addEventListener("click", function () { if (!this.disabled) nextWave(); });
         $("btn-reteam").addEventListener("click", function () { clearRun(); showMap(); });
