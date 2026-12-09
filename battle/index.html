@@ -4846,23 +4846,10 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
               dup.hp = dup.max;
               state.caughtMsg = "이미 팀에 있어서 " + dup.name + josa(dup.name, "이", "가") + " HP를 회복했다!";
               await say(state.caughtMsg, { big: true, wait: 800 });
-            } else if (state.team.length < 6) {
-              state.team.push(makeMon(foe, foe.lv, false));
-              state.caughtMsg = "팀에 들어왔어!";
-              await say(foe.name + josa(foe.name, "이", "가") + " 팀에 들어왔다!", { wait: 700 });
             } else {
-              await say("팀이 가득 찼어. 누구와 바꿀까?", { wait: 300 });
-              var slot = await pickReplace(foe);
-              if (slot >= 0) {
-                var old = state.team[slot];
-                state.team[slot] = makeMon(foe, foe.lv, false);
-                state.caughtMsg = old.name + " 대신 팀에 들어왔어!";
-                await say(old.name + josa(old.name, "은", "는") + " 떠나고 " + foe.name + josa(foe.name, "이", "가") + " 팀에 들어왔다!", { wait: 700 });
-              } else {
-                kept = false;
-                state.caughtMsg = "놓아주었어. 잘 가!";
-                await say(foe.name + josa(foe.name, "을", "를") + " 놓아주었다!", { wait: 700 });
-              }
+              // 이번 모험에서 잡은 포켓몬은 도감에만 등록하고, 이번 회차 팀에는 못 들어온다 (다음 모험부터 사용 가능)
+              state.caughtMsg = "도감에 등록! 이번 모험에선 팀에 못 들어가고, 다음 모험부터 함께할 수 있어!";
+              await say(foe.name + josa(foe.name, "은", "는") + " 도감에 등록되었다! 다음 모험부터 함께할 수 있어.", { big: true, wait: 900 });
             }
             if (kept) saveCaught(foe.id);
             if (ball) ball.remove();
