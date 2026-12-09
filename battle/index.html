@@ -1224,6 +1224,8 @@
       .x-quiz { width: min(620px, 100%); gap: 14px; }
       .x-quiz h2 { font-size: 26px; color: #6c4fd6; }
       .x-sheet .x-quiz__q { font-size: 40px; font-weight: 600; line-height: 1.2; }
+      /* 사자성어 뜻처럼 긴 문제는 글자를 줄여 창 밖으로 넘치지 않게 */
+      .x-sheet .x-quiz__q.is-long { font-size: 36px; }
       .x-quiz__opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
       .x-quiz__opts .x-btn { min-height: 72px; padding: 0 8px; font-size: 30px !important; }
       .x-quiz__opts .x-btn.is-right { background: #dff5e1; border-color: #3fa55a; }
@@ -1236,6 +1238,7 @@
       html.x-short .x-quiz { padding: 12px 16px; gap: 8px; }
       html.x-short .x-quiz h2 { font-size: 20px; }
       html.x-short .x-sheet .x-quiz__q { font-size: 30px; }
+      html.x-short .x-sheet .x-quiz__q.is-long { font-size: 26px; }
       html.x-short .x-quiz__opts .x-btn { min-height: 64px; font-size: 26px !important; }
       html.x-short .x-sheet .x-quiz__res { font-size: 22px; }
       /* 아주 낮은 가로 화면(높이 420px 이하): 퀴즈 창이 잘리지 않게 한 번 더 줄임 */
@@ -1243,6 +1246,7 @@
         html.x-short .x-quiz { padding: 8px 14px; gap: 5px; }
         html.x-short .x-quiz h2 { font-size: 18px; }
         html.x-short .x-sheet .x-quiz__q { font-size: 24px; line-height: 1.15; }
+        html.x-short .x-sheet .x-quiz__q.is-long { font-size: 21px; }
         html.x-short .x-quiz__opts { gap: 6px; }
         html.x-short .x-quiz__opts .x-btn { min-height: 46px; font-size: 22px !important; }
         html.x-short .x-sheet .x-quiz__res { font-size: 18px; min-height: 1.2em; }
@@ -1999,7 +2003,7 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
           easy: false, // 타이밍 쉽게: 노란 칸 넓고 게이지 느리게
           quiz: true, // 필살기 퀴즈
           quizRight: 0, // 오늘 맞힌 문제 (메모리만)
-          quizSubj: Math.floor(Math.random() * 3) // 다음 문제 과목 (0수학 1영어 2한자, 돌아가며)
+          quizSubj: Math.floor(Math.random() * 4) // 다음 문제 과목 (0수학 1영어 2한자 3사자성어, 돌아가며)
         };
         // 모험 모드 아이템
         var ITEMS = {
@@ -4316,8 +4320,8 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
         }
         function fmtMul(x) { return "×" + x.toFixed(2).replace(/0$/, ""); }
 
-        // ---------- 필살기 퀴즈 (수학 / 영어 / 한자 8급 돌아가며, 2학년 수준) ----------
-        // 2학년 수준(어려운 쪽): 두 자리·세 자리 덧셈·뺄셈(받아올림·받아내림), 구구단·빈칸 구구단, 자릿값, 시각·시간 계산, 단위 환산, 문장제, 영어 단어 200개, 한자 8급 50자 (보기 4개, 수학·영어·한자 돌아가며)
+        // ---------- 필살기 퀴즈 (수학 / 영어 / 한자 8급 / 사자성어 100개 돌아가며, 2학년 수준) ----------
+        // 2학년 수준(어려운 쪽): 두 자리·세 자리 덧셈·뺄셈(받아올림·받아내림), 구구단·빈칸 구구단, 자릿값, 시각·시간 계산, 단위 환산, 문장제, 영어 단어 200개, 한자 8급 50자, 사자성어 100개 (보기 4개, 네 과목 돌아가며)
         var WORDS = [
           ["🐘", "elephant", "코끼리"], ["🦒", "giraffe", "기린"], ["🐯", "tiger", "호랑이"], ["🦁", "lion", "사자"],
           ["🐒", "monkey", "원숭이"], ["🐰", "rabbit", "토끼"], ["🐻", "bear", "곰"], ["🐍", "snake", "뱀"],
@@ -4381,6 +4385,202 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
           ["寸", "마디 촌"], ["七", "일곱 칠"], ["土", "흙 토"], ["八", "여덟 팔"], ["學", "배울 학"], ["韓", "한국 한"],
           ["兄", "형 형"], ["火", "불 화"]
         ];
+        // ---------- 사자성어 (미래엔 「하루 한 장 사자성어」 1~25일차 · 하루 4개 = 100개) ----------
+        // [사자성어, 초1도 알아듣는 짧은 뜻] — 퀴즈 창에 한두 줄로 들어가게 22자 안쪽으로 쓴다
+        var IDIOMS = [
+          // 1일차
+          ["언행일치", "말과 행동이 똑같음"],
+          ["우공이산", "꾸준히 하면 큰일도 해냄"],
+          ["유비무환", "미리 준비하면 걱정이 없음"],
+          ["타산지석", "남의 잘못을 보고 내가 고침"],
+          // 2일차
+          ["다사다난", "여러 가지 일이 많이 생김"],
+          ["새옹지마", "좋은 일도 나쁜 일도 알 수 없음"],
+          ["어부지리", "둘이 싸우는 사이에 엉뚱한 사람이 이득"],
+          ["호사다마", "좋은 일에는 방해가 따르기 마련"],
+          // 3일차
+          ["견문발검", "사소한 일에 크게 화를 냄"],
+          ["배은망덕", "도와준 은혜를 잊고 배신함"],
+          ["우유부단", "결단을 못 내리고 망설임"],
+          ["호가호위", "남의 힘을 빌려 잘난 척함"],
+          // 4일차
+          ["설상가상", "어려운 일에 어려운 일이 겹침"],
+          ["어불성설", "말이 이치에 맞지 않음"],
+          ["용두사미", "시작은 대단하지만 끝은 흐지부지"],
+          ["청천벽력", "갑자기 벼락 치듯 놀라운 일"],
+          // 5일차
+          ["고군분투", "남의 도움 없이 혼자 힘으로 싸움"],
+          ["불철주야", "밤낮을 가리지 않고 열심히 함"],
+          ["삼고초려", "인재를 얻으려고 여러 번 찾아감"],
+          ["칠전팔기", "일곱 번 실패해도 여덟 번 일어남"],
+          // 6일차
+          ["각주구검", "생각 없이 옛 방법만 고집함"],
+          ["등하불명", "등불 아래가 가장 어두움"],
+          ["목불식정", "아주 무식해서 하나도 모름"],
+          ["우이독경", "소 귀에 경 읽기, 아무 소용 없음"],
+          // 7일차
+          ["수주대토", "요행만 바라며 기다림"],
+          ["안하무인", "남을 깔보고 거드름 피움"],
+          ["이란투석", "달걀로 바위 치기, 힘에 안 맞음"],
+          ["천하태평", "세상이 아주 평화로움"],
+          // 8일차
+          ["경거망동", "깊이 생각 없이 덜렁 행동함"],
+          ["수수방관", "팔짱 끼고 보고만 있음"],
+          ["일구이언", "한 입으로 두 가지 말을 함"],
+          ["작심삼일", "결심해도 사흘을 못 넘김"],
+          // 9일차
+          ["구밀복검", "겉은 웃지만 속으로 해칠 마음"],
+          ["부화뇌동", "줏대 없이 남을 따라감"],
+          ["아전인수", "모든 일을 자기에게만 좋게 해석"],
+          ["토사구팽", "쓰고 나서 필요 없어지면 버림"],
+          // 10일차
+          ["괄목상대", "눈을 비비고 다시 볼 만큼 실력이 늚"],
+          ["솔선수범", "앞장서서 행동으로 본보기 보임"],
+          ["청출어람", "제자나 아우가 스승이나 형보다 나음"],
+          ["형설지공", "어려운 환경에서도 열심히 공부함"],
+          // 11일차
+          ["금시초문", "태어나서 처음 듣는 이야기"],
+          ["반신반의", "반은 믿고 반은 의심함"],
+          ["신출귀몰", "나타났다 사라졌다 하며 종잡을 수 없음"],
+          ["오리무중", "안개 속에 싸여 앞을 알 수 없음"],
+          // 12일차
+          ["금상첨화", "좋은 일에 좋은 일이 더 겹침"],
+          ["일거양득", "한 번에 두 가지 이득을 봄"],
+          ["일사천리", "거침없이 아주 빨리 해 나감"],
+          ["전화위복", "나쁜 일이 오히려 좋은 일이 됨"],
+          // 13일차
+          ["감언이설", "달콤한 말로 남을 꾀는 것"],
+          ["삼인성호", "거짓도 여럿이 하면 진짜가 됨"],
+          ["유언비어", "아무 근거 없이 퍼지는 말"],
+          ["조삼모사", "간사한 꾀에 속아 손해를 봄"],
+          // 14일차
+          ["구사일생", "죽을 고비를 겨우 넘겨 살아남"],
+          ["사면초가", "사방이 모두 적이라 도망갈 곳 없음"],
+          ["오비이락", "우연히 겹쳐 억울하게 의심받음"],
+          ["풍전등화", "바람 앞의 등불, 아주 위태로움"],
+          // 15일차
+          ["개과천선", "잘못을 고치고 좋은 사람이 됨"],
+          ["노심초사", "마음 졸이며 몹시 애를 태움"],
+          ["유구무언", "할 말이 있어도 말하지 못함"],
+          ["자업자득", "자기가 한 일의 벌을 자기가 받음"],
+          // 16일차
+          ["결자해지", "자기가 일을 냈으면 자기가 마무리함"],
+          ["사필귀정", "옳은 일은 오래되면 반드시 밝혀짐"],
+          ["이실직고", "사실 그대로 바르게 말함"],
+          ["인과응보", "한 일의 결과는 결국 자기에게 돌아감"],
+          // 17일차
+          ["견물생심", "물건을 보고 욕심이 생김"],
+          ["과유불급", "지나치면 부족한 것과 같음"],
+          ["교각살우", "고치려다 일을 더 망침"],
+          ["일확천금", "한 번에 큰돈을 얻음"],
+          // 18일차
+          ["견원지간", "서로 미워서 원수진 사이"],
+          ["막상막하", "둘이 비슷해서 누가 나은지 모름"],
+          ["순망치한", "하나가 망하면 다른 하나도 위태로움"],
+          ["이심전심", "말하지 않아도 마음이 통함"],
+          // 19일차
+          ["근묵자흑", "좋지 않은 사람과 어울리면 나빠짐"],
+          ["동고동락", "기쁨도 슬픔도 함께 나눔"],
+          ["유유상종", "비슷한 사람끼리 서로 어울림"],
+          ["죽마고우", "어릴 때부터 같이 놀던 친구"],
+          // 20일차
+          ["간담상조", "마음을 터놓고 친하게 지냄"],
+          ["난형난제", "둘 다 뛰어나 우열을 가리기 어려움"],
+          ["동병상련", "같은 아픔을 겪은 사람끼리 마음이 통함"],
+          ["동상이몽", "겉으로는 같지만 속마음은 다름"],
+          // 21일차
+          ["권선징악", "착한 일을 권하고 나쁜 일을 벌함"],
+          ["다다익선", "많으면 많을수록 좋음"],
+          ["문전성시", "문 앞에 사람들이 많이 몰려 감"],
+          ["화룡점정", "마지막에 가장 중요한 것을 더함"],
+          // 22일차
+          ["결초보은", "죽은 뒤에도 은혜를 갚음"],
+          ["교우이신", "친구 사이에는 믿음이 있어야 함"],
+          ["반포지효", "자식이 부모를 돌보는 효성"],
+          ["인지상정", "사람이 누구나 지닌 자연스런 마음"],
+          // 23일차
+          ["낭중지추", "주머니 속 송곳, 숨길 수 없는 재주"],
+          ["박학다식", "배운 것이 많고 아는 것이 많음"],
+          ["선견지명", "앞일을 미리 내다보는 지혜"],
+          ["외유내강", "겉은 부드럽지만 속은 단단함"],
+          // 24일차
+          ["군계일학", "평범한 여럿 중 가장 뛰어난 사람"],
+          ["다재다능", "여러 가지 재주를 두루 갖춤"],
+          ["명불허전", "이름난 데는 이유가 있음"],
+          ["일취월장", "날이 갈수록 매우 빨리 늘어남"],
+          // 25일차
+          ["동문서답", "묻는 말과 상관없는 대답을 함"],
+          ["묵묵부답", "아무 말 없이 대답하지 않음"],
+          ["적반하장", "잘못한 사람이 오히려 화를 냄"],
+          ["중언부언", "같은 말을 자꾸 되풀이함"],
+        ];
+        var IDIOM_BY_WORD = {}, IDIOM_NEAR_GROUP = {}, IDIOM_CHARS = [];
+        IDIOMS.forEach(function (x) {
+          IDIOM_BY_WORD[x[0]] = x[1];
+          x[0].split("").forEach(function (c) { if (IDIOM_CHARS.indexOf(c) < 0) IDIOM_CHARS.push(c); });
+        });
+        // 뜻이 비슷해 한 보기에 같이 나오면 헷갈리는 사자성어 (같은 묶음은 보기에 함께 넣지 않는다)
+        [
+          ["괄목상대", "청출어람", "일취월장"],
+          ["동병상련", "이심전심"],
+          ["설상가상", "금상첨화", "전화위복", "새옹지마"],
+          ["일거양득", "어부지리"],
+          ["사면초가", "풍전등화"],
+          ["자업자득", "인과응보"],
+          ["막상막하", "난형난제"],
+          ["동문서답", "묵묵부답", "중언부언", "유구무언"],
+          ["유유상종", "근묵자흑"],
+          ["안하무인", "호가호위"],
+          ["견원지간", "순망치한"],
+          ["간담상조", "교우이신", "동고동락", "죽마고우"],
+          ["삼인성호", "유언비어"],
+        ].forEach(function (g, gi) { g.forEach(function (w) { IDIOM_NEAR_GROUP[w] = gi; }); });
+        var idiomBag = [];
+        function idiomNext() { // 100개를 한 바퀴 다 낸 뒤 다시 섞는다
+          if (!idiomBag.length) idiomBag = shuffled(IDIOMS.map(function (x, k) { return k; }));
+          return IDIOMS[idiomBag.pop()];
+        }
+        function idiomOpts(word) { // 정답 말고 보기 3개 (뜻이 겹치는 짝은 뺀다)
+          var g = IDIOM_NEAR_GROUP[word], pool = [];
+          IDIOMS.forEach(function (x) {
+            if (x[0] === word) return;
+            if (g !== undefined && IDIOM_NEAR_GROUP[x[0]] === g) return;
+            pool.push(x[0]);
+          });
+          return shuffled(pool).slice(0, 3);
+        }
+        // 빈칸 자리: 같은 글자가 두 번 들어간 사자성어는 다른 자리에 답이 보이므로 한 번만 나온 자리를 고른다
+        function idiomBlankPos(word) {
+          var once = [];
+          for (var i = 0; i < word.length; i++) {
+            var c = word.charAt(i);
+            if (word.indexOf(c) === i && word.lastIndexOf(c) === i) once.push(i);
+          }
+          return once.length ? once[rint(0, once.length - 1)] : rint(0, word.length - 1);
+        }
+        function idiomBlankChars(word, pos) { // 빈칸에 넣을 오답 글자 3개
+          var ans = word.charAt(pos), pool = [];
+          IDIOM_CHARS.forEach(function (c) {
+            if (c === ans || word.indexOf(c) >= 0) return;
+            if (IDIOM_BY_WORD[word.slice(0, pos) + c + word.slice(pos + 1)] !== undefined) return; // 다른 사자성어가 되는 글자는 뺀다
+            pool.push(c);
+          });
+          return shuffled(pool).slice(0, 3);
+        }
+        // 사자성어 퀴즈: ① 뜻 → 사자성어 고르기  ② 빈칸에 들어갈 글자 (반반)
+        function idiomQuiz() {
+          var it = idiomNext(), word = it[0], mean = it[1];
+          if (Math.random() < 0.5) {
+            return { q: '"' + mean + '"에 알맞은 사자성어는?', ans: word, opts: shuffled([word].concat(idiomOpts(word))) };
+          }
+          var pos = idiomBlankPos(word);
+          return {
+            q: word.slice(0, pos) + "( )" + word.slice(pos + 1) + " — " + mean,
+            ans: word.charAt(pos),
+            ansShow: word,
+            opts: shuffled([word.charAt(pos)].concat(idiomBlankChars(word, pos)))
+          };
+        }
         function rint(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
         function pickWrong(ans, cands) {
           var seen = {}, out = [];
@@ -4537,11 +4737,12 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
         // 맞히면 true, 틀리면 false
         function askQuiz(okText) {
           return new Promise(function (resolve) {
-            var subj = state.quizSubj % 3;
-            var Q = subj === 0 ? mathQuiz() : subj === 1 ? wordQuiz() : hanjaQuiz();
-            state.quizSubj = (state.quizSubj + 1) % 3;
+            var subj = state.quizSubj % 4;
+            var Q = subj === 0 ? mathQuiz() : subj === 1 ? wordQuiz() : subj === 2 ? hanjaQuiz() : idiomQuiz();
+            state.quizSubj = (state.quizSubj + 1) % 4;
             var ov = $("ov-quiz"), box = $("quiz-opts"), res = $("quiz-res"), done = false;
             $("quiz-q").textContent = Q.q;
+            $("quiz-q").classList.toggle("is-long", Q.q.length > 24); // 긴 문제(사자성어 뜻)는 글자를 줄인다
             res.textContent = "";
             res.className = "x-quiz__res";
             box.innerHTML = "";
@@ -4559,7 +4760,7 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
                   else if (c === b) c.classList.add("is-wrong");
                 });
                 res.className = "x-quiz__res " + (ok ? "is-right" : "is-wrong");
-                res.textContent = ok ? (okText || "정답!") : "오답! 공격이 약해졌어요 · 정답은 " + Q.ans;
+                res.textContent = ok ? (okText || "정답!") : "오답! 공격이 약해졌어요 · 정답은 " + (Q.ansShow || Q.ans);
                 if (ok) { state.quizRight += 1; paintQuizCount(); sfx("heal"); }
                 setTimeout(function () { ov.hidden = true; resolve(ok); }, ok ? 1100 : 1500);
               });

@@ -742,6 +742,10 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
 #ov-quiz .x-quiz__opts .x-btn.is-wrong{background:#fde2e2;border-color:#d94545}
 @media (max-width:600px){#ov-quiz .x-sheet .x-quiz__q{font-size:32px}#ov-quiz .x-quiz__opts .x-btn{font-size:28px!important}}
 html.x-short #ov-quiz .x-sheet .x-quiz__q{font-size:32px}
+/* 사자성어 뜻처럼 긴 문제: 글자를 줄여 창 밖으로 넘치지 않게 (index.html 의 .is-long) */
+#ov-quiz .x-sheet .x-quiz__q.is-long{font-size:36px}
+@media (max-width:600px){#ov-quiz .x-sheet .x-quiz__q.is-long{font-size:26px}}
+html.x-short #ov-quiz .x-sheet .x-quiz__q.is-long{font-size:26px}
 
 /* phone compact start screen */
 @media (max-height:500px),(max-width:500px){
