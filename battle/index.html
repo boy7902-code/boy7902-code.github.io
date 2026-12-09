@@ -2024,7 +2024,7 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
           var taken = typeof m.max === "number" ? m.max - m.hp : 0;
           var max = Math.floor(2 * b[0] * lv / 100) + lv + 10;
           // 상대 HP: 보스·전설 ×2, 야생 ×1.5 (수호 포켓몬은 그대로)
-          m.max = m.boss ? max * 2 : m.wild ? Math.round(max * 1.5) : max;
+          m.max = m.boss ? Math.round(max * 5.2) : m.wild ? Math.round(max * 1.5 * (1 + 0.2 * Math.max(0, (state.wave || 1) - 1))) : max;
           m.atk = Math.floor(2 * b[1] * lv / 100) + 5;
           m.def = Math.floor(2 * b[2] * lv / 100) + 5;
           m.spe = Math.floor(2 * b[3] * lv / 100) + 5;
@@ -2307,7 +2307,7 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
           var stab = att.types.indexOf(m.type) >= 0 ? 1.5 : 1;
           var skill = (crit ? 1.5 : 1) * Math.pow(1.2, Math.min(3, att.boost || 0)) * (extra || 1);
           var dmg = Math.floor(base * stab * mult * Math.min(1.5, skill) * (0.85 + Math.random() * 0.15));
-          return { dmg: Math.max(1, dmg), mult: mult, crit: crit };
+          return { dmg: Math.max(1, Math.round(dmg * (att.boss ? 1.5 : att.wild ? 1 + 0.12 * Math.max(0, (state.wave || 1) - 1) : 1))), mult: mult, crit: crit };
         }
         // 별 등급은 포켓몬마다 고정 (종족값 합계 HP+공격+방어+스피드): ~240 ★1, ~319 ★2, ~359 ★3, ~399 ★4, 400+ ★5
         function starCount(id) { var t = bstOf(id); return t >= 400 ? 5 : t >= 360 ? 4 : t >= 320 ? 3 : t >= 241 ? 2 : 1; }
@@ -2348,10 +2348,10 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
           }
           // 섬이 뒤로 갈수록 조금씩 강해진다 (섬 하나당 웨이브 4만큼)
           var lvW = state.wave + (state.field ? state.field.isle * 4 : 0);
-          var limit = boss ? 300 + lvW * 5 : 220 + lvW * 15;
+          var limit = boss ? 300 + lvW * 5 : 220 + lvW * 25 + (state.wave === 5 ? 80 : 0);
           // 보스는 적어도 내 팀 평균 종족값만큼은 세게 (센 팀이면 보스도 세진다)
           if (boss && state.team.length) limit = Math.max(limit, Math.round(state.team.reduce(function (a, m) { return a + bstOf(m.id); }, 0) / state.team.length));
-          var fits = function (s) { var t = bstOf(s.id); return boss ? t >= limit : t <= limit; };
+          var fits = function (s) { var t = bstOf(s.id); return boss ? t >= limit : (t <= limit && t >= limit - 120); };
           var bp = (state.field && FIELD_POOLS[state.field.id]) || WILD;
           // 야생은 70%가 그 필드 타입, 보스는 항상 그 필드 타입
           var src = (boss || Math.random() < 0.7) && bp.length > 1 ? bp : WILD;
