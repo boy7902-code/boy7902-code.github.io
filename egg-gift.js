@@ -180,7 +180,7 @@
       var st = starsOf(id).n;
       if (st >= 3 && !have.has(id)) pool[st].push(id);
     });
-    var guaranteed = streakDays() >= 6; /* 오늘을 포함해 7일째가 되는 날 */
+    var guaranteed = streakDays() >= 7; /* check()가 오늘 완료를 이미 기록했으므로 오늘을 포함해 7일 */
     var w = guaranteed ? { 4: 30, 5: 10 } : { 3: 60, 4: 30, 5: 10 };
     Object.keys(w).forEach(function (k) { if (!pool[k].length) delete w[k]; });
     var keys = Object.keys(w), tot = 0, tier, r, i;
