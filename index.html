@@ -68,6 +68,37 @@ html body #charStage .raichu-crown-wrap>.poke-img{transform:none!important;width
   background: linear-gradient(180deg, #fff7e511 0%, #fff7e5b8 42%, #fff7e5f5 59%, #fff7e5f8 100%), url("./bg/nest.webp") center / cover no-repeat #fff7e5 !important;
 }
 </style>
+<style id="child-next-egg-style">
+#childNextEggBtn[hidden],#evoMeter.child-egg-ready :is(.evo-meter-head,.evo-bar){display:none!important}
+#childEggPicker{box-sizing:border-box;border:0;width:min(430px,calc(100% - 28px));max-height:calc(100dvh - 28px);border-radius:21px;background:#fffdf5;color:#3f3325;padding:18px;box-shadow:0 12px 42px #20184852}
+#childEggPicker::backdrop{background:#22213755}
+#childEggPicker h2{font-size:clamp(20px,6vw,25px);line-height:1.2;margin:0 0 8px}
+#childEggPicker p{font-size:13px;line-height:1.42;margin:7px 0 12px;color:#5e503e;word-break:keep-all}
+#childEggTypes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#childEggTypes button{display:grid;place-items:center;text-align:center;min-height:43px;padding:2px 3px;border:1px solid #e2d6bd;border-radius:10px;background:#fff;color:#453824;font-size:13px;font-weight:800}
+#childEggTypes button[aria-pressed=true]{background:#ede8ff;color:#46358a;border-color:#6555aa;outline:2px solid #6555aa;outline-offset:-2px}
+#childEggPicker footer{display:flex;gap:8px;margin-top:8px}
+#childEggPicker footer button{flex:1;min-height:44px}
+#childEggPicker #childEggStatus{color:#873544;margin:4px 0;font-weight:700}
+#childEggStatus:empty{display:none}
+@media(max-width:900px) and (orientation:portrait){
+html body.dashboard-refresh #cardChores .char-panel:is(.child-egg-view,:has(#childNextEggBtn:not([hidden]))){display:flex!important;align-items:stretch!important;flex-direction:column!important;gap:9px!important;padding:11px 13px 9px!important}
+html body.dashboard-refresh #cardChores .char-panel:is(.child-egg-view,:has(#childNextEggBtn:not([hidden]))) :is(.partner-art-summary,.refresh-partner-info,.partner-bottom-metrics,.evo-meter,.stat-cards){width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important}
+html body.dashboard-refresh #cardChores .char-panel:is(.child-egg-view,:has(#childNextEggBtn:not([hidden]))) .partner-art-summary{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 8px;align-items:end;height:auto!important;min-height:0!important}
+html body.dashboard-refresh #cardChores .char-panel:is(.child-egg-view,:has(#childNextEggBtn:not([hidden]))) .char-stage{grid-column:1/-1;max-width:100%!important;margin:0 0 16px!important;width:100%!important;height:146px!important;min-height:146px!important;max-height:146px!important}
+html body.dashboard-refresh #cardChores .char-panel:is(.child-egg-view,:has(#childNextEggBtn:not([hidden]))) .char-nameline{grid-column:1;grid-row:2;margin:0!important;align-items:end;justify-content:flex-start!important;text-align:left!important}
+html body.dashboard-refresh #cardChores .char-panel:is(.child-egg-view,:has(#childNextEggBtn:not([hidden]))) .char-level{font-size:clamp(16px,5.3vw,21px)!important;overflow-wrap:anywhere}
+html body.dashboard-refresh #cardChores .char-panel:is(.child-egg-view,:has(#childNextEggBtn:not([hidden]))) .char-foot{position:static!important;grid-column:2;grid-row:2;justify-self:end;align-items:flex-end!important;gap:1px!important;margin:0!important}
+html body.dashboard-refresh #cardChores .char-panel:is(.child-egg-view,:has(#childNextEggBtn:not([hidden]))) .stat-card.coin{width:100%!important;box-sizing:border-box!important}
+html body.dashboard-refresh #cardChores .char-panel:is(.child-egg-view,:has(#childNextEggBtn:not([hidden]))) #charCount{white-space:nowrap}
+html body #cardChores .char-panel:has(#childNextEggBtn:not([hidden])) #charStage .raichu-crown-wrap{transform:translateY(39px) scale(1.42);margin-left:24px}
+html body #cardChores .char-panel:has(#childNextEggBtn:not([hidden])) #charStage .raichu-crown-wrap>.poke-img{max-width:none!important;max-height:none!important;min-width:100%!important;min-height:100%!important;object-fit:contain!important}
+html body #cardChores .char-panel:has(#childNextEggBtn:not([hidden])) #warnBadge{flex-direction:column!important;align-items:center;padding:7px 5px!important;gap:2px!important}
+}
+#childNextEggBtn,#childEggConfirm:not([disabled]){background:#6052a9;color:#fff;border-color:#554598;min-height:44px;font-weight:800}
+#childNextEggBtn{width:100%;margin-top:8px}
+#childEggConfirm{min-height:44px}
+</style>
 </head>
 <body data-parent="off" class="dashboard-refresh"><script>document.body.classList.add(matchMedia('(max-width:767px), (max-height:599px) and (max-width:1023px)').matches?'selected-phone':'selected-dashboard');</script>
 
@@ -294,6 +325,7 @@ html body #charStage .raichu-crown-wrap>.poke-img{transform:none!important;width
 <i id="charBar" style="width:0%"></i>
 </div>
 <div class="evo-next" id="charNext">다음 진화 <b>피카츄</b>까지 딱 <b>30P</b> 남음!</div>
+<button type="button" class="btn" id="childNextEggBtn" hidden>다음 알 고르기</button>
 </div><div class="stat-cards" aria-label="진화 경험치와 선물 코인">
 <div class="stat-card xp" id="statXpCard">
 <span class="stat-ico" aria-hidden="true">⚡</span>
@@ -1029,5 +1061,14 @@ html body #charStage .raichu-crown-wrap>.poke-img{transform:none!important;width
   alignRaichuCrown();
 })();
 </script>
+<dialog id="childEggPicker" aria-labelledby="childEggTitle">
+<h2 id="childEggTitle">어떤 타입의 알을 받을까?</h2>
+<p>타입을 고르면 그 타입의 포켓몬 중 하나가 랜덤으로 나와요. 미션 5P를 모으면 누가 나올지 알 수 있어요.</p>
+<div id="childEggTypes" role="group" aria-label="알 타입"></div>
+<p>기존 파트너는 도감에 남고, 누적 경험치와 선물 코인은 그대로예요.</p>
+<p id="childEggStatus" role="status" aria-live="polite"></p>
+<footer><button class="btn" type="button" id="childEggClose">닫기</button><button class="btn" type="button" id="childEggConfirm" disabled>포켓몬 알 받기</button></footer>
+</dialog>
+<script src="child-next-egg.js?v=20261211-1"></script>
 </body>
-      </html>
+  </html>
