@@ -1,6 +1,6 @@
 /* egg-gift.js — 오늘 미션 카드가 모두 완료되면 알 1개를 주고 부화 연출을 띄운다.
-   규칙(사용자 확정): 하루 1개, 3성60/4성30/5성10, 이미 가진 포켓몬 제외,
-   7일 연속 전부 완료면 4성 이상 확정(4성30:5성10).
+   규칙(사용자 확정): 하루 1개, 4성80/5성15/무지개5, 이미 가진 포켓몬 제외,
+   7일 이상 연속 전부 완료면 5성 이상 확정(5성75:무지개25, 양쪽 후보가 있을 때).
    저장: 뽑힌 포켓몬은 기존 도감 동기화 경로(fe.pokemon.caught/caughtSrc, dex-sync)로
    올라가 폰·태블릿이 공유한다. 같은 날 중복 지급은 caughtSrc의 "egg@날짜" 표시와
    기기 안 기록으로 막는다. 새 Firestore 필드/규칙은 쓰지 않는다.
@@ -139,12 +139,6 @@
     return !!(r.grants && r.grants[t]);
   }
 
-  function starsOf(id) {
-    var b = window.PokemonStats && window.PokemonStats[String(id)];
-    if (!b || b.length !== 4) return 1;
-    var t = b[0] + b[1] + b[2] + b[3];
-    return { t: t, n: t >= 400 ? 5 : t >= 360 ? 4 : t >= 320 ? 3 : t >= 241 ? 2 : 1 };
-  }
   function loadDexScripts(cb) {
     if (window.PokemonEncyclopediaData && window.PokemonStats) return cb();
     var n = 0;
@@ -173,26 +167,11 @@
     saveRec(r);
   }
   function roll() {
-    var have = ownedIds(), sp = window.PokemonEncyclopediaData.species, pool = { 3: [], 4: [], 5: [] };
-    Object.keys(sp).forEach(function (k) {
-      var id = +k;
-      if (!(id > 0) || id > 10000) return;
-      var st = starsOf(id).n;
-      if (st >= 3 && !have.has(id)) pool[st].push(id);
-    });
-    var guaranteed = streakDays() >= 7; /* check()가 오늘 완료를 이미 기록했으므로 오늘을 포함해 7일 */
-    var w = guaranteed ? { 4: 30, 5: 10 } : { 3: 60, 4: 30, 5: 10 };
-    Object.keys(w).forEach(function (k) { if (!pool[k].length) delete w[k]; });
-    var keys = Object.keys(w), tot = 0, tier, r, i;
-    if (!keys.length) { /* 3성 이상을 다 모았으면 아무 3성 이상이나(중복 허용) */
-      Object.keys(sp).forEach(function (k) { var id = +k; if (id > 0 && id <= 10000 && starsOf(id).n >= 3) pool[3].push(id); });
-      w = { 3: 1 }; keys = ['3'];
-    }
-    keys.forEach(function (k) { tot += w[k]; });
-    r = Math.random() * tot; tier = +keys[0];
-    for (i = 0; i < keys.length; i++) { if (r < w[keys[i]]) { tier = +keys[i]; break; } r -= w[keys[i]]; }
-    var a = pool[tier];
-    return { id: a[Math.floor(Math.random() * a.length)], star: tier, guaranteed: guaranteed };
+    if (!window.FamilyPokemonTier || !window.FamilyDailyEggDraw || !window.PokemonStats || !window.PokemonEncyclopediaData) return null;
+    var guaranteed = streakDays() >= 7;
+    var weights = { 4: guaranteed ? 0 : 80, 5: 15, rainbow: 5 };
+    var result = window.FamilyDailyEggDraw.select(window.PokemonEncyclopediaData.species, window.PokemonStats, ownedIds(), weights);
+    return result ? { id: result.id, star: result.tier === 'rainbow' ? 'rainbow' : Number(result.tier), guaranteed: guaranteed, policy: 2 } : null;
   }
   /* 뽑힌 포켓몬을 기존 도감 동기화 경로로 저장 (dex-sync가 Firestore로 올림) */
   function commitCaught(id) {
@@ -226,7 +205,7 @@
     if (r.grants[today()]) { r.grants[today()].opened = true; saveRec(r); }
     commitCaught(g.id);
     var sp = (window.PokemonEncyclopediaData.species || {})[String(g.id)] || {};
-    var badge = g.guaranteed ? '7일 연속 달성! 4성 이상 확정' : '오늘 미션 전부 완료!';
+    var badge = g.guaranteed ? (g.policy === 2 ? '7일 연속 달성! 5성 이상 확정' : '7일 연속 달성! 4성 이상 확정') : '오늘 미션 전부 완료!';
     if (window.PokemonEvolutionEffect && window.PokemonEvolutionEffect.show) {
       window.PokemonEvolutionEffect.show({
         hatch: true,
@@ -253,8 +232,9 @@
     loadDexScripts(function () {
       if (grantedToday()) return;
       var g = roll();
+      if (!g) { wasAllDone = null; return; }
       var r = rec(); r.grants = r.grants || {};
-      r.grants[today()] = { id: g.id, star: g.star, guaranteed: g.guaranteed, opened: false };
+      r.grants[today()] = { id: g.id, star: g.star, guaranteed: g.guaranteed, policy: g.policy, opened: false };
       saveRec(r); markDay();
       show(g);
     });
@@ -287,7 +267,7 @@
   /* 재접속 시 아직 안 연 알 다시 띄우기 */
   function reopenPending() {
     var r = rec(), g = r.grants && r.grants[today()];
-    if (g && !g.opened) show({ id: g.id, star: g.star, guaranteed: !!g.guaranteed });
+    if (g && !g.opened) show({ id: g.id, star: g.star, guaranteed: !!g.guaranteed, policy: g.policy });
   }
   function boot() {
     if (!document.body) return setTimeout(boot, 300);
