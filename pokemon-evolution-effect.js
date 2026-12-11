@@ -295,8 +295,21 @@
       const go = ok => {
         if (done || !alive()) return; done = true;
         if (!ok) { starRow.hidden = true; finish(); return; }
-        const id = Number(data.to.id), n = starCount(id);
-        starRow.setAttribute('aria-label', `별 ${n}개`); starRow.dataset.count = String(n);
+        const id = Number(data.to.id);
+        const tier = root.FamilyPokemonTier ? root.FamilyPokemonTier.tierForTotal(id, bst(id)) : String(starCount(id));
+        const rainbow = tier === 'rainbow', n = rainbow ? 1 : Number(tier);
+        if (rainbow) {
+          starEls.slice(1).forEach(star => { star.hidden = true; });
+          const first = starEls[0], gradient = first.querySelector('linearGradient');
+          gradient.replaceChildren(...['#d52169','#fb7c32','#ffc33d','#25b58f','#4281df','#824dbb'].map((color, i, colors) => {
+            const stop = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
+            stop.setAttribute('offset', String(i / (colors.length - 1)));
+            stop.setAttribute('stop-color', color);
+            return stop;
+          }));
+          gradient.setAttribute('x2', '1');
+        }
+        starRow.setAttribute('aria-label', rainbow ? '무지개 별' : `별 ${n}개`); starRow.dataset.count = String(n);
         description.textContent = (xpTxt ? xpTxt + ' · ' : '') + `전투력 ${bst(id)}`;
         set('stars');
         if (reduced) { starEls.slice(0, n).forEach(s => s.classList.add('on')); finish(); return; }
