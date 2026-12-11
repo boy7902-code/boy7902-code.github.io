@@ -551,7 +551,7 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
         function fieldBg(id) { return IMGDIR + "bf_" + id + ".webp"; }
         // ---------- 전설 둥지 ----------
         // 배지 3개부터 열린다. 둥지는 타입마다 하나(18개), 그 타입 배지가 있어야 열린다.
-        // 둥지마다 그날 전설 1마리(랜덤)가 있고, 이기면 볼 던지기(20%)로 잡는다. 못 잡으면 도망, 하루 한 번.
+        // 둥지마다 그날 전설 1마리(랜덤)가 있고, 이기면 볼 던지기(무지개 별은 10%, 그 외는 20%)로 잡는다. 못 잡으면 도망, 하루 한 번.
         var NEST_TYPES = ["풀", "불꽃", "물", "얼음", "전기", "에스퍼", "고스트", "노말", "벌레", "독", "땅", "바위", "비행", "드래곤", "악", "강철", "격투", "페어리"];
         var NEST_LEG = {};
         [144,145,146,150,151,243,244,245,249,250,251,377,378,379,380,381,382,383,384,385,386,480,481,482,483,484,485,486,487,488,489,490,491,492,493,494,638,639,640,641,642,643,644,645,646,647,648,649,716,717,718,719,720,721,772,773,785,786,787,788,789,790,791,792,793,794,795,796,797,798,799,800,801,802,803,804,805,806,807,808,809,888,889,890,891,892,893,894,895,896,897,898,905,1001,1002,1003,1004,1007,1008,1014,1015,1016,1017,1024,1025].forEach(function (id) {
@@ -559,7 +559,7 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
           if (!sp || !sp.types || !sp.types.length) return;
           (NEST_LEG[sp.types[0]] = NEST_LEG[sp.types[0]] || []).push(id);
         });
-        var NEST_CHANCE = 0.2;
+        function nestCatchChance(id) { return displayRank(id) === "rainbow" ? 0.1 : 0.2; }
         function nestHash(str) { var h = 0; for (var i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0; return h; }
         function nestObj(type) {
           var l = NEST_LEG[type] || [], dex = l.length ? l[nestHash(kstToday() + type) % l.length] : 0;
@@ -3627,7 +3627,7 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
 
             if (legendWin && state.legend.nest) {
               legendDone(state.legend.key);
-              var got = Math.random() < NEST_CHANCE, nm = state.legend.name;
+              var got = Math.random() < nestCatchChance(state.legend.dex), nm = state.legend.name;
               if (got) saveCaught(state.legend.dex);
               title.textContent = got ? "잡았다! ★" : nm + josa(nm, "이", "가") + " 도망쳤어…";
               $("result-text").textContent = got ? "볼 던지기 성공! 전설의 " + nm + josa(nm, "을", "를") + " 친구로 만났어!" :
@@ -4214,4 +4214,4 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
       })();
     </script>
   </body>
-  </html>
+              </html>
