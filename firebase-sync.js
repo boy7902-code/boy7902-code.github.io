@@ -1,3 +1,5 @@
+import {durableTransport} from './durable-transport.mjs';
+import {listReceipts,mergeReceiptBackup} from './durable-backup.mjs';
 /* ============================================================================
    우리 가족 대시보드 — Firebase Auth + Firestore 연동 모듈
 
@@ -764,6 +766,9 @@ export function createFamilySync(deps = {}) {
       ? { generation, role: r, uid: expectedUid }
       : null;
   };
+  const catchWrites=deps.durableMissionCatch===true;
+  const receiptDeps={sdk,db,household:root.split('/').at(-1)};
+  const catches=session=>durableTransport({...receiptDeps,uid:session.uid,isCurrent:()=>sessionIsCurrent(session.generation,session.role,session.uid)});
   const sessionChanged = () => ({ kind: 'session-changed', title: '로그인 상태가 바뀌었어요', message: '다시 로그인한 뒤 시도해 주세요.', retryable: false });
 
   /* ---- 역할 판별 + 차단 ---- */
@@ -815,6 +820,10 @@ export function createFamilySync(deps = {}) {
     PLAIN_COLLECTIONS.forEach((name) => {
       unsubs.push(sdk.onSnapshot(colRef(name), push(name), fail(name)));
     });
+    if(deps.readMissionCatchReceipts===true)unsubs.push(sdk.onSnapshot(colRef('missionCatchReceipts'),{includeMetadataChanges:true},snap=>{
+      if(!sessionIsCurrent(generation,subscribedRole,subscribedUid)||snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;
+      onData({key:'catchReceipts',docs:snap.docs.map(x=>{const d=x.data();return {...d,operation:x.id,key:d.logId,mission:d.logId.slice(11,-3)};})});
+    },fail('catchReceipts')));
     unsubs.push(sdk.onSnapshot(colRef('praiseGifts'), push('praiseGifts'), fail('praiseGifts')));
     // 이번 달 로그(화면용) + 미정산 로그(합계 계산용)
     const monthStart = kstMonthStart(nowFn());
@@ -875,17 +884,19 @@ export function createFamilySync(deps = {}) {
   }
 
   /** 아이 체크 → 로그 쓰기. 자정/지연 거절이면 안내용 분류를 돌려주고, 재시도로 살아납니다. */
-  async function writeLog(mission, { at, date, by, member, warningCount, forceBase, retries = 1 } = {}) {
+  async function writeLog(mission, { at, date, by, member, warningCount, forceBase, caughtSpeciesId, retries = 1 } = {}) {
     const session = activeSession({ by, r: role });
     if (!session || (session.role !== 'child' && session.role !== 'parent')) return { ok: false, cancelled: true, error: sessionChanged() };
     const today = kstTodayStr(nowFn());
+    const catchId=catchWrites&&session.role==='child'&&Number.isInteger(caughtSpeciesId)?globalThis.crypto.randomUUID():null;
     let attempt = 0;
     let lastErr = null;
     while (attempt <= retries) {
       const payload = buildLogPayload(mission, { at: attempt === 0 ? at : undefined, date, by, member, warningCount, forceBase });
       try {
         if (!sessionIsCurrent(session.generation, session.role, session.uid)) return { ok: false, cancelled: true, error: sessionChanged(), payload, attempts: attempt + 1 };
-        await sdk.setDoc(docRef(pathOf(`logs/${logDocId(payload)}`)), payload);
+        if(catchId){await catches(session).complete(payload,{id:catchId,species:caughtSpeciesId});payload.catchReceipt=catchId;}
+        else await sdk.setDoc(docRef(pathOf(`logs/${logDocId(payload)}`)), payload);
         return { ok: true, id: logDocId(payload), payload, attempts: attempt + 1 };
       } catch (e) {
         if (!sessionIsCurrent(session.generation, session.role, session.uid)) return { ok: false, cancelled: true, error: sessionChanged(), payload, attempts: attempt + 1 };
@@ -903,7 +914,8 @@ export function createFamilySync(deps = {}) {
     if (!session) return { ok: false, cancelled: true, error: sessionChanged() };
     try {
       if (!sessionIsCurrent(session.generation, session.role, session.uid)) return { ok: false, cancelled: true, error: sessionChanged() };
-      await sdk.deleteDoc(docRef(pathOf(`logs/${logDocId(log)}`)));
+      if(log.catchReceipt&&session.role==='child')await catches(session).cancel({logId:logDocId(log),id:log.catchReceipt});
+      else await sdk.deleteDoc(docRef(pathOf(`logs/${logDocId(log)}`)));
       return { ok: true };
     } catch (e) {
       if (!sessionIsCurrent(session.generation, session.role, session.uid)) return { ok: false, cancelled: true, error: sessionChanged() };
@@ -1420,6 +1432,7 @@ export function createFamilySync(deps = {}) {
         maxChunkBytes: chunks.reduce((m, c) => Math.max(m, c.bytes), 0),
         oversize: oversize.length,
         checksum: checksumOf(records),
+        ...(deps.readMissionCatchReceipts===true?{missionCatchReceipts:await listReceipts(receiptDeps)}:{}),
       };
     } catch (e) {
       if (e && e.code === 'auth/session-changed') return { skipped: true, reason: 'session-changed', chunks: [], docCount: 0, totalBytes: 0, checksum: checksumOf([]) };
@@ -1438,6 +1451,7 @@ export function createFamilySync(deps = {}) {
     if (!session) return { ok: false, cancelled: true, reason: 'session-changed', written: 0, verified: { matched: 0, mismatched: [] } };
     let written = 0;
     const preservedGiftRecords = [];
+    if(Object.hasOwn(backup,"missionCatchReceipts")){try{await mergeReceiptBackup({...receiptDeps,backup:backup.missionCatchReceipts});}catch(e){return {ok:false,reason:"receipt-restore-failed",written:0,verified:{matched:0,mismatched:[]}};}}
     const preserveGift = rec => rec.path.startsWith(pathOf('praiseGifts/')) || rec.path.startsWith(pathOf('logs/praise_'));
     let currentPath = '';
     try {
@@ -1556,6 +1570,7 @@ export function createFamilySync(deps = {}) {
     get role() { return role; },
     get uid() { return uid; },
     get listening() { return listening; },
+    durableMissionCatch:catchWrites,
     // 인증
     applyAuthUser, watchAuthState,
     signInWithRedirect: (provider) => sdk.signInWithRedirect(auth, provider),
@@ -1618,4 +1633,4 @@ export function docsToState({ collections = {}, summary = null, partner = null, 
   const seen = new Set();
   out.logs = all.filter((l) => { const k = l.id || logDocId(l); if (seen.has(k)) return false; seen.add(k); return true; });
   return out;
-           }
+                                                }
