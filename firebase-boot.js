@@ -5,7 +5,7 @@
    • 원격 도메인에서는 firebase-config.js 설정을 사용하고 emulator=true 면 실패 처리.
    • 로그인은 팝업 우선, 팝업이 막힌 경우에만 redirect 로 넘어갑니다.
    ========================================================================== */
-import * as Sync from './firebase-sync.js?v=childpin-20261206';
+import * as Sync from './firebase-sync.js?v=mission-receipts-20261212-1';
 import { firebaseConfigForRuntime } from './firebase-runtime.js';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
 import * as authSdk from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
@@ -29,6 +29,8 @@ if (CONFIG.emulator) {
 const sdk = { ...fsSdk, ...authSdk };
 const sync = Sync.createFamilySync({
   sdk, auth, db,
+  durableMissionCatch: false,
+  readMissionCatchReceipts: true,
   onData: (payload) => window.dispatchEvent(new CustomEvent('family-sync-data', { detail: payload })),
   onError: (info) => window.dispatchEvent(new CustomEvent('family-sync-error', { detail: info })),
 });
@@ -290,3 +292,6 @@ window.FamilySyncBoot = {
 window.dispatchEvent(new CustomEvent('family-sync-ready'));
 /* 폰·태블릿 도감 동기화(잡은 포켓몬·졸업 도감 합집합) — 실패해도 화면은 그대로 동작 */
 import('./dex-sync.js?v=dex-count-20261212-v4').then((m) => m.startDexSync({ sdk, auth, db })).catch(() => {});
+
+const receiptMarker=document.getElementById("missionReceiptRelease");
+if(receiptMarker&&sync.durableMissionCatch===false&&globalThis.FamilyDurableReceipt&&globalThis.FamilyDashboard?.missionEggCommitState)receiptMarker.hidden=false;

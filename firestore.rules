@@ -176,10 +176,62 @@ service cloud.firestore {
        문서 ID 규칙: {date}_{mid}_m3 → 같은 날 같은 미션 중복 생성을 원천 차단 */
     match /households/{hh}/logs/{logId} {
       allow read: if isFamily();
-      allow create: if isParent() || (isChild() && (('giftId' in request.resource.data && praiseLogCreate(hh, logId)) || childLogCreate(hh, logId) || bonusLogCreate(logId)));
+      allow create: if ('catchReceipt' in request.resource.data)
+        ? (missionReceiptWritesEnabled() && isChild() && durablePairedCreate(hh, logId) && childLogCreate(hh, logId))
+        : (isParent() || (isChild() && (('giftId' in request.resource.data && praiseLogCreate(hh, logId)) || childLogCreate(hh, logId) || bonusLogCreate(logId))));
       allow update: if isParent();
       allow delete: if isParent()
-        || (isChild() && childLogDelete());
+        || (isChild() && childLogDelete() && (!('catchReceipt' in resource.data) || durablePairedCancel(hh, logId)));
+    }
+
+    function missionReceiptWritesEnabled() { return false; }
+    function durablePairedCreate(hh, logId) {
+      let id = request.resource.data.catchReceipt;
+      let p = /databases/$(database)/documents/households/$(hh)/missionCatchReceipts/$(id);
+      return id is string && id.matches('^[a-z0-9-]{8,80}$') && !exists(p)
+          && getAfter(p).data.logId == logId && getAfter(p).data.uid == request.auth.uid;
+    }
+    function durablePairedCancel(hh, logId) {
+      let id = resource.data.catchReceipt;
+      let p = /databases/$(database)/documents/households/$(hh)/missionCatchReceipts/$(id);
+      return get(p).data.logId == logId && get(p).data.status == 'active'
+          && getAfter(p).data.status == 'cancelled';
+    }
+    match /households/{hh}/missionCatchReceipts/{receiptId} {
+      allow read: if isFamily();
+      allow create: if (isChild() && durableReceiptCreate(hh, receiptId))
+        || (isParent() && receiptId.matches('^[a-z0-9-]{8,80}$') && restoredReceiptShape(request.resource.data));
+      allow update: if (isChild() && durableReceiptCancel(hh, receiptId))
+        || (isParent() && resource.data.status == 'active'
+           && request.resource.data.status == 'cancelled'
+           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']));
+      allow delete: if false;
+    }
+    function restoredReceiptShape(d) {
+      return d.keys().hasOnly(['logId','uid','species','date','status'])
+        && d.logId is string && d.logId.size() > 0 && d.logId.size() <= 500
+        && d.uid is string && d.uid.size() > 0 && d.uid.size() <= 128
+        && d.species is int && d.species >= 1 && d.species <= 1025
+        && d.date is string && d.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && (d.status == 'active' || d.status == 'cancelled');
+    }
+    function durableReceiptCreate(hh, receiptId) {
+      let d = request.resource.data;
+      let p = /databases/$(database)/documents/households/$(hh)/logs/$(d.logId);
+      let l = getAfter(p).data;
+      return d.keys().hasOnly(['logId','uid','species','status','date'])
+          && d.uid == request.auth.uid && d.status == 'active' && d.species is int
+          && d.species >= 1 && d.species <= 1025 && isTodayKst(d.date)
+          && !exists(p) && l.createdBy == d.uid && l.date == d.date && l.catchReceipt == receiptId;
+    }
+    function durableReceiptCancel(hh, receiptId) {
+      let d = resource.data;
+      let p = /databases/$(database)/documents/households/$(hh)/logs/$(d.logId);
+      let l = get(p).data;
+      return d.uid == request.auth.uid && d.status == 'active' && isTodayKst(d.date)
+          && l.createdBy == d.uid && l.settled == false && l.catchReceipt == receiptId
+          && request.resource.data.diff(d).affectedKeys().hasOnly(['status'])
+          && request.resource.data.status == 'cancelled' && !existsAfter(p);
     }
 
     // Official KR holiday dates are maintained by a parent-owned calendar document.
@@ -215,7 +267,7 @@ service cloud.firestore {
       return d.keys().hasAll(['id', 'date', 'at', 'mid', 'title', 'member', 'base', 'bonus', 'earlyBonus',
                               'earned', 'due', 'goalMet', 'settled', 'createdAt', 'createdBy'])
         && d.keys().hasOnly(['id', 'date', 'at', 'mid', 'title', 'member', 'base', 'bonus', 'earlyBonus',
-                             'earned', 'due', 'goalMet', 'settled', 'createdAt', 'createdBy', 'warningCount'])
+                             'earned', 'due', 'goalMet', 'settled', 'createdAt', 'createdBy', 'warningCount', 'catchReceipt'])
         // 문서 ID = 날짜_미션_구성원 (중복·중복 ID 조작 차단)
         && logId == d.date + '_' + d.mid + '_' + d.member
         // 로그의 member 는 '완료한 사람' — 아이 기기에서 만드는 로그는 항상 m3
