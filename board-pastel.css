@@ -272,3 +272,43 @@ html body.dashboard-refresh.selected-phone #cardChores #choreList#choreList>.cho
 html body.dashboard-refresh.selected-phone #cardChores #choreList#choreList>.chore:has(.due-chip) .chore-main{margin-top:124px!important}
 html body.dashboard-refresh.selected-phone #cardChores #choreList#choreList>.chore .chore-main .days-chip,html body.dashboard-refresh.selected-phone #cardChores #choreList#choreList>.chore .chore-main .due-chip{font-size:11px!important}
 }
+
+/* Galaxy-class tablet portrait: use the same card scale as the rotated home,
+   while leaving the phone and landscape rules untouched. */
+@media (orientation:portrait) and (min-width:600px) and (min-height:880px){
+  html body.dashboard-refresh{--portrait-mission-width:clamp(122px,calc((100vh - 444px)/5),260px);--portrait-mission-height:max(280px,calc(100vw - 389px));}
+  html body.dashboard-refresh:is(.selected-dashboard,.selected-phone) #cardChores #choreList#choreList,
+  html body.dashboard-refresh #screenDetailBody #choreList#choreList{
+    display:grid!important;grid-template-columns:repeat(auto-fill,minmax(var(--portrait-mission-width),var(--portrait-mission-width)))!important;
+    grid-auto-flow:row!important;grid-auto-columns:auto!important;
+    grid-template-rows:none!important;grid-auto-rows:minmax(var(--portrait-mission-height),auto)!important;
+    justify-content:center!important;align-content:start!important;gap:14px!important;
+  }
+  html body.dashboard-refresh:is(.selected-dashboard,.selected-phone) #cardChores #choreList#choreList>.chore,
+  html body.dashboard-refresh #screenDetailBody #choreList#choreList>.chore{
+    display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;
+    width:100%!important;min-width:0!important;min-height:var(--portrait-mission-height)!important;height:100%!important;max-height:none!important;
+  }
+  html body.dashboard-refresh #choreList#choreList>.chore img.mission-art{
+    top:30px!important;width:auto!important;height:128px!important;max-width:calc(100% - 20px)!important;object-fit:contain!important;
+  }
+  html body.dashboard-refresh #choreList#choreList>.chore .chore-main{
+    align-self:stretch!important;flex:0 0 auto!important;min-width:0!important;width:100%!important;max-width:none!important;
+    margin-top:156px!important;overflow:visible!important;height:auto!important;max-height:none!important;
+  }
+  html body.dashboard-refresh #choreList#choreList>.chore:has(.due-chip) .chore-main{margin-top:156px!important;}
+  html body.dashboard-refresh #choreList#choreList>.chore .chore-top{
+    display:flex!important;flex-direction:row!important;justify-content:center!important;min-width:0!important;width:100%!important;
+  }
+  html body.dashboard-refresh #choreList#choreList>.chore .chore-title{
+    display:block!important;min-width:0!important;width:100%!important;max-width:none!important;
+    white-space:normal!important;word-break:keep-all!important;overflow-wrap:anywhere!important;text-overflow:clip!important;
+    text-align:center!important;font-size:18px!important;line-height:1.3!important;
+  }
+  html body.dashboard-refresh #choreList#choreList>.chore .chore-meta{width:100%!important;min-width:0!important;flex-wrap:wrap!important;justify-content:center!important;}
+  html body.dashboard-refresh #choreList#choreList>.chore .chore-meta :is(.days-chip,.due-chip,.done-chip){max-width:100%;white-space:normal;overflow-wrap:anywhere;}
+  html body.dashboard-refresh #choreList#choreList>.chore.has-timebar .chore-main{padding-bottom:54px!important;}
+  html body.dashboard-refresh #choreList#choreList>.chore.has-timebar .mission-card-timebar{left:10px;right:10px;top:auto;bottom:12px;width:auto;margin:0;padding:4px 6px;background:rgba(255,253,246,.88);border-radius:10px;}
+  html body.dashboard-refresh #choreList#choreList>.chore.has-timebar .mission-card-timebar .timebar-tier{display:none!important;}
+  html body.dashboard-refresh #choreList#choreList>.chore.has-timebar .mission-card-timebar .timebar-track{margin:3px 0 0;}
+   }
