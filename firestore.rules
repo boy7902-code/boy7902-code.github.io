@@ -386,15 +386,22 @@ service cloud.firestore {
         && d.caughtTimes.diff(o.caughtTimes).removedKeys().size() == 0
         && d.dex.diff(o.dex).removedKeys().size() == 0;
     }
+    // Prevent this single retired legacy receipt from reappearing after removal.
+    function hasRetiredBreakfastCatch(d) {
+      return d.get('caught', {}).get('256', '') == '2026-12-12'
+        && d.get('caughtSrc', {}).get('256', '') == 'mission:ms-bab@2026-12-12';
+    }
     match /households/{hh}/child_state/dex {
       allow read: if isFamily();
-      allow create: if isChild() && dexShape();
-      allow update: if isChild() && dexShape() && dexGrowsOnly();
-      allow write: if isParent();
+      allow create: if (isParent() || (isChild() && dexShape()))
+        && (hh != 'main' || !hasRetiredBreakfastCatch(request.resource.data));
+      allow update: if (isParent() || (isChild() && dexShape() && dexGrowsOnly()))
+        && (hh != 'main' || !hasRetiredBreakfastCatch(request.resource.data) || hasRetiredBreakfastCatch(resource.data));
+      allow delete: if isParent();
     }
     match /households/{hh}/child_state/{docId} {
       allow read: if isFamily();
-      allow write: if isParent() && docId != 'partner';
+      allow write: if isParent() && docId != 'partner' && docId != 'dex';
     }
 
     /* ───────────── 부모 전용 비공개 설정(private) ─────────────
@@ -545,4 +552,3 @@ service cloud.firestore {
     }
   }
 }
-
