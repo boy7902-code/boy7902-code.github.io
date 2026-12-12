@@ -1,10 +1,11 @@
-/* Inert in this release. The exact receipt guard is not activated. */
+/* One-time retired breakfast receipt. Future mission undo is independent. */
 (() => {
  'use strict';
- const version = 'dex-20261212-v2';
+ const version = 'dex-20261212-v3';
  // The future live switch is independent of acquisition and undo logic.
- let exclude = false;
- const isOld = (data,id) => exclude && String(id)==='256' && data.caught?.[id]==='2026-12-12' && data.caughtSrc?.[id]==='mission:ms-bab@2026-12-12' && (data.caughtTimes?.[id]||1)===1;
+ const exclude = true;
+ const hasLegacy = (data,id) => exclude && String(id)==='256' && data.caught?.[id]==='2026-12-12' && data.caughtSrc?.[id]==='mission:ms-bab@2026-12-12';
+ const isOld = (data,id) => hasLegacy(data,id) && (data.caughtTimes?.[id]||1)===1;
  function verify() {
    const flag = document.getElementById('dexSyncCompatMarker');
    if (flag && window.FamilyDexMergeCore?.compatVersion === version && window.FamilyDashboard && window.FamilyDexSync) {
@@ -12,6 +13,6 @@
      flag.hidden = false;
    }
  }
- window.FamilyDexCompat = Object.freeze({version,isOld,verify});
+ window.FamilyDexCompat = Object.freeze({version,hasLegacy,isOld,verify});
  window.addEventListener('DOMContentLoaded',verify,{once:true});
 })();
