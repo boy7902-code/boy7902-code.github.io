@@ -117,7 +117,7 @@
   function ownedIds() {
     var s = new Set(), i, o;
     try {
-      var snap = window.FamilyDexSync && window.FamilyDexSync.snapshot ? window.FamilyDexSync.snapshot() : null;
+      var snap = window.FamilyDexSync?.missionReceiptSnapshot?.() || window.FamilyDexSync?.snapshot?.() || null;
       if (snap && snap.caught) Object.keys(snap.caught).forEach(function (k) { if (+k > 0) s.add(+k); });
       if (snap && snap.caughtSrc) Object.keys(snap.caughtSrc).forEach(function (k) { if (+k > 0) s.add(+k); });
     } catch (e) {}
@@ -227,10 +227,17 @@
     cards.forEach(function (c) { if (c.classList.contains('done')) done++; });
     return { total: cards.length, done: done };
   }
+  function mayGrantWithCommittedMission() {
+    var state = window.FamilyDashboard?.missionEggCommitState?.();
+    if (state == null) return true;
+    var ms = missionState();
+    return state === 'ready' && !!ms?.total && ms.done >= ms.total;
+  }
   function maybeGrant(fromLoad) {
+    if (!mayGrantWithCommittedMission()) { wasAllDone = null; return; }
     if (grantedToday()) return;
     loadDexScripts(function () {
-      if (grantedToday()) return;
+      if (grantedToday() || !mayGrantWithCommittedMission()) { wasAllDone = null; return; }
       var g = roll();
       if (!g) { wasAllDone = null; return; }
       var r = rec(); r.grants = r.grants || {};
@@ -243,6 +250,7 @@
     var ms = missionState();
     if (!ms || !ms.total) { wasAllDone = null; return; }
     var allDone = ms.done >= ms.total;
+    if (allDone && !mayGrantWithCommittedMission()) { clearTimeout(settleTimer); wasAllDone = false; return; }
     if (allDone && wasAllDone === false) { /* 방금 마지막 카드가 끝났다 */
       wasAllDone = true;
       clearTimeout(settleTimer);
