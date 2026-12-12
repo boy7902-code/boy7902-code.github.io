@@ -37,6 +37,8 @@ export function startDexSync({ sdk, auth, db, core = globalThis.FamilyDexMergeCo
   }
 
   function onRemote(snap) {
+    // A stale/missing cache is not evidence of the exact server cleanup.
+    if (globalThis.FamilyDexCompat?.isOld(snapshot() || {}, "256") && (snap.metadata?.fromCache || snap.metadata?.hasPendingWrites)) return;
     remote = snap.exists() ? snap.data() : {};
     const local = snapshot();
     if (!local) return;
@@ -50,7 +52,7 @@ export function startDexSync({ sdk, auth, db, core = globalThis.FamilyDexMergeCo
     remote = null; failures = 0; nextOk = 0;
     uid = user ? user.uid : '';
     if (!uid) return;
-    unsub = sdk.onSnapshot(ref(), onRemote, () => { /* 읽기 실패는 조용히 */ });
+    unsub = sdk.onSnapshot(ref(), { includeMetadataChanges: true }, onRemote, () => { /* 읽기 실패는 조용히 */ });
   }
 
   const offAuth = sdk.onAuthStateChanged(auth, attach);
