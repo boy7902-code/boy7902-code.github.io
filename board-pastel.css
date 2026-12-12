@@ -312,3 +312,10 @@ html body.dashboard-refresh.selected-phone #cardChores #choreList#choreList>.cho
   html body.dashboard-refresh #choreList#choreList>.chore.has-timebar .mission-card-timebar .timebar-tier{display:none!important;}
   html body.dashboard-refresh #choreList#choreList>.chore.has-timebar .mission-card-timebar .timebar-track{margin:3px 0 0;}
    }
+
+/* Tablet landscape: lower the normal partner art and, on shorter landscape
+   viewports, its name enough to keep it clear of the experience controls. */
+@media (orientation:landscape) and (min-width:1024px) and (min-height:600px) and (max-height:780px){
+  html body.dashboard-refresh.selected-dashboard #cardChores .char-panel:not(.child-egg-view):not(:has(#childNextEggBtn:not([hidden]))) .partner-art-summary:has(#charStage>.poke-img) #charStage{translate:0 36px;}
+  html body.dashboard-refresh.selected-dashboard #cardChores .char-panel:not(.child-egg-view):not(:has(#childNextEggBtn:not([hidden]))) .partner-art-summary:has(#charStage>.poke-img) .char-nameline{translate:0 39px;}
+   }
