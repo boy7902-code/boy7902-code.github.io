@@ -72,15 +72,23 @@
     Object.keys(L.caughtTimes).concat(Object.keys(R.caughtTimes)).forEach(function (id) {
       M.caughtTimes[id] = Math.max(L.caughtTimes[id] || 0, R.caughtTimes[id] || 0);
     });
+    // The retired receipt may leave only its old count during field-by-field cleanup.
+    // If there is any real catch, preserve the merged source and count as before.
+    if (root.FamilyDexCompat?.isRetiredOrphan(M,'256')) { delete M.caughtTimes[256]; }
     Object.keys(L.dex).concat(Object.keys(R.dex)).forEach(function (k) {
       var a = L.dex[k], b = R.dex[k];
       M.dex[k] = !a ? b : !b ? a : (a.times > b.times ? a : b);
     });
     // 날짜를 모르는 caught 는 빈 날짜로 둔다(화면에는 날짜 없이 "만났어요"만 표시)
-    var sM = sig(M);
-    return { merged: M, toLocal: sM !== sig(L) || !!discard, toRemote: sM !== sig(R) };
+    var sM = sig(M), remoteWrite = M;
+    // Child writes cannot remove existing server counts. Preserve this one only
+    // for the outbound write until the guardian clears it, then never re-add it.
+    if (root.FamilyDexCompat?.isRetiredOrphan(R,'256') && root.FamilyDexCompat?.isRetiredOrphan({ ...M, caughtTimes:{...M.caughtTimes,256:1} },'256')) {
+      remoteWrite = { ...M, caughtTimes:{ ...M.caughtTimes, 256:1 } };
+    }
+    return { merged:M, remoteWrite, toLocal:sM !== sig(L) || !!discard, toRemote:sig(remoteWrite) !== sig(R) };
   }
-  var api = { compatVersion: 'dex-20261212-v3', normalize: normalize, merge: merge, sig: sig };
+  var api = { compatVersion: 'dex-20261212-v4', normalize: normalize, merge: merge, sig: sig };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.FamilyDexMergeCore = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
