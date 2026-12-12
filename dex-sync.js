@@ -25,7 +25,8 @@ export function startDexSync({ sdk, auth, db, core = globalThis.FamilyDexMergeCo
         const snap = await tx.get(ref());
         const cur = snap.exists() ? snap.data() : {};
         const res = core.merge(snapshot() || local, cur);
-        if (res.toRemote) tx.set(ref(), { caught: res.merged.caught, caughtTimes: res.merged.caughtTimes, caughtSrc: res.merged.caughtSrc, dex: res.merged.dex, updatedAt: sdk.serverTimestamp() });
+        const data = res.remoteWrite || res.merged;
+        if (res.toRemote) tx.set(ref(), { caught: data.caught, caughtTimes: data.caughtTimes, caughtSrc: data.caughtSrc, dex: data.dex, updatedAt: sdk.serverTimestamp() });
         return res.merged;
       });
       failures = 0;
