@@ -43,7 +43,6 @@
       var id = String(n), want = n % 3 === 0 ? 'egg@2026-12-05' : 'battle@2026-12-01';
       if (out.caught[id] === '2026-12-09' && out.caughtSrc[id] === want) { delete out.caught[id]; delete out.caughtSrc[id]; delete out.caughtTimes[id]; }
     });
-    if (root.FamilyDexCompat?.isOld(out,'256')) { delete out.caught[256]; delete out.caughtSrc[256]; delete out.caughtTimes[256]; }
     var d = s.dex;
     var list = Array.isArray(d) ? d : (d && typeof d === 'object' ? Object.keys(d).map(function (k) { var e = d[k]; return e && typeof e === 'object' ? Object.assign({ key: k }, e) : null; }) : []);
     list.forEach(function (e) { var n = normDex(e); if (n && (!out.dex[n.key] || n.times > out.dex[n.key].times)) out.dex[n.key] = n; });
@@ -60,6 +59,9 @@
   /* local: 이 기기 값, remote: 서버 값. 결과 merged 와 어느 쪽을 고쳐야 하는지 돌려준다. */
   function merge(local, remote) {
     var L = normalize(local), R = normalize(remote), M = { caught: {}, caughtTimes: {}, caughtSrc: {}, dex: {} };
+    // Only discard the stale local receipt once a server read no longer has it.
+    var discard = root.FamilyDexCompat?.isOld(L,'256') && !root.FamilyDexCompat?.hasLegacy(R,'256');
+    if (discard) { delete L.caught[256]; delete L.caughtSrc[256]; delete L.caughtTimes[256]; }
     Object.keys(L.caught).concat(Object.keys(R.caught)).forEach(function (id) {
       M.caught[id] = R.caught[id] || L.caught[id] || '';
     });
@@ -76,9 +78,9 @@
     });
     // 날짜를 모르는 caught 는 빈 날짜로 둔다(화면에는 날짜 없이 "만났어요"만 표시)
     var sM = sig(M);
-    return { merged: M, toLocal: sM !== sig(L), toRemote: sM !== sig(R) };
+    return { merged: M, toLocal: sM !== sig(L) || !!discard, toRemote: sM !== sig(R) };
   }
-  var api = { compatVersion: 'dex-20261212-v2', normalize: normalize, merge: merge, sig: sig };
+  var api = { compatVersion: 'dex-20261212-v3', normalize: normalize, merge: merge, sig: sig };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.FamilyDexMergeCore = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
