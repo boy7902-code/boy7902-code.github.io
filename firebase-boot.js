@@ -29,7 +29,7 @@ if (CONFIG.emulator) {
 const sdk = { ...fsSdk, ...authSdk };
 const sync = Sync.createFamilySync({
   sdk, auth, db,
-  durableMissionCatch: false,
+  durableMissionCatch: true,
   readMissionCatchReceipts: true,
   onData: (payload) => window.dispatchEvent(new CustomEvent('family-sync-data', { detail: payload })),
   onError: (info) => window.dispatchEvent(new CustomEvent('family-sync-error', { detail: info })),
