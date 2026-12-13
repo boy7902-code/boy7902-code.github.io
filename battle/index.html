@@ -516,9 +516,11 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
         var BADGE_KEY = "family-dashboard:badges"; // { grass: "2026-12-07", ... } 배지를 딴 날
         var LEGEND_KEY = "battle:legends"; // { met: { mew: "날짜" }, tried: { date, keys: [] } }
         function loadJSON(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || "null"); return v && typeof v === "object" ? v : d; } catch (e) { return d; } }
-        function badges() { return loadJSON(BADGE_KEY, {}); }
+        var shownBadges = null;
+        function localBadges() { return loadJSON(BADGE_KEY, {}); }
+        function badges() { return shownBadges || localBadges(); }
         function hasBadge(id) { return !!badges()[id]; }
-        function addBadge(id) { var b = badges(); if (!b[id]) b[id] = kstToday(); try { localStorage.setItem(BADGE_KEY, JSON.stringify(b)); } catch (e) {} }
+        function addBadge(id) { var b = localBadges(); if (!b[id]) b[id] = kstToday(); try { localStorage.setItem(BADGE_KEY, JSON.stringify(b)); } catch (e) {} window.dispatchEvent(new Event('family-adventure-badge-saved')); }
         function islandDone(i) { var b = badges(); return ISLANDS[i].fields.every(function (f) { return b[f.id]; }); }
         function islandOpen(i) { if (i === 3) return allBadges(); for (var k = 0; k < i; k++) if (!islandDone(k)) return false; return true; }
         function allBadges() { return islandDone(0) && islandDone(1) && islandDone(2); }
@@ -4226,8 +4228,15 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
           if (event.persisted) refreshBadgeViews();
         });
 
+        window.FamilyAdventureBadges = Object.freeze({
+          local: localBadges,
+          render: function (value) { shownBadges = value; refreshBadgeViews(); },
+          status: function (status) { document.documentElement.dataset.adventureBadgeSync = status; }
+        });
         renderCollection();
       })();
     </script>
+    <script src="../firebase-config.js?v=1"></script>
+    <script type="module" src="adventure-badge-sync.mjs?v=20261213-1" onerror="document.documentElement.dataset.adventureBadgeSync='unavailable'"></script>
   </body>
   </html>
