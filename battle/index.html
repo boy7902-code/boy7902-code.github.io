@@ -65,7 +65,9 @@ html.x-rot body .x-badges{max-height:94vw!important;width:min(1180px,96vh)!impor
 html.x-rot body #ov-badges{width:100vh!important;height:100vw!important;inset:auto!important;top:0!important;left:0!important}
 html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,minmax(66px,1fr))!important}
 </style>
-<style>.x-rainbow{display:inline-flex;align-items:center;justify-content:center;gap:2px;vertical-align:middle;white-space:nowrap;letter-spacing:0;color:#63359a}.x-rainbow svg{width:1.2em;height:1.2em;flex:none}</style></head>
+<style>.x-rainbow{display:inline-flex;align-items:center;justify-content:center;gap:2px;vertical-align:middle;white-space:nowrap;letter-spacing:0;color:#63359a}.x-rainbow svg{width:1.2em;height:1.2em;flex:none}</style>
+<link rel="stylesheet" href="adventure-team-four.css?v=20261213-1">
+</head>
   <body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="rainbow-star" x2="100%" y2="100%"><stop offset="0" stop-color="#d52169"/><stop offset="0.2" stop-color="#fb7c32"/><stop offset="0.4" stop-color="#ffc33d"/><stop offset="0.6" stop-color="#25b58f"/><stop offset="0.8" stop-color="#4281df"/><stop offset="1" stop-color="#824dbb"/></linearGradient></defs></svg>
     <div class="page" id="top">
       <main class="main x-app" id="app">
@@ -74,7 +76,7 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
           <div class="x-pick-main">
             <div>
               <h1 id="start-title">포켓몬 배틀!</h1>
-              <p class="x-subtitle">내 포켓몬 3마리를 골라 모험을 떠나자 · 놀이방 친구만 갈 수 있어요</p>
+              <p class="x-subtitle">내 포켓몬을 최대 4마리까지 골라 모험을 떠나자 · 놀이방 친구만 갈 수 있어요</p>
             </div>
             <div class="x-filterbar">
               <input class="x-search" id="search" type="search" placeholder="이름이나 번호로 찾기" aria-label="포켓몬 이름이나 번호로 찾기" autocomplete="off" />
@@ -86,7 +88,7 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
           </div>
           <div class="x-panel">
             <div class="x-teamcard">
-              <p class="x-count" id="pick-count">같이 싸울 친구를 3마리까지 골라줘</p>
+              <p class="x-count" id="pick-count">같이 싸울 친구를 4마리까지 골라줘</p>
               <div class="x-slots" id="team-slots"></div>
               <button class="x-btn x-btn--primary x-hidden" id="btn-resume" type="button">▶ 이어하기</button>
               <button class="x-btn x-btn--primary" id="btn-start" disabled>모험 지도 열기 ▶</button>
@@ -672,7 +674,8 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
         var RM = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         var $ = function (id) { return document.getElementById(id); };
         var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
-        var NUM = ["①", "②", "③"];
+        var NUM = ["①", "②", "③", "④"];
+        var TEAM_MAX = NUM.length;
 
         // ---------- LOGIC ----------
         function genericMoves(mon) {
@@ -902,7 +905,7 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
 
         function renderTeamSlots() {
           var h = "";
-          for (var i = 0; i < 3; i++) {
+          for (var i = 0; i < TEAM_MAX; i++) {
             var id = state.picked[i];
             h += '<span class="x-slot' + (id ? " is-full" : "") + '">' + (id ? '<img src="' + IMG + id + '.png" alt="">' : "") + "</span>";
           }
@@ -933,7 +936,7 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
             box.appendChild(b);
           });
           var n = state.picked.length;
-          $("pick-count").innerHTML = n === 0 ? "같이 싸울 친구를 3마리까지 골라줘" : "같이 싸울 친구 <b>" + n + "/3</b>";
+          $("pick-count").innerHTML = n === 0 ? "같이 싸울 친구를 " + TEAM_MAX + "마리까지 골라줘" : "같이 싸울 친구 <b>" + n + "/" + TEAM_MAX + "</b>";
           renderTeamSlots();
           renderBadgePanel();
           $("btn-start").disabled = n === 0;
@@ -3362,7 +3365,8 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
             if (i === state.active || m.hp <= 0) return;
             var b = document.createElement("button");
             b.className = "x-mon";
-            b.innerHTML = monCard(m, '<span class="x-mon__hp">' + starsHTML(m.id) + " · HP " + m.hp + "/" + m.max + "</span>");
+            b.innerHTML = picHTML(m) + '<span class="x-mon__name">' + m.name + "</span>" + typeChips(m.types) +
+              '<span class="x-mon__hp">HP ' + m.hp + "/" + m.max + "</span>";
             b.addEventListener("click", function () { switchTo(i, forced); });
             box.appendChild(b);
           });
@@ -3719,7 +3723,7 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
         function togglePick(id) {
           var i = state.picked.indexOf(id);
           if (i >= 0) state.picked.splice(i, 1);
-          else if (state.picked.length < 3) state.picked.push(id);
+          else if (state.picked.length < TEAM_MAX) state.picked.push(id);
           renderCollection();
         }
 
@@ -3803,7 +3807,7 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
           state.field = FIELDS[r.field];
           state.legend = null;
           // 이어한 뒤 지도로 돌아가 다른 필드·전설에 갈 때도 같은 팀을 쓴다
-          state.picked = r.team.map(function (m) { return m.id; }).filter(function (id) { return SPECIES[id]; }).slice(0, 3);
+          state.picked = r.team.map(function (m) { return m.id; }).filter(function (id) { return SPECIES[id]; }).slice(0, TEAM_MAX);
           state.wins = r.wins | 0;
           state.best = Math.max(state.best, r.best | 0);
           $("screen-start").classList.add("x-hidden");

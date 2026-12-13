@@ -1,0 +1,28 @@
+#ov-switch .x-sheet{width:min(680px,100%);max-height:calc(100dvh - 24px);overflow:auto;box-sizing:border-box}
+html body #ov-switch #switch-list{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px}
+@media(max-width:570px){html body #ov-switch #switch-list{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:570px){
+html.force-port body .x-app:has(#screen-start:not(.x-hidden)){padding-top:56px!important}
+html.force-port body #screen-start.x-start .x-panel{width:100%!important;max-width:none!important;flex:0 0 auto!important;height:auto!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px!important;padding:0 6px!important;overflow:visible!important;order:0}
+html.force-port body #screen-start.x-start .x-panel>.x-teamcard{grid-column:1/-1;grid-row:1;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px!important}
+html.force-port body #screen-start.x-start .x-panel #pick-count,html.force-port body #screen-start.x-start .x-panel #team-slots{grid-column:1/-1}
+html.force-port body #screen-start #team-slots{display:grid!important;grid-template-columns:repeat(4,max-content)}
+html.force-port body #screen-start #team-slots>*{width:50px!important;height:50px!important}
+html.force-port body #screen-start.x-start .x-panel #btn-start,html.force-port body #screen-start.x-start .x-panel #btn-resume{width:100%;height:52px!important;min-height:52px!important}
+html.force-port body #screen-start.x-start .x-panel:not(:has(#btn-resume:not(.x-hidden))) #btn-start{grid-column:1/-1}
+html.force-port body #screen-start.x-start .x-panel>.x-badgecard{grid-column:1;grid-row:2}
+html.force-port body #screen-start.x-start .x-panel>.x-homebtn{grid-column:2;grid-row:2}
+html.force-port body #screen-start.x-start .x-panel>.x-info2{grid-column:1/-1;grid-row:3}
+html.force-port body #screen-start .x-pick-main{order:1}
+html.force-port body #screen-start .x-pick-main:has(#start-title){display:flex!important;flex-direction:column!important}
+html.force-port body #screen-start .x-filterbar{display:flex!important;flex-wrap:nowrap!important;width:100%;gap:4px!important}
+html.force-port body #screen-start .x-filterbar .x-search{flex:1;min-width:68px;width:0!important}
+html.force-port body #screen-start .x-filterbar .x-filters{display:flex;gap:4px;flex-shrink:0}
+}
+
+html.x-short:not(.force-port) body #screen-start #team-slots{display:grid;grid-template-columns:repeat(2,max-content);gap:4px!important}
+#ov-switch #switch-list .x-mon{border:2px solid #ead9b7;border-radius:18px;gap:5px;padding:9px 8px 11px;min-height:150px;background:#fffaf0}
+#ov-switch #switch-list .x-mon__hp{font-weight:750;white-space:nowrap}
+#ov-switch #switch-list .x-pic img{width:90px;height:90px;object-fit:contain}
+html.x-short #ov-switch .x-sheet{padding:14px 18px;gap:10px}
+html.x-short #ov-switch #switch-list .x-pic img{width:76px;height:76px}
