@@ -595,7 +595,7 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
           d.appendChild(b);
           return d;
         }
-        function openNest(type) {
+        function openNest(type, refreshOnly) {
           nestCur = type;
           var L = nestObj(type), st = nestStatus(type), seen = st === "tried";
           $("nest-title").textContent = "★ " + type + " 둥지";
@@ -610,9 +610,10 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
           go.textContent = st === "open" ? "도전하기" : st === "tried" ? "내일 다시" : "아직 닫혀 있어";
           $("ov-nests").hidden = true;
           $("ov-nest").hidden = false;
-          (go.disabled ? $("btn-nest-close") : go).focus();
+          if (!refreshOnly) (go.disabled ? $("btn-nest-close") : go).focus();
         }
-        function openNestList() {
+        function openNestList(refreshOnly) {
+          var focused = refreshOnly && $("nests-grid").contains(document.activeElement) && document.activeElement.getAttribute("data-t");
           var html = "";
           NEST_TYPES.forEach(function (t) {
             var st = nestStatus(t), L = nestObj(t), today = false;
@@ -625,7 +626,8 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
           [].forEach.call($("nests-grid").querySelectorAll(".x-nt"), function (b) { b.addEventListener("click", function () { openNest(b.getAttribute("data-t")); }); });
           $("ov-nest").hidden = true;
           $("ov-nests").hidden = false;
-          $("btn-nests-close").focus();
+          if (focused) $("nests-grid").querySelector('[data-t="' + focused + '"]')?.focus({ preventScroll: true });
+          else if (!refreshOnly) $("btn-nests-close").focus();
         }
         function curFieldName() { return state.legend ? state.legend.place : state.field ? state.field.name : ""; }
         var MAX_WAVE = 10;
@@ -911,7 +913,7 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
               h += '<span class="x-bd' + (bset[f.id] ? " is-on" : "") + '"><img src="' + badgeImg(f.id) + '" alt="' + f.name + (bset[f.id] ? " 배지" : " 배지 아직") + '"></span>';
             });
           });
-          $("badge-panel").innerHTML = '<h2>내 배지 <b>' + badgeCount() + '/18</b></h2><div class="x-bdgrid">' + h + "</div>";
+          $("badge-panel").innerHTML = '<h2>전체 배지 <b>' + badgeCount() + '/18</b></h2><div class="x-bdgrid">' + h + "</div>";
         }
         function renderCollection() {
           var box = $("collection");
@@ -4017,10 +4019,10 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
           var r = advRec(), left = Math.max(0, advAllowed(r) - r.used);
           $("map-title").textContent = rainbow ? "🌈 무지개 섬" : (i + 1) + ". " + isl.name;
           mapParentRefresh();
-          if (rainbow) $("map-prog").innerHTML = "배지 " + badgeCount() + "/18";
+          if (rainbow) $("map-prog").innerHTML = "전체 배지 " + badgeCount() + "/18";
           else {
             var got = isl.fields.filter(function (f) { return bset[f.id]; }).length;
-            $("map-prog").innerHTML = "배지 " + got + '/6 <span class="x-map__prog">' + isl.fields.map(function (f) {
+            $("map-prog").innerHTML = "섬 배지 " + got + '/6 <span class="x-map__prog">' + isl.fields.map(function (f) {
               return '<img src="' + badgeImg(f.id) + '" alt="' + f.name + (bset[f.id] ? " 배지 있음" : " 배지 없음") + '"' + (bset[f.id] ? "" : ' class="is-no"') + ">";
             }).join("") + "</span>";
           }
@@ -4102,7 +4104,7 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
           sizeMap();
           if (fk) { var fe = document.querySelector(fk); if (fe && !fe.disabled) { try { fe.focus({ preventScroll: true }); } catch (e) { fe.focus(); } } }
         }
-        function renderBadges() {
+        function renderBadges(refreshOnly) {
           var bset = badges(), lr = legendRec();
           var html = '<div class="x-badges__isl">';
           ISLANDS.forEach(function (isl, i) {
@@ -4115,7 +4117,7 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
           $("badges-body").innerHTML = html;
           $("badges-title").textContent = "🏅 배지 모음 " + badgeCount() + "/18";
           $("ov-badges").hidden = false;
-          $("btn-badges-close").focus();
+          if (!refreshOnly) $("btn-badges-close").focus();
         }
 
         function backToTeam() {
@@ -4135,14 +4137,14 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
         $("btn-next").addEventListener("click", function () { if (!this.disabled) nextWave(); });
         $("btn-reteam").addEventListener("click", function () { clearRun(); showMap(); });
         $("btn-map-team").addEventListener("click", backToTeam);
-        $("btn-map-badges").addEventListener("click", renderBadges);
-        $("btn-map-nests").addEventListener("click", openNestList);
-        $("btn-badges").addEventListener("click", renderBadges);
-        $("badge-panel").addEventListener("click", renderBadges);
+        $("btn-map-badges").addEventListener("click", function () { renderBadges(); });
+        $("btn-map-nests").addEventListener("click", function () { openNestList(); });
+        $("btn-badges").addEventListener("click", function () { renderBadges(); });
+        $("badge-panel").addEventListener("click", function () { renderBadges(); });
         $("btn-badges-close").addEventListener("click", function () { $("ov-badges").hidden = true; });
         $("btn-nest-close").addEventListener("click", function () { $("ov-nest").hidden = true; });
         $("btn-nests-close").addEventListener("click", function () { $("ov-nests").hidden = true; });
-        $("btn-nest-list").addEventListener("click", openNestList);
+        $("btn-nest-list").addEventListener("click", function () { openNestList(); });
         $("btn-nest-go").addEventListener("click", function () {
           if (this.disabled || !nestCur || nestStatus(nestCur) !== "open") return;
           var L = nestObj(nestCur);
@@ -4210,9 +4212,22 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
         $("search").addEventListener("input", renderCollection);
         $("f-star").addEventListener("change", renderCollection);
         $("f-type").addEventListener("change", renderCollection);
+        function refreshBadgeViews() {
+          renderBadgePanel();
+          if (!$("screen-map").classList.contains("x-hidden")) renderMap();
+          if (!$("ov-badges").hidden) renderBadges(true);
+          if (!$("ov-nests").hidden) openNestList(true);
+          if (!$("ov-nest").hidden && nestCur) openNest(nestCur, true);
+        }
+        window.addEventListener("storage", function (event) {
+          if (event.key === BADGE_KEY || event.key === null) refreshBadgeViews();
+        });
+        window.addEventListener("pageshow", function (event) {
+          if (event.persisted) refreshBadgeViews();
+        });
 
         renderCollection();
       })();
     </script>
   </body>
-      </html>
+  </html>
