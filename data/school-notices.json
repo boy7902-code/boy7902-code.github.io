@@ -1,7 +1,18 @@
 {
   "source": "https://www.goeyi.kr/eojeong-e/na/ntt/selectNttList.do?bbsId=14080&mi=22366",
-  "checkedAt": "2026-12-14T22:36:56.256311+00:00",
+  "checkedAt": "2026-12-15T22:39:47.295211+00:00",
   "items": [
+    {
+      "title": "2027학년도 우유급식 수요조사 안내",
+      "date": "2026-12-16",
+      "url": "https://www.goeyi.kr/eojeong-e/na/ntt/selectNttInfo.do?mi=22366&bbsId=14080&nttSn=1591000",
+      "body": "",
+      "bodyVersion": 1,
+      "hasImages": false,
+      "summary": [],
+      "relevance": "related",
+      "reason": "가정·학교생활 안내"
+    },
     {
       "title": "2027학년도 2학년 초등 돌봄교실 모집 안내",
       "date": "2026-12-04",
@@ -85,17 +96,6 @@
       "summary": [],
       "relevance": "other",
       "reason": "다른 학년 대상"
-    },
-    {
-      "title": "2026년 11월 예정식단표 및 식생활 교육소식",
-      "date": "2026-10-28",
-      "url": "https://www.goeyi.kr/eojeong-e/na/ntt/selectNttInfo.do?mi=22366&bbsId=14080&nttSn=1580154",
-      "body": "",
-      "bodyVersion": 1,
-      "hasImages": false,
-      "summary": [],
-      "relevance": "related",
-      "reason": "가정·학교생활 안내"
     }
   ]
 }
