@@ -2,9 +2,11 @@
 Run only with an approved portal service key in KASI_SERVICE_KEY environment.
 Current year must succeed. Keep prior valid years if next year is not yet published.
 
-Diagnostics are printed with the service key redacted, so a failure on CI shows
-whether it was authorization (fast HTTP error with a reason code) or a network
-timeout, and transient failures are retried before the year is given up.
+The portal sits on a Korean network that intermittently drops TCP connections from
+GitHub's runners for several minutes at a time (DNS resolves, then connect times out).
+So the current year is retried for up to REFRESH_WINDOW_SECONDS before giving up, and
+every failure prints a redacted reason so an expired key and a network stall read
+differently in the workflow log.
 """
 import datetime as dt
 import json
@@ -21,11 +23,10 @@ import xml.etree.ElementTree as ET
 
 ENDPOINT = 'https://apis.data.go.kr/B090041/openapi/service/SpcdeInfoService/getRestDeInfo'
 HOST = 'apis.data.go.kr'
-TIMEOUT_SECONDS = 25
-# The portal occasionally stalls a connection until the read timeout; one stall
-# used to fail the whole daily refresh. Spread attempts over about two minutes.
-MAX_ATTEMPTS = 4
-RETRY_WAIT_SECONDS = (5, 20, 45)
+TIMEOUT_SECONDS = 12
+REFRESH_WINDOW_SECONDS = 360
+RETRY_WAITS = (10, 20, 30, 45, 60)
+MAX_ATTEMPTS = 14
 
 
 def redact(text, key):
@@ -71,7 +72,7 @@ def diagnose_network():
         return
     for family, label in ((socket.AF_INET, 'ipv4'), (socket.AF_INET6, 'ipv6')):
         try:
-            infos = [i for i in socket.getaddrinfo(HOST, 443, family, socket.SOCK_STREAM)]
+            infos = socket.getaddrinfo(HOST, 443, family, socket.SOCK_STREAM)
             if not infos:
                 continue
             with socket.socket(family, socket.SOCK_STREAM) as sock:
@@ -109,11 +110,13 @@ def parse_year(xml, year):
     return [{'date': date, 'name': ' · '.join(sorted(names))} for date, names in sorted(bydate.items())]
 
 
-def fetch_year(key, year):
+def fetch_year(key, year, deadline):
     query = urllib.parse.urlencode({'serviceKey': urllib.parse.unquote(key), 'solYear': year, 'numOfRows': 100, 'pageNo': 1})
     request = urllib.request.Request(ENDPOINT + '?' + query, headers={'User-Agent': 'boy7902-holiday-refresh/1.0'})
     last = None
-    for attempt in range(1, MAX_ATTEMPTS + 1):
+    attempt = 0
+    while True:
+        attempt += 1
         started = time.monotonic()
         try:
             with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
@@ -123,7 +126,7 @@ def fetch_year(key, year):
             print('holiday fetch year=%d attempt=%d status=ok ms=%d rows=%d' % (year, attempt, ms, len(rows)))
             return rows
         except ValueError as exc:
-            # Valid response that does not validate: retrying the same request will not help.
+            # A valid response that does not validate: retrying the same request will not help.
             print('holiday fetch year=%d attempt=%d status=invalid ms=%d reason=%s' %
                   (year, attempt, int((time.monotonic() - started) * 1000), redact(exc, key)), file=sys.stderr)
             raise
@@ -143,15 +146,21 @@ def fetch_year(key, year):
             # network trouble and server-side 5xx/429 are worth another attempt.
             if isinstance(exc, urllib.error.HTTPError) and exc.code < 500 and exc.code != 429:
                 raise ValueError('Holiday fetch rejected for year %d (%s)' % (year, detail)) from None
-            if attempt < MAX_ATTEMPTS:
-                time.sleep(RETRY_WAIT_SECONDS[min(attempt, len(RETRY_WAIT_SECONDS)) - 1])
-    raise ValueError('Holiday fetch did not succeed for year %d (%s)' % (year, describe(last, key)))
+            if attempt >= MAX_ATTEMPTS:
+                break
+            wait = RETRY_WAITS[min(attempt, len(RETRY_WAITS)) - 1]
+            if time.monotonic() + wait + TIMEOUT_SECONDS > deadline:
+                break
+            time.sleep(wait)
+    raise ValueError('Holiday fetch did not succeed for year %d after %d attempts (%s)' % (year, attempt, describe(last, key)))
 
 
 def main():
     key = os.environ.get('KASI_SERVICE_KEY', '')
     if not key:
         raise ValueError('KASI_SERVICE_KEY is required; previous data retained')
+    started = time.monotonic()
+    deadline = started + REFRESH_WINDOW_SECONDS
     now = dt.datetime.now(dt.timezone(dt.timedelta(hours=9)))
     years = [now.year, now.year + 1]
     target = Path(sys.argv[1] if len(sys.argv) > 1 else 'data/kr-holidays.json')
@@ -165,7 +174,7 @@ def main():
         pass
     for year in years:
         try:
-            data[str(year)] = fetch_year(key, year)
+            data[str(year)] = fetch_year(key, year, deadline)
         except Exception as exc:
             if year == now.year:
                 diagnose_network()
@@ -178,7 +187,7 @@ def main():
         out.write('\n')
         temp = out.name
     os.replace(temp, target)
-    print('Official holiday data validated and saved for', ', '.join(sorted(data)))
+    print('Official holiday data validated and saved for %s in %ds' % (', '.join(sorted(data)), int(time.monotonic() - started)))
 
 
 if __name__ == '__main__':
