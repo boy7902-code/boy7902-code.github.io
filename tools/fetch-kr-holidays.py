@@ -22,8 +22,10 @@ import xml.etree.ElementTree as ET
 ENDPOINT = 'https://apis.data.go.kr/B090041/openapi/service/SpcdeInfoService/getRestDeInfo'
 HOST = 'apis.data.go.kr'
 TIMEOUT_SECONDS = 25
-MAX_ATTEMPTS = 3
-RETRY_WAIT_SECONDS = 5
+# The portal occasionally stalls a connection until the read timeout; one stall
+# used to fail the whole daily refresh. Spread attempts over about two minutes.
+MAX_ATTEMPTS = 4
+RETRY_WAIT_SECONDS = (5, 20, 45)
 
 
 def redact(text, key):
@@ -137,8 +139,12 @@ def fetch_year(key, year):
                     detail += ' ' + reason
             print('holiday fetch year=%d attempt=%d status=failed ms=%d %s' % (year, attempt, ms, detail), file=sys.stderr)
             last = exc
+            # An authorization or quota answer will not change on a retry; only
+            # network trouble and server-side 5xx/429 are worth another attempt.
+            if isinstance(exc, urllib.error.HTTPError) and exc.code < 500 and exc.code != 429:
+                raise ValueError('Holiday fetch rejected for year %d (%s)' % (year, detail)) from None
             if attempt < MAX_ATTEMPTS:
-                time.sleep(RETRY_WAIT_SECONDS * attempt)
+                time.sleep(RETRY_WAIT_SECONDS[min(attempt, len(RETRY_WAIT_SECONDS)) - 1])
     raise ValueError('Holiday fetch did not succeed for year %d (%s)' % (year, describe(last, key)))
 
 
@@ -179,6 +185,8 @@ if __name__ == '__main__':
     try:
         main()
     except Exception as exc:
-        # The message above is already redacted; keep the key out of the traceback too.
+        # Specific reason first (redacted), then the stable message the workflow log
+        # already showed, so an expired key and a network stall read differently.
+        print('reason: %s' % redact(exc, os.environ.get('KASI_SERVICE_KEY', '')), file=sys.stderr)
         print('Holiday refresh failed. Previous data unchanged. Check service authorization and upstream availability.', file=sys.stderr)
         sys.exit(1)
