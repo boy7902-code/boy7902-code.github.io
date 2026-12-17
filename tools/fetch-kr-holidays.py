@@ -1,18 +1,86 @@
 """Fetch a complete official public-holiday year. No credentials in outputs/files.
 Run only with an approved portal service key in KASI_SERVICE_KEY environment.
 Current year must succeed. Keep prior valid years if next year is not yet published.
+
+Diagnostics are printed with the service key redacted, so a failure on CI shows
+whether it was authorization (fast HTTP error with a reason code) or a network
+timeout, and transient failures are retried before the year is given up.
 """
 import datetime as dt
 import json
 import os
 from pathlib import Path
+import socket
 import sys
 import tempfile
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 
 ENDPOINT = 'https://apis.data.go.kr/B090041/openapi/service/SpcdeInfoService/getRestDeInfo'
+HOST = 'apis.data.go.kr'
+TIMEOUT_SECONDS = 25
+MAX_ATTEMPTS = 3
+RETRY_WAIT_SECONDS = 5
+
+
+def redact(text, key):
+    """Remove anything that could carry the service key before printing."""
+    text = str(text)
+    if key:
+        for variant in {key, urllib.parse.quote(key, safe=''), urllib.parse.quote_plus(key)}:
+            if variant:
+                text = text.replace(variant, '***')
+    return text[:300]
+
+
+def describe(exc, key):
+    if isinstance(exc, urllib.error.HTTPError):
+        return 'HTTPError status=%s' % exc.code
+    if isinstance(exc, (TimeoutError, socket.timeout)):
+        return 'Timeout'
+    return '%s: %s' % (type(exc).__name__, redact(exc, key))
+
+
+def auth_reason(body, key):
+    """Pull the portal's reason code out of an error response (contains no key)."""
+    try:
+        root = ET.fromstring(body)
+    except Exception:
+        return ''
+    parts = []
+    for tag in ('errMsg', 'returnAuthMsg', 'returnReasonCode'):
+        value = root.findtext('.//' + tag)
+        if value:
+            parts.append('%s=%s' % (tag, value.strip()))
+    return redact(' '.join(parts), key)
+
+
+def diagnose_network():
+    """Say whether DNS and TCP to the portal work from this machine."""
+    try:
+        infos = socket.getaddrinfo(HOST, 443, proto=socket.IPPROTO_TCP)
+        addresses = sorted({info[4][0] for info in infos})
+        print('diag dns ok addresses=%s' % ','.join(addresses), file=sys.stderr)
+    except Exception as exc:
+        print('diag dns failed %s' % type(exc).__name__, file=sys.stderr)
+        return
+    for family, label in ((socket.AF_INET, 'ipv4'), (socket.AF_INET6, 'ipv6')):
+        try:
+            infos = [i for i in socket.getaddrinfo(HOST, 443, family, socket.SOCK_STREAM)]
+            if not infos:
+                continue
+            with socket.socket(family, socket.SOCK_STREAM) as sock:
+                sock.settimeout(8)
+                started = time.monotonic()
+                sock.connect(infos[0][4][:2])
+                ms = int((time.monotonic() - started) * 1000)
+            print('diag tcp %s connect ok ms=%d' % (label, ms), file=sys.stderr)
+        except Exception as exc:
+            print('diag tcp %s connect failed %s' % (label, describe(exc, '')), file=sys.stderr)
+
 
 def parse_year(xml, year):
     root = ET.fromstring(xml)
@@ -38,6 +106,42 @@ def parse_year(xml, year):
         raise ValueError('No public holidays in successful year')
     return [{'date': date, 'name': ' · '.join(sorted(names))} for date, names in sorted(bydate.items())]
 
+
+def fetch_year(key, year):
+    query = urllib.parse.urlencode({'serviceKey': urllib.parse.unquote(key), 'solYear': year, 'numOfRows': 100, 'pageNo': 1})
+    request = urllib.request.Request(ENDPOINT + '?' + query, headers={'User-Agent': 'boy7902-holiday-refresh/1.0'})
+    last = None
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        started = time.monotonic()
+        try:
+            with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+                body = response.read(1000000)
+            ms = int((time.monotonic() - started) * 1000)
+            rows = parse_year(body, year)
+            print('holiday fetch year=%d attempt=%d status=ok ms=%d rows=%d' % (year, attempt, ms, len(rows)))
+            return rows
+        except ValueError as exc:
+            # Valid response that does not validate: retrying the same request will not help.
+            print('holiday fetch year=%d attempt=%d status=invalid ms=%d reason=%s' %
+                  (year, attempt, int((time.monotonic() - started) * 1000), redact(exc, key)), file=sys.stderr)
+            raise
+        except Exception as exc:
+            ms = int((time.monotonic() - started) * 1000)
+            detail = describe(exc, key)
+            if isinstance(exc, urllib.error.HTTPError):
+                try:
+                    reason = auth_reason(exc.read(10000), key)
+                except Exception:
+                    reason = ''
+                if reason:
+                    detail += ' ' + reason
+            print('holiday fetch year=%d attempt=%d status=failed ms=%d %s' % (year, attempt, ms, detail), file=sys.stderr)
+            last = exc
+            if attempt < MAX_ATTEMPTS:
+                time.sleep(RETRY_WAIT_SECONDS * attempt)
+    raise ValueError('Holiday fetch did not succeed for year %d (%s)' % (year, describe(last, key)))
+
+
 def main():
     key = os.environ.get('KASI_SERVICE_KEY', '')
     if not key:
@@ -54,16 +158,13 @@ def main():
     except Exception:
         pass
     for year in years:
-        query = urllib.parse.urlencode({'serviceKey': urllib.parse.unquote(key), 'solYear': year, 'numOfRows': 100, 'pageNo': 1})
         try:
-            with urllib.request.urlopen(ENDPOINT + '?' + query, timeout=30) as response:
-                xml = response.read(1000000)
-            data[str(year)] = parse_year(xml, year)
-        except Exception:
-            # Never echo HTTP exceptions or URLs, which may include the key.
+            data[str(year)] = fetch_year(key, year)
+        except Exception as exc:
             if year == now.year:
-                raise ValueError('Official holiday fetch failed; previous data retained') from None
-            print('Next-year update unavailable; retaining any previous validated next-year list')
+                diagnose_network()
+                raise ValueError('Current-year holiday refresh failed (%s); previous data retained' % redact(exc, key)) from None
+            print('Next-year update unavailable; retaining any previous validated next-year list', file=sys.stderr)
     result = {'version': 1, 'country': 'KR', 'source': 'https://www.data.go.kr/data/15012690/openapi.do', 'checkedAt': now.isoformat(), 'years': data}
     target.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile('w', encoding='utf-8', dir=target.parent, delete=False) as out:
@@ -73,9 +174,11 @@ def main():
     os.replace(temp, target)
     print('Official holiday data validated and saved for', ', '.join(sorted(data)))
 
+
 if __name__ == '__main__':
     try:
         main()
-    except Exception:
+    except Exception as exc:
+        # The message above is already redacted; keep the key out of the traceback too.
         print('Holiday refresh failed. Previous data unchanged. Check service authorization and upstream availability.', file=sys.stderr)
         sys.exit(1)
