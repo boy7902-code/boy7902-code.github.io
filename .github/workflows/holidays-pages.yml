@@ -1,7 +1,7 @@
 name: Refresh official Korean holidays and deploy
 on:
   schedule:
-    - cron: '23 21 * * *'
+    - cron: '23 0 1 * *'
   workflow_dispatch:
   push:
     branches: [main]
@@ -26,6 +26,7 @@ jobs:
       - name: Refresh public school notices
         run: python3 tools/fetch-school-notices.py data/school-notices.json
       - name: Refresh only public holiday data
+        continue-on-error: true
         if: github.event_name != 'push'
         env:
           KASI_SERVICE_KEY: ${{ secrets.KASI_SERVICE_KEY }}
