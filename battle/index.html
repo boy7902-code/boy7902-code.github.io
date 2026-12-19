@@ -558,6 +558,7 @@ legendSave(r);
 function legendBegin(key) {
 var r = legendRec();
 if (r.tried.keys.indexOf(key) >= 0) return false;
+if (key.indexOf("nest-") === 0 && nestStatus(key.slice(5), r) !== "open") return false;
 if (!r.tried.pend || typeof r.tried.pend !== "object") r.tried.pend = {};
 if ((r.tried.pend[key] | 0) >= 2) { r.tried.keys.push(key); delete r.tried.pend[key]; legendSave(r); return false; }
 r.tried.pend[key] = (r.tried.pend[key] | 0) + 1;
@@ -568,7 +569,7 @@ function badgeImg(id) { return IMGDIR + "badge_" + id + ".webp"; }
 function fieldBg(id) { return IMGDIR + "bf_" + id + ".webp"; }
 // ---------- 전설 둥지 ----------
 // 배지 3개부터 열린다. 둥지는 타입마다 하나(18개), 그 타입 배지가 있어야 열린다.
-// 둥지마다 그날 전설 1마리(랜덤)가 있고, 이기면 볼 던지기(무지개 별은 10%, 그 외는 20%)로 잡는다. 못 잡으면 도망, 하루 한 번.
+// 하루에 배지로 열린 둥지 전체에서 무작위로 하나만 도전한다. 포획 확률은 무지개 별 10%, 그 외 20%.
 var NEST_TYPES = ["풀", "불꽃", "물", "얼음", "전기", "에스퍼", "고스트", "노말", "벌레", "독", "땅", "바위", "비행", "드래곤", "악", "강철", "격투", "페어리"];
 var NEST_LEG = {};
 [144,145,146,150,151,243,244,245,249,250,251,377,378,379,380,381,382,383,384,385,386,480,481,482,483,484,485,486,487,488,489,490,491,492,493,494,638,639,640,641,642,643,644,645,646,647,648,649,716,717,718,719,720,721,772,773,785,786,787,788,789,790,791,792,793,794,795,796,797,798,799,800,801,802,803,804,805,806,807,808,809,888,889,890,891,892,893,894,895,896,897,898,905,1001,1002,1003,1004,1007,1008,1014,1015,1016,1017,1024,1025].forEach(function (id) {
@@ -583,23 +584,37 @@ var l = NEST_LEG[type] || [], dex = l.length ? l[nestHash(kstToday() + type) % l
 var sp = SPECIES[dex] || SPECIES[String(dex)];
 return { key: "nest-" + type, nest: true, type: type, dex: dex, name: sp ? sp.name : "???", place: type + " 둥지", bg: TYPE_EN[type] };
 }
-function nestStatus(type) {
+function nestDaily(r) {
+var tried = (r || legendRec()).tried;
+var finished = tried.keys.find(function (k) { return typeof k === "string" && k.indexOf("nest-") === 0; });
+var started = Object.keys(tried.pend || {}).find(function (k) { return k.indexOf("nest-") === 0 && tried.pend[k] > 0; });
+if (finished || started) return { type: (finished || started).slice(5), done: !!finished };
+if (badgeCount() < 3) return { type: null, done: false };
+var pool = NEST_TYPES.filter(function (t) { return hasBadge(TYPE_EN[t]) && (NEST_LEG[t] || []).length; });
+// 날짜로 섞되 새로고침으로 다시 뽑지 않는다. 도전을 시작한 뒤에는 같은 둥지만 재개한다.
+var date = tried.date, seed = nestHash(date + "daily-nest");
+seed = Math.imul(seed ^ (seed >>> 16), 0x45d9f3b);
+seed = Math.imul(seed ^ (seed >>> 16), 0x45d9f3b);
+return { type: pool.length ? pool[((seed ^ (seed >>> 16)) >>> 0) % pool.length] : null, done: false };
+}
+function nestStatus(type, r) {
+var daily = nestDaily(r);
+if (daily.type === type && daily.done) return "tried";
 if (badgeCount() < 3) return "lock3";
 if (!hasBadge(TYPE_EN[type])) return "locktype";
-if (legendTriedToday("nest-" + type)) return "tried";
-return "open";
+return daily.type === type ? "open" : "wait";
 }
 function nestCaught(dex) { var o = loadJSON("battle:caught", {}); return !!o[dex]; }
 function nestImg(type) { return (window.NEST_IMG && window.NEST_IMG[TYPE_EN[type]]) || ""; }
 function nestToday(i) {
-var types = ISLANDS[i].fields.map(function (f) { return f.type; });
-var owned = types.filter(function (t) { return hasBadge(TYPE_EN[t]); });
-var pool = owned.length ? owned : types;
-return pool[nestHash(kstToday() + "isle" + i) % pool.length];
+var type = nestDaily().type;
+return ISLANDS[i].fields.some(function (f) { return f.type === type; }) ? type : null;
 }
 var nestCur = null;
 function nestSpot(i) {
-var type = nestToday(i), st = nestStatus(type), L = ISLANDS[i].legend;
+var type = nestToday(i);
+if (!type) return null;
+var st = nestStatus(type), L = ISLANDS[i].legend;
 var d = document.createElement("div");
 d.className = "x-spot x-spot--nest" + (st === "tried" ? " is-tried" : st !== "open" ? " is-lock" : "");
 d.style.left = L.x + "%"; d.style.top = L.y + "%";
@@ -618,12 +633,13 @@ $("nest-title").textContent = "★ " + type + " 둥지";
 var msg = st === "lock3" ? "배지를 3개 모으면 열려요. (지금 " + badgeCount() + "개)" :
 st === "locktype" ? type + " 배지를 따면 열려요." :
 st === "tried" ? "오늘은 이미 도전했어. 내일 다시 와!" :
+st === "wait" ? "하루에 무작위로 뽑힌 둥지 하나에만 도전할 수 있어." :
 "오늘의 전설이 둥지에 있어! 이기면 볼을 던져. 못 잡으면 도망가. 하루 한 번만 도전할 수 있어.";
 $("nest-body").innerHTML = '<div class="x-nest__art' + (seen ? " is-seen" : "") + '"><img class="n" src="' + nestImg(type) + '" alt=""><img class="m" src="' + IMG + L.dex + '.png" alt="">' +
 (seen ? "" : "<b>?</b>") + "</div><p>" + (seen ? L.name + "<br>" : "") + msg + "</p>";
 var go = $("btn-nest-go");
 go.disabled = st !== "open";
-go.textContent = st === "open" ? "도전하기" : st === "tried" ? "내일 다시" : "아직 닫혀 있어";
+go.textContent = st === "open" ? "도전하기" : st === "tried" ? "내일 다시" : st === "wait" ? "오늘의 둥지가 아니야" : "아직 닫혀 있어";
 $("ov-nests").hidden = true;
 $("ov-nest").hidden = false;
 if (!refreshOnly) (go.disabled ? $("btn-nest-close") : go).focus();
@@ -631,11 +647,11 @@ if (!refreshOnly) (go.disabled ? $("btn-nest-close") : go).focus();
 function openNestList(refreshOnly) {
 var focused = refreshOnly && $("nests-grid").contains(document.activeElement) && document.activeElement.getAttribute("data-t");
 var html = "";
+var r = legendRec(), selected = nestDaily(r).type;
 NEST_TYPES.forEach(function (t) {
-var st = nestStatus(t), L = nestObj(t), today = false;
-ISLANDS.forEach(function (x, i) { if (nestToday(i) === t) today = true; });
-html += '<button type="button" class="x-nt' + (st === "open" ? "" : st === "tried" ? " is-tried" : " is-lock") + (today ? " is-today" : "") + '" data-t="' + t + '" aria-label="' + t + " 둥지" + (st === "open" ? "" : st === "tried" ? " 오늘 끝" : " 잠김") + '">' +
-'<img src="' + nestImg(t) + '" alt=""><span>' + t + "</span><small>" + (st === "open" ? "도전!" : st === "tried" ? "오늘 끝" : "잠김") + "</small>" +
+var st = nestStatus(t, r), today = selected === t;
+html += '<button type="button" class="x-nt' + (st === "open" ? "" : st === "tried" ? " is-tried" : " is-lock") + (today ? " is-today" : "") + '" data-t="' + t + '" aria-label="' + t + " 둥지" + (st === "open" ? "" : st === "tried" ? " 오늘 끝" : st === "wait" ? " 오늘 대상 아님" : " 잠김") + '">' +
+'<img src="' + nestImg(t) + '" alt=""><span>' + t + "</span><small>" + (st === "open" ? "도전!" : st === "tried" ? "오늘 끝" : st === "wait" ? "오늘 아님" : "잠김") + "</small>" +
 (NEST_LEG[t] && NEST_LEG[t].some(nestCaught) ? "<i>★</i>" : "") + "</button>";
 });
 $("nests-grid").innerHTML = html;
@@ -4070,7 +4086,8 @@ if (state.sel === f) addGo(b, left > 0 ? "출발 ▶" : "내일 ▶", left <= 0,
 f.type + " 타입 · 10판째 보스를 이기면 배지!" + (left > 0 ? "" : " (오늘 모험 끝)"));
 board.appendChild(b);
 });
-board.appendChild(nestSpot(i));
+var spot = nestSpot(i);
+if (spot) board.appendChild(spot);
 } else {
 if (!state.sel || state.sel !== RAINBOW.legend) state.sel = RAINBOW.legend;
 board.appendChild(legendSpot(RAINBOW.legend, " x-spot--rainbow"));
@@ -4114,8 +4131,9 @@ if (lg) startBattle(null, o); else startBattle(o);
 });
 list.appendChild(b);
 });
-if (!rainbow) {
-var nt = nestToday(i), nst = nestStatus(nt), nb = document.createElement("button");
+var nt = rainbow ? null : nestToday(i);
+if (nt) {
+var nst = nestStatus(nt), nb = document.createElement("button");
 nb.type = "button"; nb.className = "x-gold";
 nb.innerHTML = '<img src="' + nestImg(nt) + '" alt=""><span>' + (nst === "open" ? "★ 오늘의 전설 둥지" : nst === "tried" ? "★ 전설 둥지 · 오늘 끝" : "잠김 · 전설 둥지") + "</span>";
 nb.addEventListener("click", function () { openNest(nt); });
