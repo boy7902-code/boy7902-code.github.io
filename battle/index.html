@@ -4260,9 +4260,35 @@ if (!$("ov-nest").hidden && nestCur) openNest(nestCur, true);
 window.addEventListener("storage", function (event) {
 if (event.key === BADGE_KEY || event.key === null) refreshBadgeViews();
 });
+// 자정이 지나도 탭을 새로고침하지 않을 수 있다. 오늘의 둥지 표시만 갱신한다.
+var nestViewDate = kstToday();
+function refreshNestDateViews() {
+var today = kstToday();
+if (nestViewDate === today) return;
+nestViewDate = today;
+if (!$('screen-map').classList.contains('x-hidden') && state.isle < ISLANDS.length) {
+var board = $('map-board'), old = board.querySelector('.x-spot--nest');
+var focused = old && old.contains(document.activeElement), next = nestSpot(state.isle);
+if (old && next) old.replaceWith(next);
+else if (old) old.remove();
+else if (next) board.insertBefore(next, board.querySelector('.x-nav--prev'));
+if (focused) (next ? next.querySelector('button') : $('btn-map-nests')).focus({ preventScroll: true });
+}
+if (!$('ov-nests').hidden) openNestList(true);
+if (!$('ov-nest').hidden && nestCur) openNest(nestCur, true);
+}
+function refreshVisibleNestDate() {
+if (!document.hidden) refreshNestDateViews();
+}
 window.addEventListener("pageshow", function (event) {
-if (event.persisted) refreshBadgeViews();
+if (event.persisted) {
+nestViewDate = kstToday();
+refreshBadgeViews();
+} else refreshVisibleNestDate();
 });
+window.addEventListener('focus', refreshVisibleNestDate);
+document.addEventListener('visibilitychange', refreshVisibleNestDate);
+setInterval(refreshVisibleNestDate, 15000);
 
 window.FamilyAdventureBadges = Object.freeze({
 local: localBadges,
