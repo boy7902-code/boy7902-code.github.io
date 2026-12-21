@@ -80,7 +80,8 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
  #screen-start#screen-start .x-filters-row .x-filters{gap:5px!important;grid-template-columns:minmax(0,1.15fr) minmax(0,.8fr) minmax(0,1.42fr)}
  #screen-start#screen-start .x-filters-row select{min-height:44px!important;height:44px!important;font-size:13px!important;padding:0 6px!important}
 }
-</style></head>
+</style><link rel="stylesheet" href="adventure-shop.css">
+</head>
   <body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="rainbow-star" x2="100%" y2="100%"><stop offset="0" stop-color="#d52169"/><stop offset="0.2" stop-color="#fb7c32"/><stop offset="0.4" stop-color="#ffc33d"/><stop offset="0.6" stop-color="#25b58f"/><stop offset="0.8" stop-color="#4281df"/><stop offset="1" stop-color="#824dbb"/></linearGradient></defs></svg>
     <div class="page" id="top">
       <main class="main x-app" id="app">
@@ -105,6 +106,7 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
               <button class="x-btn x-btn--primary x-hidden" id="btn-resume" type="button">▶ 이어하기</button>
               <button class="x-btn x-btn--primary" id="btn-start" disabled>모험 지도 열기 ▶</button>
             </div>
+            <button class="x-btn shop-launch" type="button" data-shop-open hidden>모험 상점</button>
             <button class="x-badgecard" id="badge-panel" type="button" aria-label="배지 모음 자세히 보기"></button>
             <button class="x-btn x-hidden" id="btn-badges" type="button">🏅 배지 모음</button>
             <a class="x-btn x-homebtn" href="../">🏠 보드로 돌아가기</a>
@@ -125,6 +127,7 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
             <span class="x-gold x-map__left" id="map-left"></span>
             <button class="x-gold x-hidden" id="btn-map-parent" type="button">부모님 PIN으로 1번 더</button>
             <span class="x-gold" id="map-prog"></span>
+            <button class="x-gold shop-launch" type="button" data-shop-open hidden>모험 상점</button>
             <button class="x-gold" id="btn-map-nests" type="button">★ 둥지 18개</button>
             <button class="x-gold" id="btn-map-badges" type="button">🏅 배지 모음</button>
           </div>
@@ -459,6 +462,7 @@ ball: { name: "몬스터볼", rname: "몬스터볼 +2", icon: "🔴", desc: "야
 potion: { name: "상처약", icon: "🧴", desc: "HP 50% 회복 (한 마리)", c: "#b46ae0" },
 super: { name: "좋은상처약", icon: "💊", desc: "전원 HP 30% 회복", c: "#f05a8c" },
 boost: { name: "공격 부스터", icon: "💪", desc: "이번 모험 공격 ×1.2", c: "#f05a4f" },
+revive: { name: "기력의조각", icon: "", desc: "쓰러진 한 마리 HP 30% · 모험당 한 번", c: "#b4782b" },
 candy: { name: "튼튼사탕", icon: "🍬", desc: "방어 ×1.2 (이번 판)", c: "#4f8bf0" }
 };
 // 종족값 [HP, 공격, 방어, 스피드] → 실능력치 (본가 공식, 개체값·노력치 없음)
@@ -1020,11 +1024,51 @@ hpClass($("me-bar"), m.hp, m.max);
 $("me-hp").textContent = m.hp + "/" + m.max;
 renderCmd();
 }
+function shopAPI() { return window.FamilyAdventureShop; }
+function shopCount(key) { return state.legend || !state.shopRun ? 0 : (shopAPI()?.stock(key) || 0); }
+function pendingShop(key) { return !state.legend && state.shopPending?.item === key; }
+function shopTotal(key) { return (state.bag[key] || 0) + shopCount(key); }
+function shopTeam(list) {
+return list.map(function (m) { return {id:m.id, name:m.name,hp:m.hp,types:[...new Set(movesOf(m).map(function (k) { return DATA.moves[k].type; }))]}; });
+}
+window.FamilyAdventureShopBattle = Object.freeze({
+ teamTiles: function () { return shopTeam(state.picked.map(function (id) {return SPECIES[id] && makeMon(SPECIES[id],5,false);}).filter(Boolean)); },
+ refresh: function () { if (state.view === 'bag' && state.team.length && !state.busy && !state.over) renderCmd(); }
+});
+function shopFields() { return { shopRun:state.shopRun||null, shopSelected:state.shopSelected||null, shopEffect:state.shopEffect||null,
+ shopRevived:!!state.shopRevived, shopPending:state.shopPending||null }; }
+function restoreShop(r) {
+ state.shopRun = r?.shopRun || (!state.legend && globalThis.crypto?.randomUUID ? crypto.randomUUID() : null);
+ state.shopSelected = r?.shopSelected || null;state.shopEffect = r?.shopEffect || null;
+ state.shopRevived = !!r?.shopRevived;state.shopPending = r?.shopPending || null;
+}
+function writeShopCheckpoint(snapshot) {
+ try {
+  var raw = JSON.parse(localStorage.getItem(RUN_KEY)||'null');
+  if(!raw||raw.shopRun!==state.shopRun||raw.wave!==state.wave)return false;
+  if(snapshot){raw.bag=state.bag;raw.team=state.team;raw.active=state.active;raw.shopFoe=state.foe;}
+  localStorage.setItem(RUN_KEY,JSON.stringify(Object.assign(raw,shopFields())));return true;
+ } catch(e){return false;}
+}
+async function debitShop(item, target, id, after) {
+ var api=shopAPI();if(!api?.canUse()||!state.shopRun){await say('보관함 연결이 필요해요.',{wait:450});return false;}
+ var fresh=!state.shopPending;
+ if(fresh)state.shopPending={item:item,target:target,id:id||('U-'+crypto.randomUUID())};
+ if(state.shopPending.item!==item||state.shopPending.target!==target){await say('먼저 보관함의 이전 사용 요청을 확인해 주세요.',{wait:450});return false;}
+ if(!writeShopCheckpoint(true)){if(fresh)state.shopPending=null;await say('이 기기에 저장할 수 없어 아이템을 쓰지 않았어요.',{wait:450});return false;}
+ try{await api.consume(item,state.shopPending.id);}catch(e){
+  if(e?.code==='permission-denied'||(e?.message||'').includes('없어요')){state.shopPending=null;writeShopCheckpoint(false);}
+  await say('아이템 사용을 확인하지 못했어요. 보관함과 연결을 확인해 주세요.',{wait:550});return false;
+ }
+ if(after)after();
+ state.shopPending=null;writeShopCheckpoint(true);return true;
+}
 function itemBlocked(key, me) {
+if (key === "revive") return state.shopRevived ? "이번 모험에서 이미 썼어요" : !state.team.some(function (m) {return m.hp <= 0;}) ? "쓰러진 포켓몬이 없어요" : "";
 if (key === "potion") return me.hp >= me.max ? "HP가 가득 차 있어요" : "";
 if (key === "super") return state.team.every(function (m) { return m.hp <= 0 || m.hp >= m.max; }) ? "모두 HP가 가득 차 있어요" : "";
 if (key === "boost") return (me.boost || 0) >= 3 ? "공격이 이미 최대예요" : "";
-if (key === "ball") return state.foe && state.foe.legend ? "전설은 부모님 허락 볼로만 잡을 수 있어요" : state.bag.ball > 0 ? "" : "몬스터볼이 없어요";
+if (key === "ball") return state.foe && state.foe.legend ? "전설은 부모님 허락 볼로만 잡을 수 있어요" : (shopTotal("ball") > 0 || pendingShop("ball")) ? "" : "몬스터볼이 없어요";
 return "";
 }
 // 잡기 기본 확률: 20% × (1 − HP/최대HP) (풀HP는 0). 타이밍 보너스는 일반 최대 +22%p, 보스는 +18%p로 조금 낮다
@@ -1034,7 +1078,7 @@ return b;
 }
 function updateCatchHint() {
 var f = state.foe;
-var show = !!(f && !f.legend && !state.over && f.hp > 0 && state.bag.ball > 0);
+var show = !!(f && !f.legend && !state.over && f.hp > 0 && (shopTotal("ball") > 0 || pendingShop("ball")));
 $("catch-hint").hidden = !show;
 if (show) $("catch-hint").textContent = "잡을 확률 약 " + Math.round(catchBase(f) * 20) * 5 + "%";
 }
@@ -1066,7 +1110,7 @@ b.addEventListener("click", function () { playerTurn(mv); });
 box.appendChild(b);
 });
 } else if (state.view === "bag" && me) {
-var keys = Object.keys(ITEMS).filter(function (k) { return k === "ball" || state.bag[k] > 0; });
+var keys = Object.keys(ITEMS).filter(function (k) { return k === "ball" || shopTotal(k) > 0 || pendingShop(k); });
 box.className = "x-moves" + (keys.length > 1 ? "" : " x-moves--one");
 if (!keys.length) box.innerHTML = '<p class="x-msg">가방이 비어 있어요</p>';
 keys.forEach(function (k) {
@@ -1075,8 +1119,9 @@ var why = itemBlocked(k, me);
 var p = document.createElement("button");
 p.className = "x-move";
 p.style.setProperty("--c", it.c);
-var n = state.bag[k] || 0;
-p.innerHTML = "<span>" + it.icon + " " + it.name + (k === "ball" ? " (" + n + "개)" : '<span class="x-count-tag">x' + n +
+var n = shopTotal(k);
+var itemIcon = shopCount(k)>0 || pendingShop(k) ? '<img class="shop-bag-icon" alt="" src="'+shopAPI()?.art(k)+'">' : it.icon;
+p.innerHTML = "<span>" + itemIcon + " " + it.name + (k === "ball" ? " (" + n + "개)" : '<span class="x-count-tag">x' + n +
 "</span>") + '</span><span class="x-move__meta">' + (why || it.desc) + "</span>";
 p.setAttribute("aria-label", it.name + " " + n + "개 (" + it.desc + ")");
 p.disabled = state.busy || !!why;
@@ -3285,6 +3330,16 @@ tapMul = 1 + 0.2 * tf;
 }
 await say(prefix + att.name + "의 " + mv.name + "!", { wait: 200 });
 var mtype = mv.type;
+var stone = isPlayer && !state.legend && shopAPI()?.nextStoneState({selected:state.shopSelected,effect:state.shopEffect,monId:att.id,type:mtype,wave:state.wave,runId:state.shopRun});
+var stoneMul=stone?.multiplier||1;
+if(stone?.activate){
+ var selected=state.shopSelected;
+ var activated=await debitShop(selected.item,att.id,'U-'+state.shopRun+'-stone-'+state.wave,function(){
+  state.shopEffect={runId:state.shopRun,wave:state.wave,monId:att.id,type:mtype,duration:selected.item.startsWith('run-')?'run':'wave'};
+  state.shopSelected=null;
+ });
+ if(activated)await say('속성돌이 빛났다!',{wait:230});else stoneMul=1;
+}
 if (mv.acc && Math.random() * 100 >= mv.acc) {
 if (!RM) { aimBody(attSpr, defSpr); replay(attSpr, "is-lunge"); setTimeout(function () { attSpr.classList.remove("is-lunge"); }, 480); }
 await sleep(RM ? 100 : 400);
@@ -3293,7 +3348,7 @@ return false;
 }
 await playMove(attSpr, defSpr, move, isPlayer);
 
-var r = calcDamage(move, att, def, critRate, isPlayer ? tapMul * quizMul : 1);
+var r = calcDamage(move, att, def, critRate, isPlayer ? tapMul * quizMul * stoneMul : 1);
 // 퀴즈를 틀리면 이번 공격 데미지 ×0.8 (정답 ×1.2와 대칭, 내림, 최소 1)
 if (isPlayer && quizWrong && r.mult > 0) r.dmg = Math.max(1, Math.floor(r.dmg * 0.8));
 if (r.mult === 0) {
@@ -3479,8 +3534,9 @@ await say(prompt, { wait: 0 });
 setBusy(false);
 return;
 }
-if (!(state.bag.ball > 0)) return;
-state.bag.ball -= 1;
+if (!(shopTotal('ball') > 0) && !pendingShop('ball')) return;
+var boughtBall=pendingShop('ball')||!(state.bag.ball>0);
+if (!boughtBall) state.bag.ball -= 1;
 setBusy(true);
 // 타이밍으로 잡을 확률 + 최대 22%p (보스 18%p) (상한 95%)
 var baseCatch = catchBase(foe);
@@ -3492,6 +3548,7 @@ btn: "잡기!",
 secs: 3,
 live: function (f) { return "잡을 확률 약 " + Math.round(catchAt(f) * 100) + "%"; }
 });
+if(boughtBall && !(await debitShop('ball',0))){setBusy(false);return;}
 var caught = Math.random() < catchAt(cf);
 var wobbles = caught ? 3 : 1 + Math.floor(Math.random() * 2);
 var field = $("field");
@@ -3569,18 +3626,33 @@ async function useItem(k) {
 if (k === "ball") return throwBall();
 var me = state.team[state.active];
 var it = ITEMS[k];
-if (state.busy || state.over || !(state.bag[k] > 0) || itemBlocked(k, me)) return;
-state.bag[k] -= 1;
+if (state.busy || state.over || (!(shopTotal(k) > 0) && !pendingShop(k)) || itemBlocked(k, me)) return;
+if(k==='revive'){
+ setBusy(true);
+ var target=pendingShop(k)?state.shopPending.target:await shopAPI()?.selectRevive(state.team);
+ var mon=state.team.find(function(m){return m.id===target&&m.hp<=0;});
+ if(!mon||!(await debitShop(k,target,null,function(){mon.hp=Math.max(1,Math.ceil(mon.max*.3));state.shopRevived=true;}))){setBusy(false);return;}
+ sfx('heal');await say(mon.name+'의 HP가 30%로 회복되었다!',{wait:520});
+ if(await foeTurn())return;
+ await say(me.name+josa(me.name,'은','는')+' 무엇을 할까?',{wait:0});setBusy(false);return;
+}
+var bought=pendingShop(k)||!(state.bag[k]>0), beforeHp=me.hp;
 setBusy(true);
+if(bought){
+ if(!(await debitShop(k,0,null,function(){
+  if(k==='potion')me.hp=Math.min(me.max,me.hp+Math.ceil(me.max*.5));
+  else if(k==='super')state.team.forEach(function(m){if(m.hp>0)m.hp=Math.min(m.max,m.hp+Math.ceil(m.max*.3));});
+ }))){setBusy(false);return;}
+}else state.bag[k]-=1;
 await say(it.name + josa(it.name, "을", "를") + " 썼다!", { wait: 200 });
-var from = me.hp;
+var from = beforeHp;
 if (k === "potion") {
-me.hp = Math.min(me.max, me.hp + Math.ceil(me.max * 0.5));
+if(!bought)me.hp = Math.min(me.max, me.hp + Math.ceil(me.max * 0.5));
 sfx("heal");
 await animateHp($("me-bar"), $("me-hp"), from, me.hp, me.max);
 await say(me.name + "의 HP가 " + (me.hp - from) + " 회복되었다!", { wait: 500 });
 } else if (k === "super") {
-state.team.forEach(function (m) { if (m.hp > 0) m.hp = Math.min(m.max, m.hp + Math.ceil(m.max * 0.3)); });
+if(!bought)state.team.forEach(function (m) { if (m.hp > 0) m.hp = Math.min(m.max, m.hp + Math.ceil(m.max * 0.3)); });
 sfx("heal");
 await animateHp($("me-bar"), $("me-hp"), from, me.hp, me.max);
 await say("모두의 HP가 회복되었다!", { wait: 500 });
@@ -3789,7 +3861,7 @@ try {
 if (!state.team.length) return;
 localStorage.setItem(RUN_KEY, JSON.stringify({
 date: kstToday(), wave: wave, wins: state.wins, best: state.best, field: state.field ? state.field.id : null,
-active: state.active, bag: state.bag, team: state.team
+active: state.active, bag: state.bag, team: state.team, ...shopFields()
 }));
 } catch (e) {}
 }
@@ -3836,6 +3908,7 @@ state.bag = r.bag && typeof r.bag === "object" ? r.bag : { potion: 1, ball: 3 };
 state.wave = r.wave;
 state.field = FIELDS[r.field];
 state.legend = null;
+restoreShop(r);
 // 이어한 뒤 지도로 돌아가 다른 필드·전설에 갈 때도 같은 팀을 쓴다
 state.picked = r.team.map(function (m) { return m.id; }).filter(function (id) { return SPECIES[id]; }).slice(0, TEAM_MAX);
 state.wins = r.wins | 0;
@@ -3843,7 +3916,7 @@ state.best = Math.max(state.best, r.best | 0);
 $("screen-start").classList.add("x-hidden");
 $("screen-map").classList.add("x-hidden");
 $("screen-battle").classList.remove("x-hidden");
-encounter();
+encounter(r.shopFoe);
 }
 function advSave(r) { try { localStorage.setItem(ADV_KEY, JSON.stringify(r)); } catch (e) {} }
 // 오늘 해야 하는 수호 미션(공용 포함)을 모두 끝냈는지
@@ -3917,6 +3990,7 @@ var rec = advRec(); rec.used += 1; advSave(rec);
 }
 state.field = legend ? null : field;
 state.legend = legend || null;
+restoreShop(null);
 state.team = state.picked.map(function (id) {
 return makeMon(SPECIES[id], 5, false);
 });
@@ -3936,11 +4010,13 @@ state.wave += 1;
 encounter();
 }
 // 한 웨이브의 만남 (HP는 이어진다)
-async function encounter() {
-if (!state.legend) saveRun(state.wave);
+async function encounter(resumeFoe) {
+if(state.shopSelected?.wave!==state.wave)state.shopSelected=null;
+if(state.shopEffect?.duration==='wave'&&state.shopEffect.wave!==state.wave)state.shopEffect=null;
+if(!state.legend&&!resumeFoe)saveRun(state.wave);
 state.over = false;
 state.view = "menu";
-newFoe();
+if(resumeFoe&&SPECIES[resumeFoe.id]&&resumeFoe.hp>0)state.foe=resumeFoe;else newFoe();
 $("ov-result").hidden = true;
 closeSwitch();
 renderFoe();
@@ -3975,6 +4051,10 @@ $("field").classList.remove("is-bars");
 }
 await say("앗! " + (state.foe.legend ? "✨ 전설의 " : state.foe.boss ? "👑 보스 " : "야생 ") + state.foe.name + josa(state.foe.name, "이", "가") + " 나타났다!", { big: state.foe.boss, wait: 400 });
 var me = state.team[state.active];
+if(!state.legend&&!resumeFoe&&shopAPI()?.canUse()&&!state.shopPending){
+ const picked=await shopAPI().selectStone({wave:state.wave,runId:state.shopRun,team:shopTeam(state.team),selected:state.shopSelected,effect:state.shopEffect});
+ if(picked){state.shopSelected=picked;if(!writeShopCheckpoint(false))state.shopSelected=null;}
+}
 await sendOut();
 await say("가랏, " + me.name + "!", { wait: 300 });
 await say(me.name + josa(me.name, "은", "는") + " 무엇을 할까?", { wait: 0 });
@@ -4298,7 +4378,9 @@ status: function (status) { document.documentElement.dataset.adventureBadgeSync 
 renderCollection();
 })();
     </script>
+    <dialog id="adventure-shop" aria-labelledby="shop-title"><div class="shop-frame"><header><h2 id="shop-title">모험 상점</h2><button id="shop-close" type="button">닫기</button></header><p id="shop-notice" role="status"></p><div id="shop-content"></div></div></dialog>
     <script src="../firebase-config.js?v=1"></script>
     <script type="module" src="adventure-badge-sync.mjs?v=20261213-1" onerror="document.documentElement.dataset.adventureBadgeSync='unavailable'"></script>
+    <script type="module" src="adventure-shop-boot.mjs"></script>
   </body>
   </html>

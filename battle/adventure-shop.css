@@ -1,0 +1,29 @@
+.shop-launch[hidden]{display:none!important}
+#adventure-shop{padding:0;border:1px solid #d5b78c;border-radius:18px;background:#fff8e9;color:#302019;width:min(550px,calc(100vw - 22px));max-height:calc(100dvh - 32px);box-shadow:0 12px 50px #26190980;overflow:auto;font:inherit}
+#adventure-shop::backdrop{background:#1b1613a8}
+.shop-frame{padding:14px 15px 18px}
+.shop-frame header{position:sticky;top:-14px;z-index:1;background:#fff8e9;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;color:#352116}
+.shop-frame h2,.shop-frame h3{margin:0}.shop-frame h3{margin:10px 0 6px;font-size:1.1rem}
+#shop-content p{margin:6px 0 12px;line-height:1.5}
+#shop-notice{margin:4px 0;font-size:.94rem;color:#74391e}#shop-notice:empty{display:none}
+#adventure-shop button{font:inherit;font-weight:750;color:#352116;min-height:44px;min-width:62px;border:1px solid #c59e68;border-radius:10px;padding:5px 10px;background:#ffe8bb;cursor:pointer}
+#adventure-shop button:focus-visible,#adventure-shop summary:focus-visible{outline:3px solid #2d68a4;outline-offset:2px}
+#adventure-shop button[aria-pressed="true"]{background:#80502a;color:#fff9ed}
+#adventure-shop button:disabled{cursor:default;background:#f2e9d8;color:#776a60;border-color:#d9cbb8}
+.shop-toolbar{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0 12px}
+.shop-item{display:grid;grid-template-columns:46px minmax(0,1fr) auto;align-items:center;gap:9px;padding:7px 8px;border:1px solid #e8d5b6;background:#fffdf8;border-radius:12px;margin:6px 0;min-height:58px}
+.shop-item strong,.shop-item small{display:block}.shop-item small{font-size:.88rem;margin-top:4px;color:#66462f;line-height:1.33}
+.shop-frame summary{font-weight:750;cursor:pointer;min-height:44px;padding:10px 4px}
+.shop-select{width:100%;text-align:left;display:block;margin-top:8px}
+.shop-bag-icon{width:25px;height:25px;vertical-align:middle;margin-right:6px}
+#shop-content .shop-pending{margin:0 0 7px;color:#694227;font-size:.9rem;font-weight:700}
+
+.shop-item strong,.shop-item small{word-break:keep-all}
+/* The native dialog is on the top layer, so it must follow the board's own forced-landscape flag. */
+#adventure-shop{--shop-max:calc(100dvh - 26px);position:fixed;inset:50% auto auto 50%;margin:0;transform:translate(-50%,-50%);max-height:var(--shop-max);overflow:hidden}
+html.x-rot #adventure-shop{--shop-max:calc(var(--x-vw,100vw) - 26px);width:min(550px,calc(var(--x-vh,100vh) - 22px));max-width:none;transform:translate(-50%,-50%) rotate(90deg)}
+.shop-frame{display:flex;flex-direction:column;max-height:var(--shop-max);padding:0;overflow:hidden}
+.shop-frame header{position:static;flex:none;padding:10px 15px 6px}
+#shop-notice{flex:none;padding:0 15px}
+#shop-content{min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 15px 15px}
+.shop-launch{white-space:nowrap;min-height:44px;flex-shrink:0}
