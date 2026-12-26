@@ -42,6 +42,7 @@
   const $=s=>document.querySelector(s);
   const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt)n.textContent=txt;return n;};
   const button=(txt,cls='')=>{const b=el('button',cls,txt);b.type='button';return b;};
+  let picking=false,pickRoom=null,pickProp=null,unlockSignature="";
   let savedSignature='', propSignature='', ballSignature='';
   function announce(text) {
     clearTimeout(statusTimer);
@@ -49,9 +50,9 @@
     statusTimer=setTimeout(()=>{const n=$('#prlStatus');if(n)n.textContent='';},2200);
   }
   function afterSave(ok,text) { announce(ok?text:text+' 이 기기에 저장할 수 없어요.'); }
-  function sprite(i, small) {
+  function sprite(i, small, sheet=current.sheet) {
     const icon=el('span','dc-sp'+(small?' dc-spm':'')); icon.setAttribute('aria-hidden','true');
-    icon.style.backgroundImage=`url(${current.sheet})`;icon.style.backgroundPosition=`${i%5*25}% ${Math.floor(i/5)*50}%`;icon.style.backgroundSize='500% 300%';return icon;
+    icon.style.backgroundImage=`url(${sheet})`;icon.style.backgroundPosition=`${i%5*25}% ${Math.floor(i/5)*50}%`;icon.style.backgroundSize='500% 300%';return icon;
   }
   function positioned(node,pos) {
     node.classList.remove('prl-legacy');node.style.removeProperty('bottom');
@@ -62,8 +63,9 @@
   function paintRoom() {
     if (!current) return;
     const map=entries(current.key,current.legacy), panel=$('#tabPlayPanel'), layers=$('#tabPlayProps'), yard=$('#tabPlayYard');
-    const editing=selected!==null && tab==='props';
-    panel.classList.toggle('prl-editing',editing);layers.classList.toggle('prl-placeable',tab==='props');
+    paintUnlock();
+    const editing=selected!==null && tab==='props'&&!picking;
+    panel.classList.toggle('prl-editing',editing);layers.classList.toggle('prl-placeable',tab==='props'&&!picking);
     $('#prlPropsTab').setAttribute('aria-pressed',String(tab==='props'));$('#prlBallsTab').setAttribute('aria-pressed',String(tab==='balls'));
     $('#prlPropsPane').hidden=tab!=='props';$('#prlBallsPane').hidden=tab!=='balls';
     $('#prlEditBar').hidden=!editing;
@@ -72,12 +74,12 @@
     $('#prlPlaceArea').tabIndex=editing?0:-1;
     $('#prlPlaceArea').disabled=!editing;
     yard.querySelectorAll('.dp-mon').forEach(mon=>mon.tabIndex=editing?-1:0);
-    const signature=JSON.stringify([current.key,tab,selected,[...map.values()]]);
+    const signature=JSON.stringify([current.key,tab,selected,picking,[...map.values()]]);
     if(signature!==savedSignature&&!drag) {
       savedSignature=signature;
       const nodes=[...map.values()].map(v=>{
         const n=button('',`dc-prop prl-prop${v.id===selected?' prl-selected':''}`);n.dataset.prlProp=v.id;
-        n.setAttribute('aria-label',`${current.props[v.id]} 옮기기`);n.title=current.props[v.id];n.tabIndex=tab==='props'?0:-1;
+        n.setAttribute('aria-label',`${current.props[v.id]} 옮기기`);n.title=current.props[v.id];n.tabIndex=tab==='props'&&!picking?0:-1;
         n.append(sprite(v.id,false));
         if (v.legacy) {n.classList.add('prl-legacy');n.style.left=v.left+'%';n.style.bottom=v.bottom+'%';}
         else positioned(n,v.position);
@@ -90,8 +92,46 @@
     paintProps(map);
     paintBalls();
   }
+  function paintUnlock() {
+    if(tab!=='props')return;
+    const box=$('#prlUnlock'), normal=$('#prlPlacement'), d=current.choice?.();
+    if(!d){box.hidden=true;normal.hidden=false;return;}
+    if(!d.available){picking=false;pickRoom=pickProp=null;}
+    const r=picking?d.room(pickRoom):null;
+    box.hidden=false;normal.hidden=!!r;
+    const sig=JSON.stringify([d.available,d.remaining,d.nextIn,picking,pickRoom,pickProp,r?.items]);
+    if(sig===unlockSignature)return;
+    unlockSignature=sig;
+    const old=document.activeElement, marker=old?.dataset, slot=old?.id;
+    const badge=el('div',`pru-banner${d.available?' pru-ready':''}`);
+    const title=!d.remaining?'일반 소품을 모두 열었어요':d.available?`새 소품 ${d.available}개를 고를 수 있어요`:`미션 ${d.nextIn}회 더 완료하면 소품 1개를 골라요`;
+    badge.append(el('b','',title));
+    if(d.available){badge.append(el('p','','미션카드와 포인트는 줄지 않아요.'));if(!r){const open=button('소품 고르기','pru-primary');open.id='pruStart';badge.append(open);}}
+    box.replaceChildren(badge);
+    if(!r)return;
+    const nav=el('div','pru-villages'), label=el('label','','고를 마을'), list=el('select');
+    label.htmlFor='pruRoom';list.id='pruRoom';
+    for(const g of d.rooms){const o=el('option','',g.name);o.value=g.key;list.append(o);}
+    list.value=pickRoom;
+    const back=button('돌아가기');back.id='pruBack';nav.append(label,list,back);box.append(nav);
+    const grid=el('div','pru-grid');
+    const order=r.props.map((name,i)=>[i,name]).sort(([a],[b])=>Number(r.items[b].eligible)-Number(r.items[a].eligible));
+    for(const [i,name] of order){
+      const item=r.items[i], b=button('',`pru-tile${item.open?' pru-owned':''}${i===pickProp?' pru-active':''}`);
+      b.disabled=!item.eligible;b.dataset.pruProp=i;b.setAttribute('aria-pressed',String(i===pickProp));
+      const words=el('span');words.append(el('b','',name),el('small','',item.open?'이미 열렸어요':item.eligible?(i===pickProp?'선택했어요':'고를 수 있어요'):`특별 조건 · ${item.reason}`));
+      b.append(sprite(i,true,r.sheet),words);grid.append(b);
+    }
+    const footer=el('div','pru-footer'), confirm=button('이 소품 열기','pru-primary');
+    confirm.id='pruConfirm';confirm.disabled=pickProp===null||!r.items[pickProp]?.eligible;
+    footer.append(el('b','',confirm.disabled?'소품을 골라요':`${r.name} · ${r.props[pickProp]}`),confirm);
+    box.append(grid,el('p','pru-legend','지금 고르지 않은 소품도 다음에 고를 수 있어요.'),footer);
+    if(slot==='pruRoom'||slot==='pruBack'||slot==='pruConfirm')$('#'+slot)?.focus({preventScroll:true});
+    else if(marker?.pruProp!==undefined)box.querySelector(`[data-pru-prop="${marker.pruProp}"]`)?.focus({preventScroll:true});
+  }
+  function closePicking(){picking=false;pickRoom=pickProp=null;unlockSignature='';}
   function paintProps(map) {
-    if(tab!=='props') return;
+    if(tab!=='props'||picking) return;
     const drawer=$('#tabPlayPrs');
     const lock=current.props.map((_,i)=>!current.unlocked(i)&&!map.has(i));
     const sig=JSON.stringify([current.key,current.props,selected,lock,[...map.keys()]]);
@@ -103,7 +143,7 @@
       const b=button('',`dc-cell dc-pcell prl-pick${selected===i?' prl-current':''}${locked?' lock':''}${bonus?' prl-special':''}`);
       b.dataset.prlPick=i; b.setAttribute('aria-pressed',String(i===selected));
       const text=el('span','prl-pick-name');
-      text.append(el('b','',(bonus?'★ ':'')+name),el('small','',locked?`잠김 · ${current.reason(i)}`:i===selected?'배치 중':map.has(i)?'놓여 있어요':'놓기'));
+      text.append(el('b','',(bonus?'★ ':'')+name),el('small','',locked?(current.choice&&i!==11&&i!==13?"아직 잠겼어요":`잠김 · ${current.reason(i)}`):i===selected?'배치 중':map.has(i)?'놓여 있어요':'놓기'));
       b.append(sprite(i,true),text);return b;
     }));
     if (focus!==undefined) drawer.querySelector(`[data-prl-pick="${focus}"]`)?.focus({preventScroll:true});
@@ -156,10 +196,23 @@
     bound=true;
     drawer.addEventListener('click',e=>{
       const btn=e.target.closest('button');if(!btn||!current)return;
-      if(btn.id==='prlPropsTab'||btn.id==='prlBallsTab'){tab=btn.id==='prlPropsTab'?'props':'balls';selected=null;paintRoom();return;}
+      if(btn.id==='prlPropsTab'||btn.id==='prlBallsTab'){tab=btn.id==='prlPropsTab'?'props':'balls';selected=null;closePicking();paintRoom();return;}
       if(btn.dataset.prlPick!==undefined){const i=+btn.dataset.prlPick;if(!selectedProp(i)){announce(`${current.reason(i)} 조건을 채우면 열려요.`);return;}select(i);return;}
       if(btn.dataset.prlBall!==undefined)toggleBall(+btn.dataset.prlBall);
     });
+    $('#prlUnlock').addEventListener('click',e=>{
+      const b=e.target.closest('button'); if(!b||!current||b.disabled)return;
+      if(b.id==='pruStart'){selected=null;picking=true;pickRoom=current.key;pickProp=null;paintRoom();$('#pruRoom')?.focus({preventScroll:true});}
+      else if(b.id==='pruBack'){closePicking();paintRoom();$('#pruStart')?.focus({preventScroll:true});}
+      else if(b.dataset.pruProp!==undefined){pickProp=+b.dataset.pruProp;paintRoom();}
+      else if(b.id==='pruConfirm'){
+        const d=current.choice?.(), r=d?.room(pickRoom), name=r?.props[pickProp];
+        if(!r||pickProp===null||!r.items[pickProp]?.eligible||!d.claim(pickRoom,pickProp)){announce('소품을 열지 못했어요. 다시 확인해 주세요.');return;}
+        closePicking();paintRoom();announce(`${r.name} · ${name}을 열었어요!`);$('#prlPropsTab')?.focus({preventScroll:true});
+      }
+    });
+    $('#prlUnlock').addEventListener('keydown',e=>{if(picking&&e.key==='Escape'){closePicking();paintRoom();$('#pruStart')?.focus({preventScroll:true});e.preventDefault();}});
+    $('#prlUnlock').addEventListener('change',e=>{if(e.target.id==='pruRoom'){pickRoom=e.target.value;pickProp=null;paintRoom();}});
     $('#prlSearch').addEventListener('input',e=>{search=e.target.value;paintBalls();});
     $('#prlDone').addEventListener('click',()=>{const id=selected;select(null);$('#tabPlayPrs').querySelector(`[data-prl-pick="${id}"]`)?.focus({preventScroll:true});});
     $('#prlRemove').addEventListener('click',()=>{if(!current||selected===null)return;const i=selected;selected=null;afterSave(writeProp(current.key,i,null),`${current.props[i]}: 소품을 치웠어요.`);paintRoom();$('#tabPlayPrs').querySelector(`[data-prl-pick="${i}"]`)?.focus({preventScroll:true});});
@@ -173,6 +226,7 @@
     });
     panel.addEventListener('keydown',e=>{
       if(tab!=='props'||!current)return;
+      if(picking&&e.key==='Escape'){closePicking();paintRoom();$('#pruStart')?.focus({preventScroll:true});e.preventDefault();return;}
       if(e.key==='Escape'&&selected!==null){const i=selected;select(null);$('#tabPlayPrs').querySelector(`[data-prl-pick="${i}"]`)?.focus({preventScroll:true});e.preventDefault();return;}
       const node=e.target.closest('[data-prl-prop]'); if(!node||!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))return;
       const r=node.getBoundingClientRect(), gap=e.shiftKey?25:10;
@@ -180,7 +234,7 @@
       if(xy)completePlace(xy,+node.dataset.prlProp);e.preventDefault();
     });
     layer.addEventListener('pointerdown',e=>{
-      const node=e.target.closest('[data-prl-prop]');if(!node||!current||tab!=='props'||drag||(!e.isPrimary)||e.button!==0)return;
+      const node=e.target.closest('[data-prl-prop]');if(!node||!current||tab!=='props'||picking||drag||(!e.isPrimary)||e.button!==0)return;
       const r=node.getBoundingClientRect();drag={node,id:+node.dataset.prlProp,pid:e.pointerId,x:e.clientX,y:e.clientY,dx:r.left+r.width/2-e.clientX,dy:r.bottom-e.clientY,moved:false};
       node.setPointerCapture(e.pointerId);
     });
@@ -199,11 +253,12 @@
     }
     layer.addEventListener('pointerup',e=>finish(e,false));layer.addEventListener('pointercancel',e=>finish(e,true));
     layer.addEventListener('lostpointercapture',e=>finish(e,true));
-    layer.addEventListener('click',e=>{const n=e.target.closest('[data-prl-prop]');if(n&&Date.now()>=suppressTill&&tab==='props')select(+n.dataset.prlProp);});
+    layer.addEventListener('click',e=>{const n=e.target.closest('[data-prl-prop]');if(n&&Date.now()>=suppressTill&&tab==='props'&&!picking)select(+n.dataset.prlProp);});
   }
   window.FamilyPlayroomLayout=Object.freeze({
     active:id=>out.has(id),
-    exit(){current=null;selected=null;search='';clearTimeout(statusTimer);if(bound){$('#prlSearch').value='';$('#prlStatus').textContent='';}savedSignature=propSignature=ballSignature='';},
-    render(next){if(!bound)connect();if(!bound)return;if(current?.key!==next.key){selected=null;search='';$('#prlSearch').value='';tab=next.roster.some(m=>out.has(m.id))?'props':'balls';}current=next;paintRoom();}
+    placed:(key,id)=>posOK(state.props[key]?.[id]),
+    exit(){current=null;selected=null;closePicking();search='';clearTimeout(statusTimer);if(bound){$('#prlSearch').value='';$('#prlStatus').textContent='';}savedSignature=propSignature=ballSignature='';},
+    render(next){if(!bound)connect();if(!bound)return;if(current?.key!==next.key){closePicking();selected=null;search='';$('#prlSearch').value='';tab=next.roster.some(m=>out.has(m.id))?'props':'balls';}current=next;paintRoom();}
   });
 })();

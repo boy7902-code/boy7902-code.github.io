@@ -64,3 +64,24 @@
   #prlEditBar{bottom:62px}
   #prlStatus:not(:empty){bottom:118px}
 }
+#prlUnlock[hidden],#prlPlacement[hidden]{display:none!important}
+#prlUnlock{color:#284738;margin:9px 0;display:grid;gap:8px}
+.pru-banner{display:grid;gap:4px;background:#eaf1e6;border:1px solid #d8e6d7;border-radius:12px;padding:8px;color:#2d4f3e;font-size:14px}
+.pru-banner.pru-ready{background:#fff0c6;border-color:#e4c879;color:#493f25}
+.pru-banner p,.pru-legend{margin:0;font-size:12px;word-break:keep-all}
+.pru-villages{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;align-items:center;color:#284738;font-size:13px;font-weight:750}
+#prlUnlock button,#pruRoom{min-height:44px;background:#e8eee2;color:#284738;border:1px solid #d7e2d4;border-radius:10px;padding:4px 8px;font:750 13px/1.25 system-ui,sans-serif;cursor:pointer}
+#pruRoom{font-size:16px;min-width:0}
+#prlUnlock .pru-primary{background:#386050;color:#fff}
+.pru-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#prlUnlock .pru-tile{min-width:0;min-height:62px;display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px;align-items:center;text-align:left;background:#f2f5eb;padding:5px;font-size:12px;word-break:keep-all;overflow-wrap:anywhere}
+#prlUnlock .pru-tile .dc-sp{width:34px;height:34px}
+#prlUnlock .pru-tile b,#prlUnlock .pru-tile small{display:block}
+#prlUnlock .pru-tile small{color:#435e4b;font-size:11px}
+#prlUnlock .pru-tile:disabled{cursor:default;background:#efeee7;border-style:dashed}
+#prlUnlock .pru-tile:disabled:not(.pru-owned) .dc-sp{filter:grayscale(1);opacity:.55}
+#prlUnlock .pru-tile.pru-owned{background:#edf4e9}
+#prlUnlock .pru-tile.pru-active{background:#dceadc;outline:2px solid #4b795c;outline-offset:-2px}
+.pru-footer{position:sticky;bottom:-10px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:6px;background:#fbfaf1;padding:5px 0;border-top:1px solid #dce5d9;color:#294f40;font-size:13px}
+.pru-footer button{min-width:111px;white-space:nowrap}
+#prlUnlock .pru-primary:disabled{color:#4c6757;background:#dfebe0;cursor:default}

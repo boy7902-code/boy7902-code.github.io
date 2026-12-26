@@ -55,7 +55,7 @@ body.dashboard-refresh.selected-dashboard.reference-home-ready #cardChores .sele
 </style>
 <style> .warning-score-dialog{border:0;border-radius:24px;padding:28px;background:#fffaf0;color:#493f33;max-width:680px;width:calc(100% - 64px);box-sizing:border-box}.warning-score-dialog::backdrop{background:#151b2a99}.warning-score-dialog h2{font-size:24px;margin:0 30px 10px 0}.warning-score-dialog p{line-height:1.6}.warning-close{float:right;border:0;background:none;font-size:27px}.warning-score-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:24px 0}.warning-choice{border:2px solid #e7dcc5;background:white;border-radius:16px;padding:18px 4px;display:flex;flex-direction:column;gap:12px;align-items:center;color:inherit;font:inherit}.warning-choice b{font-size:27px}.warning-choice[aria-pressed=true]{background:#fff0ba;border-color:#bf9a4c}.warning-save{background:#937047;color:white;border:0;border-radius:12px;padding:14px 22px;font:inherit;font-weight:700}.warning-save:disabled{opacity:.4}.warning-cancel{border:0;background:none;padding:14px;font:inherit;color:inherit}.warning-result{font-size:24px;font-weight:700}.warning-star-note{font-size:14px;color:#857052}@media(max-width:500px){.warning-score-options{grid-template-columns:repeat(2,minmax(0,1fr))}.warning-score-dialog{padding:22px;width:calc(100% - 28px)}}
 </style><style>body.dashboard-refresh.selected-dashboard.reference-home-ready #choreList>.chore.has-timebar .chore-main{overflow:visible!important}</style><link rel="stylesheet" href="board-pastel.css?v=partner-offset-20261212-1">
-<link rel="stylesheet" href="playroom-layout.css?v=20261227-1">
+<link rel="stylesheet" href="playroom-layout.css?v=20261227-2">
 <style id="raichu-home-crown-style">
 #charStage .raichu-crown-wrap{position:relative;display:block;height:100%;width:auto;max-width:100%;aspect-ratio:1;z-index:2;flex:none;transform:scale(1.6);transform-origin:bottom center;pointer-events:none}
 @media(orientation:landscape){#charStage .raichu-crown-wrap{transform:translateY(22px) scale(1.6)}}
@@ -515,8 +515,9 @@ html.mission-layout-starting #missionLayoutStatus{display:block;position:fixed;i
 </div>
 <aside class="dc-side" id="prlDrawer" aria-label="놀이방 꾸미기">
 <div class="prl-tabs" aria-label="마을 도구"><button type="button" id="prlPropsTab" aria-pressed="true" aria-controls="prlPropsPane">소품</button><button type="button" id="prlBallsTab" aria-pressed="false" aria-controls="prlBallsPane"><i class="prl-ball-icon" aria-hidden="true"></i>몬스터볼</button></div>
-<section id="prlPropsPane" aria-labelledby="tabPlayPropH"><h3 class="dc-h" id="tabPlayPropH">소품 놓기</h3>
-<p class="dc-note">열린 소품을 고르고 마당을 눌러요. 이미 놓은 소품은 끌어서 옮겨요.</p><div class="dc-grid" id="tabPlayPrs"></div>
+<section id="prlPropsPane" aria-label="소품">
+<div id="prlUnlock" hidden></div><div id="prlPlacement"><h3 class="dc-h" id="tabPlayPropH">소품 놓기</h3>
+<p class="dc-note">열린 소품을 고르고 마당을 눌러요. 이미 놓은 소품은 끌어서 옮겨요.</p><div class="dc-grid" id="tabPlayPrs"></div></div>
 </section>
 <section id="prlBallsPane" aria-labelledby="prlBallTitle" hidden><h3 class="dc-h" id="prlBallTitle">함께 놀 친구</h3>
 <p class="dc-note">꺼낸 친구만 마당에 나와요. 볼에 넣어도 도감에는 그대로 남아요.</p>
@@ -1036,8 +1037,9 @@ html.mission-layout-starting #missionLayoutStatus{display:block;position:fixed;i
 <script src="school-neis.js?v=school-neis-20261130-1"></script>
 <script src="dex-catch-assets.js?v=dex-cleanup-20261212-v3"></script>
 <script src="mission-catch-receipts.js?v=20261212-1"></script>
-<script src="playroom-layout.js?v=20261227-1"></script>
-<script src="app-dex-integrated.js?v=playroom-layout-20261227-1"></script>
+<script src="playroom-unlock.js?v=20261227-2"></script>
+<script src="playroom-layout.js?v=20261227-2"></script>
+<script src="app-dex-integrated.js?v=playroom-unlock-20261227-2"></script>
 <script src="playroom-roam.js?v=roam-layout-20261227-1"></script>
 <script src="mission-fit.js?v=2"></script>
 <script src="single-screen.js?v=current-default-20261122-1"></script>
