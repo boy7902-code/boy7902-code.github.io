@@ -292,6 +292,8 @@ window.FamilySyncBoot = {
 window.dispatchEvent(new CustomEvent('family-sync-ready'));
 /* 폰·태블릿 도감 동기화(잡은 포켓몬·졸업 도감 합집합) — 실패해도 화면은 그대로 동작 */
 import('./dex-sync.js?v=dex-count-20261212-v4').then((m) => m.startDexSync({ sdk, auth, db })).catch(() => {});
+// Passively snapshot eligible existing playrooms without changing device state.
+import('./playroom-backup.mjs?v=1').then(m=>m.startPlayroomBackup({sdk,auth,db})).catch(()=>{});
 
 const receiptMarker=document.getElementById("missionReceiptRelease");
 if(receiptMarker&&sync.durableMissionCatch===false&&globalThis.FamilyDurableReceipt&&globalThis.FamilyDashboard?.missionEggCommitState)receiptMarker.hidden=false;
