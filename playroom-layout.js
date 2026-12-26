@@ -21,7 +21,7 @@
   let state;
   try { state=normalize(JSON.parse(localStorage.getItem(KEY)||'{}')); } catch (_) { state=normalize(null); }
   const out=new Set(state.out);
-  const save=()=>{try { localStorage.setItem(KEY,JSON.stringify({out:[...out],props:state.props})); return true; } catch (_) {return false;}};
+  const save=()=>{try { localStorage.setItem(KEY,JSON.stringify({out:[...out],props:state.props})); window.dispatchEvent(new Event('family-playroom-local-change')); return true; } catch (_) {return false;}};
   const entries=(room,legacy)=>{
     const stored=state.props[room]||{};
     const existing=new Map();
