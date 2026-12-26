@@ -80,6 +80,12 @@ html.x-rot body .x-badges__row.is-nest{grid-template-columns:repeat(auto-fill,mi
  #screen-start#screen-start .x-filters-row .x-filters{gap:5px!important;grid-template-columns:minmax(0,1.15fr) minmax(0,.8fr) minmax(0,1.42fr)}
  #screen-start#screen-start .x-filters-row select{min-height:44px!important;height:44px!important;font-size:13px!important;padding:0 6px!important}
 }
+/* 여러 단계 수학 문장제만 살짝 작게, 제목과 보기는 그대로 */
+#ov-quiz .x-sheet .x-quiz__q.is-long.is-multistep { font-size: 32px; }
+@media (max-width: 600px) {
+  #ov-quiz .x-sheet .x-quiz__q.is-long.is-multistep { font-size: 24px; }
+}
+html.x-short #ov-quiz .x-sheet .x-quiz__q.is-long.is-multistep { font-size: 24px; }
 </style><link rel="stylesheet" href="adventure-shop.css">
 </head>
   <body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="rainbow-star" x2="100%" y2="100%"><stop offset="0" stop-color="#d52169"/><stop offset="0.2" stop-color="#fb7c32"/><stop offset="0.4" stop-color="#ffc33d"/><stop offset="0.6" stop-color="#25b58f"/><stop offset="0.8" stop-color="#4281df"/><stop offset="1" stop-color="#824dbb"/></linearGradient></defs></svg>
@@ -3141,7 +3147,9 @@ var verb = t[3][i], particle = josa(t[1], "을", "를") + " ";
 sentences.push(times[i] + " " + amount + t[1] + particle + verb + ".");
 });
 var wrong = steps.map(function (delta) { return n - delta; }).concat([n - 1, n + 1, n + 10]);
-return numQ((t[4] ? t[4] + " " : "") + t[0] + josa(t[0], "이", "가") + " " + start + t[1] + " 있었어요. " + sentences.join(" ") + " 지금은 몇 " + t[1] + "일까요?", n, wrong);
+var question = numQ((t[4] ? t[4] + " " : "") + t[0] + josa(t[0], "이", "가") + " " + start + t[1] + " 있었어요. " + sentences.join(" ") + " 지금은 몇 " + t[1] + "일까요?", n, wrong);
+question.isMultistep = true;
+return question;
 }
 var QTYPES = [
 function () { // 받아올림 덧셈
@@ -3289,6 +3297,7 @@ var Q = subj === 0 ? mathQuiz() : subj === 1 ? wordQuiz() : subj === 2 ? hanjaQu
 state.quizSubj = (state.quizSubj + 1) % 4;
 var ov = $("ov-quiz"), box = $("quiz-opts"), res = $("quiz-res"), done = false;
 $("quiz-q").textContent = Q.q;
+$("quiz-q").classList.toggle("is-multistep", Q.isMultistep === true);
 $("quiz-q").classList.toggle("is-long", Q.q.length > 24); // 긴 문제(사자성어 뜻)는 글자를 줄인다
 res.textContent = "";
 res.className = "x-quiz__res";
