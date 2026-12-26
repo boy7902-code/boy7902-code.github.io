@@ -25,7 +25,7 @@
    headline.className='reference-mission-headline';titleRow.className='reference-mission-heading';
    missionTitle.before(titleRow);titleRow.append(missionTitle,missionAll);headline.append(titleBlock,pager);choreHead.prepend(headline);partner.prepend(dex);
    const alignMissionColumn=()=>{const width=missionArea.getBoundingClientRect().width;if(width>0)choreHead.style.setProperty('--reference-mission-column',width+'px');};
-   new ResizeObserver(alignMissionColumn).observe(missionArea);requestAnimationFrame(alignMissionColumn);
+   if(window.ResizeObserver)new ResizeObserver(alignMissionColumn).observe(missionArea);alignMissionColumn();
   }
   function render(){
    const d=window.FamilyBoardClock?.now?.()||new Date(),today=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
@@ -38,5 +38,5 @@
   new MutationObserver(render).observe(document.querySelector('#calGrid'),{childList:true,subtree:true});
   render();
  }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else if(document.readyState==='interactive')document.addEventListener('DOMContentLoaded',install);else install();
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install();
 })();

@@ -46,5 +46,5 @@
  new MutationObserver(events=>{if(events.some(e=>e.target.matches('#choreList>.chore')))queue();}).observe($('#choreList'),{subtree:true,attributes:true,attributeFilter:['class']});
  obs.observe(document.body,{attributes:true,attributeFilter:['class']});media.addEventListener('change',queue);phone.addEventListener('change',queue);update();
  }
- if(document.readyState!=='complete')document.addEventListener('DOMContentLoaded',install);else install();
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install();
 })();
