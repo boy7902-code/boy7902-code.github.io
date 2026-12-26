@@ -3122,6 +3122,27 @@ shuffled(others).forEach(function (x) { if (!seen[x] && out.length < 3) { seen[x
 return { q: q, ans: ans, opts: shuffled([ans].concat(out)) };
 }
 var THINGS = [["사탕", "개"], ["구슬", "개"], ["연필", "자루"], ["몬스터볼", "개"], ["딸기", "개"], ["스티커", "장"]];
+// 여러 단계 문장제: 이야기와 정답을 같은 변화량에서 만들고 기존 4지선다 흐름을 쓴다.
+var MULTISTEP_WORDS = [
+["스티커", "장", [1, -1], ["더 받았어요", "친구에게 줬어요"]],
+["구슬", "개", [-1, 1], ["친구에게 줬어요", "주워서 넣었어요"]],
+["책", "권", [1, -1], ["새로 꽂았어요", "빌려줬어요"], "책장에"],
+["몬스터볼", "개", [-1, 1, -1], ["썼어요", "더 받았어요", "친구에게 줬어요"]],
+["색종이", "장", [1, -1, -1], ["더 샀어요", "접는 데 썼어요", "친구에게 줬어요"]],
+["연필", "자루", [-1, 1, 1], ["나눠 줬어요", "더 샀어요", "선물로 받았어요"]]
+];
+function multiStepWordQuiz(index) {
+var t = MULTISTEP_WORDS[index], start = rint(38, 64), n = start, steps = [], sentences = [];
+var times = ["먼저", "이어서", "마지막으로"];
+var amounts = shuffled([7, 8, 9, 10, 11, 12, 13, 14, 15, 16]);
+t[2].forEach(function (sign, i) {
+var amount = amounts[i]; n += sign * amount; steps.push(sign * amount);
+var verb = t[3][i], particle = josa(t[1], "을", "를") + " ";
+sentences.push(times[i] + " " + amount + t[1] + particle + verb + ".");
+});
+var wrong = steps.map(function (delta) { return n - delta; }).concat([n - 1, n + 1, n + 10]);
+return numQ((t[4] ? t[4] + " " : "") + t[0] + josa(t[0], "이", "가") + " " + start + t[1] + " 있었어요. " + sentences.join(" ") + " 지금은 몇 " + t[1] + "일까요?", n, wrong);
+}
 var QTYPES = [
 function () { // 받아올림 덧셈
 var a, b; do { a = rint(15, 89); b = rint(15, 89); } while ((a % 10) + (b % 10) < 10 || a + b > 150);
@@ -3223,7 +3244,9 @@ function () { // 백의 자리와 일의 자리의 합
 var h = rint(1, 9), t = rint(0, 9), o = rint(1, 9), n = h * 100 + t * 10 + o;
 return numQ(n + "에서 백의 자리 숫자와 일의 자리 숫자의 합은?", h + o, [h + o + 10, h + o - 1, h + o + 1, h + t + o, t + o]);
 }
-];
+].concat(MULTISTEP_WORDS.map(function (_, i) {
+return function () { return multiStepWordQuiz(i); };
+}));
 var qBag = [];
 function mathQuiz() {
 if (!qBag.length) qBag = shuffled(QTYPES.map(function (f, k) { return k; }));
