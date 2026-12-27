@@ -4094,6 +4094,15 @@ setBusy(false);
 }
 
 // ---------- 섬 지도 ----------
+function resumeIsland() {
+for (var i = 0; i < ISLANDS.length; i++) { if (!islandDone(i) || i === ISLANDS.length - 1) return i; }
+return 0;
+}
+function advanceUntouchedMap() {
+if (!state.mapSeen || state.mapPinned) return;
+var preferred = resumeIsland();
+if (preferred > state.isle && islandOpen(preferred)) { state.isle = preferred; state.sel = null; }
+}
 function showMap() {
 $("ov-result").hidden = true;
 $("screen-battle").classList.add("x-hidden");
@@ -4103,7 +4112,8 @@ renderResume();
 state.sel = null;
 // 처음 열 때는 아직 다 못 모은 가장 앞 섬을 보여 준다
 if (state.isle == null || !islandOpen(state.isle)) state.isle = 0;
-if (!state.mapSeen) { state.mapSeen = true; for (var i = 0; i < 3; i++) { if (!islandDone(i) || i === 2) { state.isle = i; break; } } }
+if (!state.mapSeen) { state.mapSeen = true; state.isle = resumeIsland(); }
+else advanceUntouchedMap();
 renderMap();
 window.scrollTo(0, 0);
 document.body.scrollTop = 0;
@@ -4280,6 +4290,9 @@ window.scrollTo(0, 0);
 }
 
 $("f-sort").addEventListener("change", renderCollection);
+$("screen-map").addEventListener("click", function (event) {
+if (event.target.closest(".x-nav, .x-spot__pick, .x-go, #map-list button, #btn-map-resume")) state.mapPinned = true;
+}, true);
 $("btn-start").addEventListener("click", function () { if (state.picked.length) showMap(); });
 $("btn-resume").addEventListener("click", resumeBattle);
 $("btn-map-resume").addEventListener("click", resumeBattle);
@@ -4364,7 +4377,7 @@ $("f-star").addEventListener("change", renderCollection);
 $("f-type").addEventListener("change", renderCollection);
 function refreshBadgeViews() {
 renderBadgePanel();
-if (!$("screen-map").classList.contains("x-hidden")) renderMap();
+if (!$("screen-map").classList.contains("x-hidden")) { advanceUntouchedMap(); renderMap(); }
 if (!$("ov-badges").hidden) renderBadges(true);
 if (!$("ov-nests").hidden) openNestList(true);
 if (!$("ov-nest").hidden && nestCur) openNest(nestCur, true);
