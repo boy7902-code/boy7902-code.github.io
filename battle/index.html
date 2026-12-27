@@ -3971,15 +3971,18 @@ return m.doneOn === today || logs.some(function (l) { return l && l.date === tod
 }
 // 하루 모험: 기본 1 + 미션 다 하면 1 + 부모님 PIN 한 번에 1씩 (최대 3번), 합쳐서 하루 최대 5번
 var ADV_MAX = 5, PARENT_MAX = 3;
-function advAllowed(r) { return Math.min(ADV_MAX, 1 + (missionsDoneToday() ? 1 : 0) + Math.min(PARENT_MAX, r.parent | 0)); }
+// 이 날짜만 부모님 허용 한도 없이 연다 (자정이 지나면 원래 규칙으로 자동 복귀)
+var ADV_FREE_DATE = "2026-12-27";
+function advFree() { return kstToday() === ADV_FREE_DATE; }
+function advAllowed(r) { if (advFree()) return 999; return Math.min(ADV_MAX, 1 + (missionsDoneToday() ? 1 : 0) + Math.min(PARENT_MAX, r.parent | 0)); }
 function canParentAdd(r) { return (r.parent | 0) < PARENT_MAX && advAllowed(r) < ADV_MAX; }
 function renderAdv() {
-var r = advRec(), max = advAllowed(r), left = Math.max(0, max - r.used);
+var r = advRec(), max = advAllowed(r), left = Math.max(0, max - r.used), free = advFree();
 var el = $("adv-info");
-if ($("info-left")) $("info-left").textContent = left + "번";
+if ($("info-left")) $("info-left").textContent = free ? " 무제한" : left + "번";
 if (!el) return left;
 var tip = left > 0 ? "" : !missionsDoneToday() ? " 오늘 미션을 다 하면 1번 더!" : " 내일 또 만나요!";
-el.textContent = "🗺️ 오늘 남은 모험 " + left + "번 (" + r.used + "/" + max + ")" + tip;
+el.textContent = free ? "🗺️ 오늘은 모험 무제한!" : "🗺️ 오늘 남은 모험 " + left + "번 (" + r.used + "/" + max + ")" + tip;
 $("btn-parent-adv").classList.toggle("x-hidden", left > 0 || !canParentAdd(r));
 // 지도는 언제나 열 수 있다(배지·전설 보기). 필드 출발은 남은 모험이 있을 때만
 $("btn-start").textContent = left > 0 ? "모험 지도 열기 ▶" : "🗺️ 지도 보기 (오늘 모험 끝)";
@@ -4008,7 +4011,7 @@ mapParentRefresh();
 }
 function mapParentRefresh() {
 var r = advRec(), left = Math.max(0, advAllowed(r) - r.used);
-if ($("map-left")) $("map-left").innerHTML = "오늘 남은 모험 <b>" + left + "번</b>";
+if ($("map-left")) $("map-left").innerHTML = advFree() ? "오늘 모험 <b>무제한</b>" : "오늘 남은 모험 <b>" + left + "번</b>";
 if ($("btn-map-parent")) $("btn-map-parent").classList.toggle("x-hidden", left > 0 || !canParentAdd(r));
 }
 
