@@ -838,9 +838,14 @@ return;
 }
 // 섬이 뒤로 갈수록 조금씩 강해진다 (섬 하나당 웨이브 4만큼)
 var lvW = state.wave + (state.field ? state.field.isle * 4 : 0);
-var limit = boss ? 300 + lvW * 5 : 220 + lvW * 25 + (state.wave === 5 ? 80 : 0);
+// 내 팀이 강하면 나오는 야생도 그만큼 강해진다 (기준 팀 종족값 360 = 예전과 비슷, 0.6~1.35배까지만)
+var teamAvg = 0;
+if (state.team.length) state.team.forEach(function (m) { teamAvg += bstOf(m.id); });
+teamAvg = state.team.length ? teamAvg / state.team.length : 0;
+var scale = teamAvg ? Math.max(0.6, Math.min(1.35, teamAvg / 360)) : 1;
+var limit = boss ? 300 + lvW * 5 : Math.round((220 + lvW * 25 + (state.wave === 5 ? 80 : 0)) * scale);
 // 보스는 적어도 내 팀 평균 종족값만큼은 세게 (센 팀이면 보스도 세진다)
-if (boss && state.team.length) limit = Math.max(limit, Math.round(state.team.reduce(function (a, m) { return a + bstOf(m.id); }, 0) / state.team.length));
+if (boss && teamAvg) limit = Math.max(limit, Math.round(teamAvg));
 var fits = function (s) { var t = bstOf(s.id); return boss ? t >= limit : (t <= limit && t >= limit - 120); };
 var bp = (state.field && FIELD_POOLS[state.field.id]) || WILD;
 // 야생은 70%가 그 필드 타입, 보스는 항상 그 필드 타입
