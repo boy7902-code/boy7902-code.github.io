@@ -582,6 +582,7 @@ function fieldBg(id) { return IMGDIR + "bf_" + id + ".webp"; }
 // 전설은 가진 타입마다 그 타입 둥지의 후보가 된다 (예: 프리져 → 얼음·비행 둥지).
 // 하루에 배지로 열린 둥지 전체에서 무작위로 하나만 도전한다. 포획 확률은 무지개 별 10%, 그 외 20%.
 var NEST_TYPES = ["풀", "불꽃", "물", "얼음", "전기", "에스퍼", "고스트", "노말", "벌레", "독", "땅", "바위", "비행", "드래곤", "악", "강철", "격투", "페어리"];
+var NEST_SEED = 2; // 날짜별 둥지 전설 추첨을 다시 돌릴 때 1씩 올린다
 var NEST_LEG = {};
 [144,145,146,150,151,243,244,245,249,250,251,377,378,379,380,381,382,383,384,385,386,480,481,482,483,484,485,486,487,488,489,490,491,492,493,494,638,639,640,641,642,643,644,645,646,647,648,649,716,717,718,719,720,721,772,773,785,786,787,788,789,790,791,792,793,794,795,796,797,798,799,800,801,802,803,804,805,806,807,808,809,888,889,890,891,892,893,894,895,896,897,898,905,1001,1002,1003,1004,1007,1008,1014,1015,1016,1017,1024,1025].forEach(function (id) {
 var sp = SPECIES[id] || SPECIES[String(id)];
@@ -591,7 +592,7 @@ sp.types.forEach(function (t) { (NEST_LEG[t] = NEST_LEG[t] || []).push(id); });
 function nestCatchChance(id) { return displayRank(id) === "rainbow" ? 0.1 : 0.2; }
 function nestHash(str) { var h = 0; for (var i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0; return h; }
 function nestObj(type) {
-var l = NEST_LEG[type] || [], dex = l.length ? l[nestHash(kstToday() + type) % l.length] : 0;
+var l = NEST_LEG[type] || [], dex = l.length ? l[nestHash(kstToday() + type + NEST_SEED) % l.length] : 0;
 var sp = SPECIES[dex] || SPECIES[String(dex)];
 return { key: "nest-" + type, nest: true, type: type, dex: dex, name: sp ? sp.name : "???", place: type + " 둥지", bg: TYPE_EN[type] };
 }
@@ -646,8 +647,8 @@ st === "locktype" ? type + " 배지를 따면 열려요." :
 st === "tried" ? "오늘은 이미 도전했어. 내일 다시 와!" :
 st === "wait" ? "하루에 무작위로 뽑힌 둥지 하나에만 도전할 수 있어." :
 "오늘의 전설이 둥지에 있어! 이기면 볼을 던져. 못 잡으면 도망가. 하루 한 번만 도전할 수 있어.";
-$("nest-body").innerHTML = '<div class="x-nest__art' + (seen ? " is-seen" : "") + '"><img class="n" src="' + nestImg(type) + '" alt=""><img class="m" src="' + IMG + L.dex + '.png" alt="">' +
-(seen ? "" : "<b>?</b>") + "</div><p>" + (seen ? L.name + "<br>" : "") + msg + "</p>";
+$("nest-body").innerHTML = '<div class="x-nest__art' + (seen ? " is-seen" : "") + '"><img class="n" src="' + nestImg(type) + '" alt="">' +
+(seen ? '<img class="m" src="' + IMG + L.dex + '.png" alt="">' : "<b>?</b>") + "</div><p>" + (seen ? L.name + "<br>" : "") + msg + "</p>";
 var go = $("btn-nest-go");
 go.disabled = st !== "open";
 go.textContent = st === "open" ? "도전하기" : st === "tried" ? "내일 다시" : st === "wait" ? "오늘의 둥지가 아니야" : "아직 닫혀 있어";
