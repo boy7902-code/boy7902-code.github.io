@@ -12,7 +12,7 @@
     />
     <link rel="stylesheet" href="hark.css" />
     <link rel="stylesheet" href="hark-hero.css" />
-    <link rel="stylesheet" href="adventure-base.css?v=20261212-1">
+    <link rel="stylesheet" href="adventure-base.css?v=20261227-1">
   <style id="fit-one-page">
 html:has(#screen-start:not(.x-hidden)),html:has(#screen-start:not(.x-hidden)) body{height:100%;overflow:hidden!important}
 html body .page:has(#screen-start:not(.x-hidden)){height:100dvh;min-height:0!important;box-sizing:border-box;padding-top:8px!important;padding-bottom:8px!important;overflow:hidden}
@@ -318,7 +318,8 @@ html.x-short #ov-quiz .x-sheet .x-quiz__q.is-long.is-multistep { font-size: 24px
       (function () {
         var root = document.documentElement, btn = document.getElementById("btn-orient");
         function fit() {
-          var w = window.innerWidth, h = window.innerHeight;
+          // 화면 크기(배율)만큼 나눠서 계산한다: 배율을 올려도 화면 안에 들어오게
+          var z = parseFloat(root.style.zoom) || 1, w = window.innerWidth / z, h = window.innerHeight / z;
           root.style.setProperty("--x-vw", w + "px");
           root.style.setProperty("--x-vh", h + "px");
           var forced = root.classList.contains("force-land"), rot = forced && h > w;
@@ -4357,6 +4358,7 @@ var Z = [70, 80, 90, 100, 115, 130], cur = 100;
 try { cur = parseInt(localStorage.getItem("battle:zoom") || "100", 10) || 100; } catch (e) {}
 function apply() {
 document.documentElement.style.zoom = cur === 100 ? "" : String(cur / 100);
+document.documentElement.style.setProperty("--x-z", String(cur / 100));
 var t = $("zoom-txt"); if (t) t.textContent = " " + cur + "%";
 var b = $("btn-zoom"); if (b) b.setAttribute("aria-label", "화면 크기 " + cur + "%");
 try { window.dispatchEvent(new Event("resize")); } catch (e) {}
