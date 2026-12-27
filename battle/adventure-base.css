@@ -1,7 +1,8 @@
       /* ===== 포켓몬 배틀 시안: 가족보드 파스텔 스타일 ===== */
       body {
         background: linear-gradient(160deg, #e9ebf7 0%, #f1eaf8 100%) fixed;
-        min-height: 100dvh;
+        /* 화면 크기(배율)를 올려도 화면 밖으로 넘치지 않게 배율만큼 나눈다 */
+        min-height: calc(100dvh / var(--x-z, 1));
       }
       .x-app {
         --x-ink: #2e2a45;
@@ -1181,6 +1182,9 @@
         -webkit-tap-highlight-color: transparent;
       }
       /* 세로 화면에서 가로 보기: 화면 전체를 90° 돌린다 */
+      /* 배율을 올렸을 때: 고정 창은 화면(배율 반영)에 맞춰 크기를 나눈다 */
+      html:not(.x-rot) .x-battle { width: calc(100vw / var(--x-z, 1)); height: calc(100dvh / var(--x-z, 1)); }
+      html:not(.x-rot) .x-overlay { width: calc(100vw / var(--x-z, 1)); height: calc(100dvh / var(--x-z, 1)); }
       html.x-rot, html.x-rot body { overflow: hidden; }
       html.x-rot body {
         position: fixed;
