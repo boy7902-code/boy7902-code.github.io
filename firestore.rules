@@ -1,21 +1,28 @@
 rules_version = '2';
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 우리 가족 대시보드 · Firestore 보안 규칙 (family-bcfe4 실제 배포본의 원본)
-//   · 콘솔에는 주석을 뺀 같은 내용을 한 줄로 게시했습니다(firestore.compact.rules 와 동일).
+// 우리 가족 대시보드 · Firestore 보안 규칙
+//   · family-bcfe4 에 실제 배포된 규칙과 같은 내용입니다(2026-12-28 콘솔 원문과 대조).
+//   · 콘솔에는 주석을 뺀 같은 내용을 한 줄로 게시합니다(firestore.compact.rules 와 동일).
 //
 // 경로 지도
-//   households/main                        가족 문서(이름·설정)
-//   households/main/members/{memberId}     구성원 (m1·m2 성인, m3 아이)
-//   households/main/missions/{missionId}   미션 정의 (부모만 쓰기)
-//   households/main/logs/{date}_{mid}_m3   완료 기록 (아이가 만들고, 부모가 정산)
-//   households/main/stats/summary          확정 합계 (부모만 쓰기 · 가족 읽기)
-//   households/main/child_state/partner    아이가 고른 파트너 종 ID (아이만 쓰기 허용)
-//   households/main/wishlist/{itemId}      사고 싶은 것
-//   households/main/shopping/{itemId}      장보기·냉장고 메모
-//   households/main/letters/{letterId}     손글씨 편지
-//   households/main/pointUses/{useId}      포인트 사용 내역 (부모만 쓰기)
-//   households/main/{events,wiki,links}/…  부모만 쓰기
+//   households/main                          가족 문서(이름·설정)
+//   households/main/members/{memberId}       구성원 (m1·m2 성인, m3 아이)
+//   households/main/missions/{missionId}     미션 정의 (부모만 쓰기)
+//   households/main/logs/{date}_{mid}_m3     완료 기록 (아이가 만들고, 부모가 정산)
+//   households/main/stats/summary            확정 합계 (부모만 쓰기 · 가족 읽기)
+//   households/main/child_state/partner      아이가 고른 파트너 종 ID (아이만 쓰기 허용)
+//   households/main/child_state/dex          도감·포획 기록 (늘어나기만 함)
+//   households/main/wishlist/{itemId}        사고 싶은 것
+//   households/main/shopping/{itemId}        장보기·냉장고 메모
+//   households/main/letters/{letterId}       손글씨 편지
+//   households/main/pointUses/{useId}        포인트 사용 내역 (부모만 쓰기)
+//   households/main/praiseGifts/{giftId}     칭찬 선물 (부모가 만들고 아이가 받음)
+//   households/main/adventureBadges/{type}   모험 배지 (기기 간 동기화 · 없는 것만 추가)
+//   households/main/adventureShop/{doc}      모험 상점 설정·지갑 (부모 설정, 가족 읽기)
+//   households/main/adventureShopOps/{opId}  모험 상점 영수증 (가족이 추가, 수정·삭제 없음)
+//   households/main/playroom_backups/{id}    놀이방 백업 (기기별 설치 ID)
+//   households/main/{events,wiki,links}/…    부모만 쓰기
 //
 // 역할은 Custom Claims(role)로 판별합니다. 규칙 파일이 공개 저장소에 올라가도
 // 가족 이메일 주소가 드러나지 않게 하려는 선택입니다(설계 문서 3장).
@@ -24,19 +31,17 @@ rules_version = '2';
 // ─────────────────────────────────────────────────────────────────────────────
 
 service cloud.firestore {
+
   match /databases/{database}/documents {
 
-    /* ───────────────────────── 공통 헬퍼 ───────────────────────── */
     function isParent() {
-      return request.auth != null
-        && 'role' in request.auth.token
-        && request.auth.token['role'] == 'parent';
+      return request.auth != null && 'role' in request.auth.token && request.auth.token['role'] == 'parent';
     }
+
     function isChild() {
-      return request.auth != null
-        && 'role' in request.auth.token
-        && request.auth.token['role'] == 'child';
+      return request.auth != null && 'role' in request.auth.token && request.auth.token['role'] == 'child';
     }
+
     function isFamily() {
       return isParent() || isChild();
     }
@@ -45,86 +50,85 @@ service cloud.firestore {
       return n < 10 ? '0' + string(n) : string(n);
     }
 
-    // 서버 시각(request.time)을 KST(UTC+9) 및 보드 +5분으로 옮긴 값 — 기기 시계는 신뢰하지 않습니다.
     function kstNow() {
       return request.time + duration.value(9, 'h') + duration.value(5, 'm');
     }
+
     function kstDate(ts) {
       return string(ts.year()) + '-' + pad2(ts.month()) + '-' + pad2(ts.day());
     }
+
     function kstMinutes(ts) {
       return ts.hours() * 60 + ts.minutes();
     }
+
     function isTodayKst(dateStr) {
       return dateStr is string && dateStr == kstDate(kstNow());
     }
 
-    // 'HH:MM' → 자정부터의 분
     function hhmmToMin(s) {
       let p = s.split(':');
       return int(p[0]) * 60 + int(p[1]);
     }
-    // 'HH:MM' 은 실제 시각만: 00:00 ~ 23:59 (24:00·29:59 같은 값은 통과하지 못합니다)
+
     function isHhmm(s) {
       return s is string && s.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$');
     }
-    // 마감 시각(due)은 없으면 '', 있으면 반드시 'HH:MM'(00:00~23:59)
+
     function dueOk(s) {
       return s is string && (s == '' || isHhmm(s));
     }
-    // 미션 담당자: '' = 공용, m1·m2 = 성인, m3 = 아이
+
     function memberOk(s) {
       return s is string && (s == '' || s == 'm1' || s == 'm2' || s == 'm3');
     }
-    // 기록 시각(at)은 서버 시각보다 뒤일 수 없고, 15분 넘게 앞설 수도 없습니다.
-    // 자정을 넘기거나 오프라인으로 늦게 도착한 기록은 이 조건에서 거절됩니다(앱은 안내 후 재시도).
+
     function atNearServerTime(atStr) {
       let m = hhmmToMin(atStr);
       let now = kstMinutes(kstNow());
       return isHhmm(atStr) && m <= now && now - m <= 15;
     }
+
     function goalMetOf(atStr, dueStr) {
       return dueStr != '' && isHhmm(dueStr) && hhmmToMin(atStr) <= hhmmToMin(dueStr);
     }
+
     function earlyBonusOf(atStr, dueStr) {
-      return dueStr != '' && isHhmm(dueStr) && isHhmm(atStr)
-        ? (hhmmToMin(dueStr) - hhmmToMin(atStr) >= 10 ? 2
-          : (hhmmToMin(dueStr) - hhmmToMin(atStr) >= 5 ? 1 : 0))
-        : 0;
+      return dueStr != '' && isHhmm(dueStr) && isHhmm(atStr) ? (hhmmToMin(dueStr) - hhmmToMin(atStr) >= 10 ? 2 : (hhmmToMin(dueStr) - hhmmToMin(atStr) >= 5 ? 1 : 0)) : 0;
     }
 
-    /* ───────────────── 모험 배지 서버 동기화 ─────────────────
-       아이·보호자 계정 모두 읽을 수 있고, 없는 배지만 새로 만듭니다(덮어쓰기·삭제 없음).
-       grass 는 예전 복구 기록만 보호자가 'restored' 로 한 번 만들 수 있습니다. */
+    /* 모험 배지: 가족 모두 읽고, 없는 배지만 추가합니다(덮어쓰기·삭제 없음). */
     match /households/main/adventureBadges/{badgeId} {
       allow get, list: if isFamily();
-      allow create: if isFamily()
-        && badgeId in ['grass','fairy','water','normal','bug','flying','rock','ground','electric','steel','fighting','poison','fire','ice','ghost','psychic','dark','dragon']
-        && request.resource.data.keys().hasAll(['mode','date'])
-        && request.resource.data.keys().hasOnly(['mode','date'])
-        && request.resource.data.date is string
-        && request.resource.data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
-        && (request.resource.data.mode == 'earned'
-          || (isParent() && badgeId == 'grass' && request.resource.data.mode == 'restored'));
+      allow create: if isFamily() && badgeId in ['grass','fairy','water','normal','bug','flying','rock','ground','electric','steel','fighting','poison','fire','ice','ghost','psychic','dark','dragon'] && request.resource.data.keys().hasAll(['mode','date']) && request.resource.data.keys().hasOnly(['mode','date']) && request.resource.data.date is string && request.resource.data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') && (request.resource.data.mode == 'earned' || (isParent() && badgeId == 'grass' && request.resource.data.mode == 'restored'));
       allow update, delete: if false;
     }
 
-    /* ───────────────────────── 가족 문서 ───────────────────────── */
     match /households/{hh} {
       allow read: if isFamily();
       allow write: if isParent();
     }
 
-    /* ───────────────── 구성원 · 일정 · 위키 · 링크 · 미션 ─────────────────
-       모두 부모만 쓰고, 가족은 읽습니다. 아이는 미션 점수·마감 시각을 읽어
-       자기 화면을 그립니다(규칙의 교차 검증도 같은 문서를 봅니다). */
-    match /households/{hh}/members/{docId}   { allow read: if isFamily(); allow write: if isParent(); }
-    match /households/{hh}/events/{docId}    { allow read: if isFamily(); allow write: if isParent(); }
-    match /households/{hh}/wiki/{docId}      { allow read: if isFamily(); allow write: if isParent(); }
-    match /households/{hh}/links/{docId}     { allow read: if isFamily(); allow write: if isParent(); }
-    // 부모는 모든 사용 내역을 쓰고, 아이 계정 기기는 '오늘의 경고(kind=warn)'만 새로 만들 수 있습니다.
-    // 부모 PIN을 통과해 남기는 경고(봐주기 포함)가 아이 계정 로그인 기기에서도 저장되게 하는 범위입니다.
-    // 수정·삭제와 '사용(kind=use)'·'정정(kind=fix)' 은 여전히 부모만 가능합니다.
+    match /households/{hh}/members/{docId} {
+      allow read: if isFamily();
+      allow write: if isParent();
+    }
+
+    match /households/{hh}/events/{docId} {
+      allow read: if isFamily();
+      allow write: if isParent();
+    }
+
+    match /households/{hh}/wiki/{docId} {
+      allow read: if isFamily();
+      allow write: if isParent();
+    }
+
+    match /households/{hh}/links/{docId} {
+      allow read: if isFamily();
+      allow write: if isParent();
+    }
+
     match /households/{hh}/pointUses/{docId} {
       allow read: if isFamily();
       allow write: if isParent();
@@ -133,20 +137,10 @@ service cloud.firestore {
 
     function childWarnCreate() {
       let d = request.resource.data;
-      return d.keys().hasAll(['id', 'date', 'at', 'title', 'amount', 'kind'])
-        && d.keys().hasOnly(['id', 'date', 'at', 'title', 'amount', 'kind', 'reason', 'by', 'forgiven'])
-        && d.kind == 'warn'
-        && isTodayKst(d.date)
-        && d.amount is int && d.amount >= 0 && d.amount <= 50
-        && d.title is string && d.title.size() <= 60
-        && d.at is string && d.at.size() <= 5
-        && (!d.keys().hasAny(['reason']) || (d.reason is string && d.reason.size() <= 100))
-        && (!d.keys().hasAny(['by']) || (d.by is string && d.by.size() <= 10))
-        && (!d.keys().hasAny(['forgiven']) || d.forgiven is bool);
+      return d.keys().hasAll(['id', 'date', 'at', 'title', 'amount', 'kind']) && d.keys().hasOnly(['id', 'date', 'at', 'title', 'amount', 'kind', 'reason', 'by', 'forgiven']) && d.kind == 'warn' && isTodayKst(d.date) && d.amount is int && d.amount >= 0 && d.amount <= 50 && d.title is string && d.title.size() <= 60 && d.at is string && d.at.size() <= 5 && (!d.keys().hasAny(['reason']) || (d.reason is string && d.reason.size() <= 100)) && (!d.keys().hasAny(['by']) || (d.by is string && d.by.size() <= 10)) && (!d.keys().hasAny(['forgiven']) || d.forgiven is bool);
     }
 
-    // 부모가 미션을 쓸 때 due(마감 시각)와 member(담당자)만 모양을 검사합니다.
-    // due ''(마감 없음)은 그대로 허용하고, 값이 있으면 00:00~23:59 만 통과합니다.
+    /* 미션: 부모가 만들고, 아이는 특별(비밀) 미션만 오늘 날짜로 추가할 수 있습니다. */
     match /households/{hh}/missions/{missionId} {
       allow read: if isFamily();
       allow create: if (isParent() && missionShape()) || (isChild() && childSpecialMissionCreate(missionId));
@@ -154,104 +148,115 @@ service cloud.firestore {
       allow delete: if isParent();
     }
 
-    // 아이 기기(부모 PIN 통과 후)가 만들 수 있는 미션은 '오늘의 봉인된 특별 미션' 신규 생성뿐입니다.
-    // 수정·삭제는 부모 전용 그대로이고, 점수는 1~5P, 담당은 아이(m3), 날짜는 서버 기준 오늘만 허용합니다.
     function childSpecialMissionCreate(missionId) {
       let d = request.resource.data;
-      return d.keys().hasAll(['id', 'title', 'points', 'due', 'weekendDue', 'bonus', 'member', 'days',
-                              'special', 'specialDate', 'specialPolicyVersion', 'artSpecies', 'specialDue'])
-        && d.keys().hasOnly(['id', 'title', 'points', 'due', 'weekendDue', 'bonus', 'member', 'days',
-                             'special', 'specialSealed', 'secret', 'specialDate', 'specialPolicyVersion', 'artSpecies', 'specialDue', 'updatedAt'])
-        && d.id == missionId
-        && d.title is string && d.title.size() >= 1 && d.title.size() <= 60
-        && d.points is int && d.points >= 1 && d.points <= 5
-        && d.due == '' && d.weekendDue == '' && d.bonus == 0
-        && d.member == 'm3'
-        && d.days is list && d.days.size() == 1
-        && d.special == true
-        && d.specialDate is string && isTodayKst(d.specialDate)
-        && d.artSpecies is int && d.artSpecies >= 0 && d.artSpecies <= 2000
-        && dueOk(d.specialDue)
-        && (!('updatedAt' in d) || d.updatedAt == request.time)
-        // 봉인된 특별 미션(점수는 앱이 무작위로 확정) 또는 비밀 미션(점수는 부모가 고름) 둘 중 하나
-        && ((d.get('specialSealed', false) == true && d.specialPolicyVersion == 'special-mission-20261127-sealed-v1'
-              && (!('secret' in d) || d.secret == true))
-            || (!('specialSealed' in d) && d.get('secret', false) == true && d.specialPolicyVersion == ''));
+      return d.keys().hasAll(['id', 'title', 'points', 'due', 'weekendDue', 'bonus', 'member', 'days', 'special', 'specialDate', 'specialPolicyVersion', 'artSpecies', 'specialDue']) && d.keys().hasOnly(['id', 'title', 'points', 'due', 'weekendDue', 'bonus', 'member', 'days', 'special', 'specialSealed', 'secret', 'specialDate', 'specialPolicyVersion', 'artSpecies', 'specialDue', 'updatedAt']) && d.id == missionId && d.title is string && d.title.size() >= 1 && d.title.size() <= 60 && d.points is int && d.points >= 1 && d.points <= 5 && d.due == '' && d.weekendDue == '' && d.bonus == 0 && d.member == 'm3' && d.days is list && d.days.size() == 1 && d.special == true && d.specialDate is string && isTodayKst(d.specialDate) && d.artSpecies is int && d.artSpecies >= 0 && d.artSpecies <= 2000 && dueOk(d.specialDue) && (!('updatedAt' in d) || d.updatedAt == request.time) && ((d.get('specialSealed', false) == true && d.specialPolicyVersion == 'special-mission-20261127-sealed-v1' && (!('secret' in d) || d.secret == true)) || (!('specialSealed' in d) && d.get('secret', false) == true && d.specialPolicyVersion == ''));
     }
 
     function missionShape() {
       let d = request.resource.data;
-      return (!d.keys().hasAll(['due']) || dueOk(d.due))
-        && (!d.keys().hasAll(['member']) || memberOk(d.member))
-        && (!d.keys().hasAll(['weekendDue']) || dueOk(d.weekendDue));
+      return (!d.keys().hasAll(['due']) || dueOk(d.due)) && (!d.keys().hasAll(['member']) || memberOk(d.member)) && (!d.keys().hasAll(['weekendDue']) || dueOk(d.weekendDue));
     }
 
-    /* ───────────────────────── 완료 기록(logs) ─────────────────────────
-       아이 : 오늘(KST) · 본인(m3) · 미정산 로그만 create/delete, update 금지
-       부모 : 완료 기록을 create/read/update/delete 할 수 있음(기존 운영 권한 유지)
-       문서 ID 규칙: {date}_{mid}_m3 → 같은 날 같은 미션 중복 생성을 원천 차단 */
+    function shopDoc(hh, id) {
+      return /databases/$(database)/documents/households/$(hh)/adventureShop/$(id);
+    }
+
+    function shopOp(hh, id) {
+      return /databases/$(database)/documents/households/$(hh)/adventureShopOps/$(id);
+    }
+
+    function shopPrice(item) {
+      return item == 'potion' ? 2 : item == 'ball' ? 3 : item == 'super' ? 5 : item == 'revive' ? 7 : (item is string && item.matches('^(wave|run)-(normal|fire|water|grass|electric|ice|fighting|poison|ground|flying|psychic|bug|rock|ghost|dragon|dark|steel|fairy)$') ? (item.matches('^wave-.*') ? 4 : 6) : 0);
+    }
+
+    function shopCreditAllowed(hh, op) {
+      let l = get(/databases/$(database)/documents/households/$(hh)/logs/$(op.logId)).data;
+      let m = get(/databases/$(database)/documents/households/$(hh)/missions/$(l.mid)).data;
+      let c = get(shopDoc(hh, 'config')).data;
+      return op.id == 'E-' + op.logId && op.logId == l.date + '_' + l.mid + '_m3' && op.item == '' && l.member == 'm3' && l.earned is int && l.earned > 0 && l.mid != 'ms-gyeonggo' && l.get('kind', 'mission') == 'mission' && l.createdAt is timestamp && l.createdAt.toMillis() >= c.startAfterMs && l.date >= c.startOn && l.date < kstDate(kstNow()) && m.get('member', '') in ['', 'm3'] && m.get('special', false) != true && m.get('archived', false) != true;
+    }
+
+    function shopWalletShape(next) {
+      return next.keys().hasOnly(['balance','stock','revision','last','updatedAt']) && next.balance is int && next.balance >= 0 && next.balance <= 100000 && next.stock is map && next.stock.size() <= 40 && next.revision is int && next.revision >= 1 && next.last is string && next.last.matches('^(E-[a-zA-Z0-9_-]{4,112}|[BU]-[a-zA-Z0-9_-]{16,64})$') && next.updatedAt == request.time;
+    }
+
+    function shopInventoryDelta(old, next, item, delta) {
+      return next.stock.diff(old.stock).affectedKeys().hasOnly([item]) && next.stock.get(item, -1) is int && next.stock.get(item, -1) >= 0 && next.stock.get(item, -1) == old.stock.get(item, 0) + delta;
+    }
+
+    function shopWalletChange(hh, old, next) {
+      let op = getAfter(shopOp(hh, next.last)).data;
+      let config = get(shopDoc(hh, 'config')).data;
+      return hh == 'main' && isFamily() && config.enabled == true && request.time.toMillis() >= config.startAfterMs && shopWalletShape(next) && !exists(shopOp(hh, next.last)) && next.revision == old.revision + 1 && op.id == next.last && op.revision == next.revision && op.uid == request.auth.uid && op.createdAt == request.time && ((op.kind == 'earn' && next.stock == old.stock && next.balance == old.balance + 1 && shopCreditAllowed(hh, op)) || (op.kind == 'buy' && op.id.matches('^B-.*') && op.logId == '' && shopPrice(op.item) > 0 && next.balance == old.balance - shopPrice(op.item) && shopInventoryDelta(old, next, op.item, 1)) || (op.kind == 'use' && op.id.matches('^U-.*') && op.logId == '' && shopPrice(op.item) > 0 && next.balance == old.balance && shopInventoryDelta(old, next, op.item, -1)));
+    }
+
+    /* 모험 상점: 설정·지갑은 부모가 만들고, 영수증은 가족이 추가만 합니다. */
+    match /households/{hh}/adventureShop/config {
+      allow read: if hh == 'main' && isFamily();
+      allow create, update: if hh == 'main' && isParent() && request.resource.data.keys().hasOnly(['enabled','startOn','startAfterMs']) && request.resource.data.enabled is bool && request.resource.data.startOn is string && request.resource.data.startOn.matches('^20[0-9][0-9]-[0-1][0-9]-[0-3][0-9]$') && request.resource.data.startAfterMs is int && request.resource.data.startAfterMs > 0 && (!exists(shopDoc(hh, 'config')) || (request.resource.data.startOn == resource.data.startOn && request.resource.data.startAfterMs == resource.data.startAfterMs));
+    }
+
+    match /households/{hh}/adventureShop/wallet {
+      allow read: if hh == 'main' && isFamily();
+      allow create: if shopWalletChange(hh, {'balance':0,'stock':{},'revision':0}, request.resource.data);
+      allow update: if shopWalletChange(hh, resource.data, request.resource.data);
+    }
+
+    match /households/{hh}/adventureShopOps/{opId} {
+      allow read: if hh == 'main' && isFamily();
+      allow create: if hh == 'main' && isFamily() && request.resource.data.keys().hasOnly(['id','kind','item','logId','uid','revision','createdAt']) && request.resource.data.id == opId && request.resource.data.uid == request.auth.uid && request.resource.data.createdAt == request.time && getAfter(shopDoc(hh,'wallet')).data.last == opId && getAfter(shopDoc(hh,'wallet')).data.revision == request.resource.data.revision && (!exists(shopDoc(hh,'wallet')) || get(shopDoc(hh,'wallet')).data.revision != request.resource.data.revision);
+    }
+
+    /* 완료 기록: 아이는 자기 기록만 추가·취소, 수정·삭제는 부모만. */
     match /households/{hh}/logs/{logId} {
       allow read: if isFamily();
-      allow create: if ('catchReceipt' in request.resource.data)
-        ? (missionReceiptWritesEnabled() && isChild() && durablePairedCreate(hh, logId) && childLogCreate(hh, logId))
-        : (isParent() || (isChild() && (('giftId' in request.resource.data && praiseLogCreate(hh, logId)) || childLogCreate(hh, logId) || bonusLogCreate(logId))));
+      allow create: if ('catchReceipt' in request.resource.data) ? (missionReceiptWritesEnabled() && isChild() && durablePairedCreate(hh, logId) && childLogCreate(hh, logId)) : (isParent() || (isChild() && (('giftId' in request.resource.data && praiseLogCreate(hh, logId)) || childLogCreate(hh, logId) || bonusLogCreate(logId))));
       allow update: if isParent();
-      allow delete: if isParent()
-        || (isChild() && childLogDelete() && (!('catchReceipt' in resource.data) || durablePairedCancel(hh, logId)));
+      allow delete: if isParent() || (isChild() && childLogDelete() && (!('catchReceipt' in resource.data) || durablePairedCancel(hh, logId)));
     }
 
-    function missionReceiptWritesEnabled() { return false; }
+    function missionReceiptWritesEnabled() {
+      return true;
+    }
+
     function durablePairedCreate(hh, logId) {
       let id = request.resource.data.catchReceipt;
       let p = /databases/$(database)/documents/households/$(hh)/missionCatchReceipts/$(id);
-      return id is string && id.matches('^[a-z0-9-]{8,80}$') && !exists(p)
-          && getAfter(p).data.logId == logId && getAfter(p).data.uid == request.auth.uid;
+      return id is string && id.matches('^[a-z0-9-]{8,80}$') && !exists(p) && getAfter(p).data.logId == logId && getAfter(p).data.uid == request.auth.uid;
     }
+
     function durablePairedCancel(hh, logId) {
       let id = resource.data.catchReceipt;
       let p = /databases/$(database)/documents/households/$(hh)/missionCatchReceipts/$(id);
-      return get(p).data.logId == logId && get(p).data.status == 'active'
-          && getAfter(p).data.status == 'cancelled';
+      return get(p).data.logId == logId && get(p).data.status == 'active' && getAfter(p).data.status == 'cancelled';
     }
+
     match /households/{hh}/missionCatchReceipts/{receiptId} {
       allow read: if isFamily();
-      allow create: if (isChild() && durableReceiptCreate(hh, receiptId))
-        || (isParent() && receiptId.matches('^[a-z0-9-]{8,80}$') && restoredReceiptShape(request.resource.data));
-      allow update: if (isChild() && durableReceiptCancel(hh, receiptId))
-        || (isParent() && resource.data.status == 'active'
-           && request.resource.data.status == 'cancelled'
-           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']));
+      allow create: if (isChild() && durableReceiptCreate(hh, receiptId)) || (isParent() && receiptId.matches('^[a-z0-9-]{8,80}$') && restoredReceiptShape(request.resource.data));
+      allow update: if (isChild() && durableReceiptCancel(hh, receiptId)) || (isParent() && resource.data.status == 'active' && request.resource.data.status == 'cancelled' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']));
       allow delete: if false;
     }
+
     function restoredReceiptShape(d) {
-      return d.keys().hasOnly(['logId','uid','species','date','status'])
-        && d.logId is string && d.logId.size() > 0 && d.logId.size() <= 500
-        && d.uid is string && d.uid.size() > 0 && d.uid.size() <= 128
-        && d.species is int && d.species >= 1 && d.species <= 1025
-        && d.date is string && d.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
-        && (d.status == 'active' || d.status == 'cancelled');
+      return d.keys().hasOnly(['logId','uid','species','date','status']) && d.logId is string && d.logId.size() > 0 && d.logId.size() <= 500 && d.uid is string && d.uid.size() > 0 && d.uid.size() <= 128 && d.species is int && d.species >= 1 && d.species <= 1025 && d.date is string && d.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') && (d.status == 'active' || d.status == 'cancelled');
     }
+
     function durableReceiptCreate(hh, receiptId) {
       let d = request.resource.data;
       let p = /databases/$(database)/documents/households/$(hh)/logs/$(d.logId);
       let l = getAfter(p).data;
-      return d.keys().hasOnly(['logId','uid','species','status','date'])
-          && d.uid == request.auth.uid && d.status == 'active' && d.species is int
-          && d.species >= 1 && d.species <= 1025 && isTodayKst(d.date)
-          && !exists(p) && l.createdBy == d.uid && l.date == d.date && l.catchReceipt == receiptId;
+      return d.keys().hasOnly(['logId','uid','species','status','date']) && d.uid == request.auth.uid && d.status == 'active' && d.species is int && d.species >= 1 && d.species <= 1025 && isTodayKst(d.date) && !exists(p) && l.createdBy == d.uid && l.date == d.date && l.catchReceipt == receiptId;
     }
+
     function durableReceiptCancel(hh, receiptId) {
       let d = resource.data;
       let p = /databases/$(database)/documents/households/$(hh)/logs/$(d.logId);
       let l = get(p).data;
-      return d.uid == request.auth.uid && d.status == 'active' && isTodayKst(d.date)
-          && l.createdBy == d.uid && l.settled == false && l.catchReceipt == receiptId
-          && request.resource.data.diff(d).affectedKeys().hasOnly(['status'])
-          && request.resource.data.status == 'cancelled' && !existsAfter(p);
+      return d.uid == request.auth.uid && d.status == 'active' && isTodayKst(d.date) && l.createdBy == d.uid && l.settled == false && l.catchReceipt == receiptId && request.resource.data.diff(d).affectedKeys().hasOnly(['status']) && request.resource.data.status == 'cancelled' && !existsAfter(p);
     }
 
-    // Official KR holiday dates are maintained by a parent-owned calendar document.
-    // Missing coverage must not silently apply a weekday target on a holiday.
     function missionDue(hh, m) {
       let now = kstNow();
       let weekend = now.dayOfWeek() == 6 || now.dayOfWeek() == 7;
@@ -260,155 +265,69 @@ service cloud.firestore {
       let covered = string(now.year()) in calendar.get('years', []);
       return covered && (weekend || holiday) ? m.get('weekendDue', m.get('due', '')) : m.get('due', '');
     }
+
     function selectedDue(hh, m) {
       return m.get('weekendDue', '') != '' ? missionDue(hh, m) : m.get('due', '');
     }
 
-    // 특별 미션(새 방식): 부모가 만들 때 확정한 점수(points)가 마감 전 완료의 base 입니다.
-    // 마감(specialDue)은 기기 신고 시각(at)이 아니라 서버 request.time 의 실제 KST 로 판단합니다.
-    // 마감 시각 정각(HH:MM:00)까지는 제때, 그 초 이후(HH:MM:01~)는 base 0 만 허용합니다(초 단위 판정).
-    function realKstSeconds() { let t = request.time + duration.value(9, 'h'); return t.hours() * 3600 + t.minutes() * 60 + t.seconds(); }
+    function realKstSeconds() {
+      let t = request.time + duration.value(9, 'h');
+      return t.hours() * 3600 + t.minutes() * 60 + t.seconds();
+    }
+
     function specialBaseOk(m, d) {
-      return (m.get('special', false) == true && m.get('specialSealed', false) == true && isHhmm(m.get('specialDue', '')))
-        ? (realKstSeconds() <= hhmmToMin(m.get('specialDue', '')) * 60
-            ? d.base == m.get('points', 0)
-            : d.base == 0)
-        : d.base == m.get('points', 0);
+      return (m.get('special', false) == true && m.get('specialSealed', false) == true && isHhmm(m.get('specialDue', ''))) ? (realKstSeconds() <= hhmmToMin(m.get('specialDue', '')) * 60 ? d.base == m.get('points', 0) : d.base == 0) : d.base == m.get('points', 0);
     }
 
     function childLogCreate(hh, logId) {
       let d = request.resource.data;
       let m = get(/databases/$(database)/documents/households/$(hh)/missions/$(d.mid)).data;
       let due = selectedDue(hh, m);
-      return d.keys().hasAll(['id', 'date', 'at', 'mid', 'title', 'member', 'base', 'bonus', 'earlyBonus',
-                              'earned', 'due', 'goalMet', 'settled', 'createdAt', 'createdBy'])
-        && d.keys().hasOnly(['id', 'date', 'at', 'mid', 'title', 'member', 'base', 'bonus', 'earlyBonus',
-                             'earned', 'due', 'goalMet', 'settled', 'createdAt', 'createdBy', 'warningCount', 'catchReceipt'])
-        // 문서 ID = 날짜_미션_구성원 (중복·중복 ID 조작 차단)
-        && logId == d.date + '_' + d.mid + '_' + d.member
-        // 로그의 member 는 '완료한 사람' — 아이 기기에서 만드는 로그는 항상 m3
-        && d.member == 'm3'
-        // 실제로 등록된 '아이 담당' 또는 '공용' 미션인지 교차 검증
-        //   공용 미션(member == '')은 아이가 완료할 수 있습니다(앱 정책: visibleMissions 가 공용을 포함)
-        //   성인 미션(m1·m2)은 아이가 완료할 수 없습니다
-        && (m.member == 'm3' || m.member == '')
-        && m.get('archived', false) != true
-        && d.title == m.get('title', '')
-        // 마감 시각은 미션 문서 값 그대로 + 형식은 00:00~23:59 (깨진 값 24:00·29:59 차단)
-        && d.due == due
-        && dueOk(due)
-        && (m.get('weekendDue', '') == '' || string(kstNow().year()) in get(/databases/$(database)/documents/households/$(hh)/child_state/holiday_calendar).data.get('years', []))
-        && d.base is int
-        && (d.mid == 'ms-gyeonggo'
-          ? (d.get('warningCount', -1) is int && d.get('warningCount', -1) >= 0 && d.get('warningCount', -1) <= 3 && d.base == 3 - d.warningCount && due == '')
-          : (!('warningCount' in d) && specialBaseOk(m, d)))
-        // 날짜는 서버 시각 기준 오늘만 (미래·과거 날짜 차단)
-        && isTodayKst(d.date)
-        // 만든 시각·만든 사람은 서버가 정한 값만
-        && d.createdAt == request.time
-        && d.createdBy == request.auth.uid
-        // 미정산 상태로만 만들 수 있음
-        && d.settled == false
-        // 완료 시각은 서버 시각과 15분 이내
-        && atNearServerTime(d.at)
-        // 마감 상태와 점수는 서버가 계산하며, 구형 미션별 마감 보너스는 더 이상 허용하지 않음
-        && d.goalMet == goalMetOf(d.at, due)
-        && d.bonus is int && d.bonus == 0
-        && d.earlyBonus is int && d.earlyBonus == earlyBonusOf(d.at, due)
-        && d.earned == d.base + d.earlyBonus;
+      return d.keys().hasAll(['id', 'date', 'at', 'mid', 'title', 'member', 'base', 'bonus', 'earlyBonus', 'earned', 'due', 'goalMet', 'settled', 'createdAt', 'createdBy']) && d.keys().hasOnly(['id', 'date', 'at', 'mid', 'title', 'member', 'base', 'bonus', 'earlyBonus', 'earned', 'due', 'goalMet', 'settled', 'createdAt', 'createdBy', 'warningCount', 'catchReceipt']) && logId == d.date + '_' + d.mid + '_' + d.member && d.member == 'm3' && (m.member == 'm3' || m.member == '') && m.get('archived', false) != true && d.title == m.get('title', '') && d.due == due && dueOk(due) && (m.get('weekendDue', '') == '' || string(kstNow().year()) in get(/databases/$(database)/documents/households/$(hh)/child_state/holiday_calendar).data.get('years', [])) && d.base is int && (d.mid == 'ms-gyeonggo' ? (d.get('warningCount', -1) is int && d.get('warningCount', -1) >= 0 && d.get('warningCount', -1) <= 3 && d.base == 3 - d.warningCount && due == '') : (!('warningCount' in d) && specialBaseOk(m, d))) && isTodayKst(d.date) && d.createdAt == request.time && d.createdBy == request.auth.uid && d.settled == false && atNearServerTime(d.at) && d.goalMet == goalMetOf(d.at, due) && d.bonus is int && d.bonus == 0 && d.earlyBonus is int && d.earlyBonus == earlyBonusOf(d.at, due) && d.earned == d.base + d.earlyBonus;
     }
 
-    /* 🎁 보너스 포인트 로그 (아이 기기에서 PIN 해제 후 지급하는 경우 포함)
-       신규 생성만 허용 — 모양·당일(KST)·문서 ID(날짜_mid_m3) 고정, 수정·삭제는 부모 전용 */
     function bonusLogCreate(logId) {
       let d = request.resource.data;
-      return d.keys().hasAll(['id', 'date', 'at', 'mid', 'title', 'member', 'base', 'bonus',
-                              'earned', 'due', 'goalMet', 'settled', 'createdAt', 'createdBy', 'kind'])
-        && d.keys().hasOnly(['id', 'date', 'at', 'mid', 'title', 'member', 'base', 'bonus',
-                             'earned', 'due', 'goalMet', 'settled', 'createdAt', 'createdBy', 'kind'])
-        && logId == d.date + '_' + d.mid + '_' + d.member
-        && d.member == 'm3'
-        && d.kind == 'bonus'
-        && d.id == d.mid
-        && d.mid is string && d.mid.size() >= 1 && d.mid.size() <= 60
-        && d.title is string && d.title.size() >= 1 && d.title.size() <= 60
-        && d.base is int && d.base >= 1 && d.base <= 200
-        && d.bonus == 0
-        && d.earned == d.base
-        && d.due == ''
-        && d.goalMet == false
-        && d.settled == false
-        && isTodayKst(d.date)
-        && d.createdAt == request.time
-        && d.createdBy == request.auth.uid
-        && atNearServerTime(d.at);
+      return d.keys().hasAll(['id', 'date', 'at', 'mid', 'title', 'member', 'base', 'bonus', 'earned', 'due', 'goalMet', 'settled', 'createdAt', 'createdBy', 'kind']) && d.keys().hasOnly(['id', 'date', 'at', 'mid', 'title', 'member', 'base', 'bonus', 'earned', 'due', 'goalMet', 'settled', 'createdAt', 'createdBy', 'kind']) && logId == d.date + '_' + d.mid + '_' + d.member && d.member == 'm3' && d.kind == 'bonus' && d.id == d.mid && d.mid is string && d.mid.size() >= 1 && d.mid.size() <= 60 && d.title is string && d.title.size() >= 1 && d.title.size() <= 60 && d.base is int && d.base >= 1 && d.base <= 200 && d.bonus == 0 && d.earned == d.base && d.due == '' && d.goalMet == false && d.settled == false && isTodayKst(d.date) && d.createdAt == request.time && d.createdBy == request.auth.uid && atNearServerTime(d.at);
     }
 
-    // 아이는 자기가 만든 · 오늘 · 아직 정산되지 않은 기록만 지울 수 있습니다(체크 취소).
     function childLogDelete() {
-      return !('giftId' in resource.data) && resource.data.createdBy == request.auth.uid
-        && resource.data.member == 'm3'
-        && resource.data.settled == false
-        && isTodayKst(resource.data.date);
+      return !('giftId' in resource.data) && resource.data.createdBy == request.auth.uid && resource.data.member == 'm3' && resource.data.settled == false && isTodayKst(resource.data.date);
     }
 
-    /* Parent-issued praise gifts. A child may consume one existing gift only as
-       the paired, exact bonus log is created in the same atomic transaction. */
     match /households/{hh}/praiseGifts/{giftId} {
       allow read: if isFamily();
       allow create: if isParent() && praiseGiftCreate(giftId);
       allow update: if isFamily() && praiseGiftClaim(hh, giftId);
       allow delete: if false;
     }
+
     function praiseGiftCreate(giftId) {
       let d = request.resource.data;
-      return giftId.matches('^[a-f0-9]{32}$')
-        && d.keys().hasOnly(['id','member','reason','points','policyVersion','state','createdAt','createdBy'])
-        && d.keys().hasAll(['id','member','reason','points','policyVersion','state','createdAt','createdBy'])
-        && d.id == giftId && d.member == 'm3' && d.state == 'ready'
-        && d.reason is string && d.reason.size() > 0 && d.reason.size() <= 40
-        && d.points is int && d.points in [1,2,3,5,10]
-        && d.policyVersion == 'praise-20261122-v1'
-        && d.createdAt == request.time && d.createdBy == request.auth.uid;
+      return giftId.matches('^[a-f0-9]{32}$') && d.keys().hasOnly(['id','member','reason','points','policyVersion','state','createdAt','createdBy']) && d.keys().hasAll(['id','member','reason','points','policyVersion','state','createdAt','createdBy']) && d.id == giftId && d.member == 'm3' && d.state == 'ready' && d.reason is string && d.reason.size() > 0 && d.reason.size() <= 40 && d.points is int && d.points in [1,2,3,5,10] && d.policyVersion == 'praise-20261122-v1' && d.createdAt == request.time && d.createdBy == request.auth.uid;
     }
+
     function praiseReceiptMatches(gift, receipt, giftId) {
-      return receipt.keys().hasOnly(['id','date','at','mid','giftId','title','kind','member','base','bonus','earlyBonus','earned','due','goalMet','settled','createdAt','createdBy'])
-        && receipt.keys().hasAll(['id','date','at','mid','giftId','title','kind','member','base','bonus','earlyBonus','earned','due','goalMet','settled','createdAt','createdBy'])
-        && receipt.id == 'praise_' + giftId && receipt.mid == 'praise_' + giftId && receipt.giftId == giftId
-        && receipt.member == 'm3' && receipt.kind == 'bonus'
-        && receipt.title == '🎁 칭찬 선물 · ' + gift.reason
-        && receipt.base == gift.points && receipt.earned == gift.points
-        && receipt.bonus == 0 && receipt.earlyBonus == 0 && receipt.due == '' && receipt.goalMet == false && receipt.settled == false
-        && receipt.createdAt == request.time && receipt.createdBy == request.auth.uid
-        && isTodayKst(receipt.date) && atNearServerTime(receipt.at);
+      return receipt.keys().hasOnly(['id','date','at','mid','giftId','title','kind','member','base','bonus','earlyBonus','earned','due','goalMet','settled','createdAt','createdBy']) && receipt.keys().hasAll(['id','date','at','mid','giftId','title','kind','member','base','bonus','earlyBonus','earned','due','goalMet','settled','createdAt','createdBy']) && receipt.id == 'praise_' + giftId && receipt.mid == 'praise_' + giftId && receipt.giftId == giftId && receipt.member == 'm3' && receipt.kind == 'bonus' && receipt.title == '🎁 칭찬 선물 · ' + gift.reason && receipt.base == gift.points && receipt.earned == gift.points && receipt.bonus == 0 && receipt.earlyBonus == 0 && receipt.due == '' && receipt.goalMet == false && receipt.settled == false && receipt.createdAt == request.time && receipt.createdBy == request.auth.uid && isTodayKst(receipt.date) && atNearServerTime(receipt.at);
     }
+
     function praiseGiftClaim(hh, giftId) {
       let before = resource.data;
       let after = request.resource.data;
       let logPath = /databases/$(database)/documents/households/$(hh)/logs/$('praise_' + giftId);
       let receipt = getAfter(logPath).data;
-      return before.member == 'm3' && before.state == 'ready' && after.state == 'claimed'
-        && after.diff(before).affectedKeys().hasOnly(['state','openedAt','openedBy','claimDate','claimAt'])
-        && after.openedAt == request.time && after.openedBy == request.auth.uid
-        && after.claimDate == receipt.date && after.claimAt == receipt.at
-        && !exists(logPath) && praiseReceiptMatches(before, receipt, giftId);
+      return before.member == 'm3' && before.state == 'ready' && after.state == 'claimed' && after.diff(before).affectedKeys().hasOnly(['state','openedAt','openedBy','claimDate','claimAt']) && after.openedAt == request.time && after.openedBy == request.auth.uid && after.claimDate == receipt.date && after.claimAt == receipt.at && !exists(logPath) && praiseReceiptMatches(before, receipt, giftId);
     }
+
     function praiseLogCreate(hh, logId) {
       let d = request.resource.data;
       let giftId = d.giftId;
       let giftPath = /databases/$(database)/documents/households/$(hh)/praiseGifts/$(giftId);
       let before = get(giftPath).data;
       let after = getAfter(giftPath).data;
-      return giftId is string && giftId.matches('^[a-f0-9]{32}$') && logId == 'praise_' + giftId
-        && before.member == 'm3' && before.state == 'ready' && after.state == 'claimed'
-        && after.openedAt == request.time && after.openedBy == request.auth.uid
-        && after.claimDate == d.date && after.claimAt == d.at
-        && praiseReceiptMatches(before, d, giftId);
+      return giftId is string && giftId.matches('^[a-f0-9]{32}$') && logId == 'praise_' + giftId && before.member == 'm3' && before.state == 'ready' && after.state == 'claimed' && after.openedAt == request.time && after.openedBy == request.auth.uid && after.claimDate == d.date && after.claimAt == d.at && praiseReceiptMatches(before, d, giftId);
     }
 
-    /* ───────────────────── 확정 합계(stats/summary) ─────────────────────
-       부모만 쓸 수 있습니다. 아이는 읽기만 하므로 경험치·잔액·월별 합계를
-       직접 올리거나 지울 경로가 없습니다. */
     match /households/{hh}/stats/summary {
       allow read: if isFamily();
       allow write: if isParent() && summaryShape();
@@ -416,207 +335,123 @@ service cloud.firestore {
 
     function summaryShape() {
       let d = request.resource.data;
-      return d.keys().hasAll(['totalXp', 'settledCount', 'monthly', 'updatedAt'])
-        && d.totalXp is int && d.totalXp >= 0 && d.totalXp <= 10000000
-        && d.settledCount is int && d.settledCount >= 0
-        && d.monthly is map
-        && d.updatedAt == request.time;
+      return d.keys().hasAll(['totalXp', 'settledCount', 'monthly', 'updatedAt']) && d.totalXp is int && d.totalXp >= 0 && d.totalXp <= 10000000 && d.settledCount is int && d.settledCount >= 0 && d.monthly is map && d.updatedAt == request.time;
     }
 
-    /* ─────────────── 아이가 고른 파트너(child_state/partner) ───────────────
-       진화·도감(XP·해금 목록)은 저장하지 않고 stats/summary + logs에서 계산합니다.
-       아이가 직접 고를 수 있는 값은 '파트너 종 ID' 하나뿐이므로,
-       아이가 쓸 수 있는 문서는 이 한 칸으로 제한합니다. */
+    /* 파트너·도감: 아이가 직접 쓰는 문서라 모양을 규칙으로 고정합니다. */
     match /households/{hh}/child_state/partner {
       allow read: if isFamily();
       allow write: if (isParent() && (partnerShape() || explicitPartnerRestore())) || (isChild() && partnerShape());
     }
-    /* ───────────── 기기 사이 도감 동기화(child_state/dex) ─────────────
-       잡은 포켓몬(caught)·졸업 도감(dex)을 폰과 태블릿이 같게 봅니다.
-       아이 기기는 '추가만' 가능: 처음 만들기, 또는 기존 항목을 하나도 지우거나 바꾸지 않는 갱신(횟수만 증가).
-       수정·삭제는 부모만. */
+
     function dexShape() {
       let d = request.resource.data;
-      return d.keys().hasOnly(['caught', 'caughtTimes', 'caughtSrc', 'dex', 'updatedAt'])
-        && d.keys().hasAll(['caught', 'caughtTimes', 'caughtSrc', 'dex', 'updatedAt'])
-        && d.caught is map && d.caughtTimes is map && d.caughtSrc is map && d.dex is map
-        && d.caught.size() <= 1100 && d.caughtTimes.size() <= 1100 && d.caughtSrc.size() <= 1100 && d.dex.size() <= 100
-        && d.caught.diff(d.caughtSrc).removedKeys().size() == 0  // 출처(caughtSrc)는 잡은 목록의 키만 가짐
-        && d.updatedAt == request.time;
+      return d.keys().hasOnly(['caught', 'caughtTimes', 'caughtSrc', 'dex', 'updatedAt']) && d.keys().hasAll(['caught', 'caughtTimes', 'caughtSrc', 'dex', 'updatedAt']) && d.caught is map && d.caughtTimes is map && d.caughtSrc is map && d.dex is map && d.caught.size() <= 1100 && d.caughtTimes.size() <= 1100 && d.caughtSrc.size() <= 1100 && d.dex.size() <= 100 && d.caught.diff(d.caughtSrc).removedKeys().size() == 0 && d.updatedAt == request.time;
     }
+
     function dexGrowsOnly() {
       let o = resource.data;
       let d = request.resource.data;
-      return d.caught.diff(o.caught).removedKeys().size() == 0
-        && d.caught.diff(o.caught).changedKeys().size() == 0
-        && d.caughtSrc.diff(o.caughtSrc).removedKeys().size() == 0
-        && d.caughtSrc.diff(o.caughtSrc).changedKeys().size() == 0
-        && d.caughtTimes.diff(o.caughtTimes).removedKeys().size() == 0
-        && d.dex.diff(o.dex).removedKeys().size() == 0;
+      return d.caught.diff(o.caught).removedKeys().size() == 0 && d.caught.diff(o.caught).changedKeys().size() == 0 && d.caughtSrc.diff(o.caughtSrc).removedKeys().size() == 0 && d.caughtSrc.diff(o.caughtSrc).changedKeys().size() == 0 && d.caughtTimes.diff(o.caughtTimes).removedKeys().size() == 0 && d.dex.diff(o.dex).removedKeys().size() == 0;
     }
-    // Prevent this single retired legacy receipt from reappearing after removal.
+
     function hasRetiredBreakfastCatch(d) {
-      return d.get('caught', {}).get('256', '') == '2026-12-12'
-        && d.get('caughtSrc', {}).get('256', '') == 'mission:ms-bab@2026-12-12';
+      return d.get('caught', {}).get('256', '') == '2026-12-12' && d.get('caughtSrc', {}).get('256', '') == 'mission:ms-bab@2026-12-12';
     }
+
     match /households/{hh}/child_state/dex {
       allow read: if isFamily();
-      allow create: if (isParent() || (isChild() && dexShape()))
-        && (hh != 'main' || !hasRetiredBreakfastCatch(request.resource.data));
-      allow update: if (isParent() || (isChild() && dexShape() && dexGrowsOnly()))
-        && (hh != 'main' || !hasRetiredBreakfastCatch(request.resource.data) || hasRetiredBreakfastCatch(resource.data));
+      allow create: if (isParent() || (isChild() && dexShape())) && (hh != 'main' || !hasRetiredBreakfastCatch(request.resource.data));
+      allow update: if (isParent() || (isChild() && dexShape() && dexGrowsOnly())) && (hh != 'main' || !hasRetiredBreakfastCatch(request.resource.data) || hasRetiredBreakfastCatch(resource.data));
       allow delete: if isParent();
     }
+
     match /households/{hh}/child_state/{docId} {
       allow read: if isFamily();
       allow write: if isParent() && docId != 'partner' && docId != 'dex';
     }
 
-    /* ───────────── 부모 전용 비공개 설정(private) ─────────────
-       부모 PIN·테마·백업 상태처럼 아이 화면에 내려보내지 않아야 하는 값만 둡니다.
-       가족 이메일 목록·서비스 계정 키는 어떤 문서에도 저장하지 않습니다(3장). */
     match /households/{hh}/private/{docId} {
       allow read, write: if isParent();
     }
 
     function explicitPartnerRestore() {
       let d = request.resource.data;
-      return d.keys().hasAll(['partnerKey', 'updatedAt', 'restoreIntent'])
-        && d.keys().hasOnly(['partnerKey', 'sinceXp', 'growth', 'updatedAt', 'restoreIntent'])
-        && d.partnerKey is string && d.partnerKey.matches('^[a-z0-9-]{1,40}$')
-        && d.updatedAt == request.time
-        && (!d.keys().hasAll(['sinceXp']) || (d.sinceXp is int && d.sinceXp >= 0 && d.sinceXp <= 10000000))
-        && d.restoreIntent == request.time
-        && (!request.resource.data.keys().hasAll(['growth']) || partnerGrowthShape(request.resource.data.growth));
-    }
-    function partnerShape() {
-      let d = request.resource.data;
-      return d.keys().hasAll(['partnerKey', 'updatedAt'])
-        && d.keys().hasOnly(['partnerKey', 'sinceXp', 'growth', 'updatedAt', 'restoreIntent'])
-        && d.partnerKey is string
-        && d.partnerKey.matches('^[a-z0-9-]{1,40}$')
-        // sinceXp = 새 파트너를 입양한 시점의 누적 경험치(진화 게이지 기준점). 없어도 됩니다.
-        && (!d.keys().hasAll(['sinceXp']) || (d.sinceXp is int && d.sinceXp >= 0 && d.sinceXp <= 10000000))
-        && (!d.keys().hasAll(['growth']) || partnerGrowthShape(d.growth))
-        && partnerGrowthForward(d)
-        && d.updatedAt == request.time;
-    }
-    function partnerGrowthShape(g) {
-      return g is map && g.keys().hasAll(['cycleId','hatched','celebrated'])
-        && g.keys().hasOnly(['cycleId','hatched','celebrated'])
-        && g.cycleId is string && g.cycleId.matches('^[a-zA-Z0-9-]{1,80}$')
-        && g.hatched is bool && g.celebrated is bool
-        && g.hatched == g.celebrated;
-    }
-    function partnerGrowthForward(d) {
-      return !exists(/databases/$(database)/documents/households/main/child_state/partner)
-        || !resource.data.keys().hasAll(['growth'])
-        || (d.keys().hasAll(['growth']) && (
-          (d.growth.cycleId == resource.data.growth.cycleId
-            && (!resource.data.growth.hatched || d.growth.hatched))
-          || (d.growth.cycleId != resource.data.growth.cycleId
-            && !d.growth.hatched && !d.growth.celebrated)
-        ));
+      return d.keys().hasAll(['partnerKey', 'updatedAt', 'restoreIntent']) && d.keys().hasOnly(['partnerKey', 'sinceXp', 'growth', 'updatedAt', 'restoreIntent']) && d.partnerKey is string && d.partnerKey.matches('^[a-z0-9-]{1,40}$') && d.updatedAt == request.time && (!d.keys().hasAll(['sinceXp']) || (d.sinceXp is int && d.sinceXp >= 0 && d.sinceXp <= 10000000)) && d.restoreIntent == request.time && (!request.resource.data.keys().hasAll(['growth']) || partnerGrowthShape(request.resource.data.growth));
     }
 
-    /* ───────────────────────── 사고 싶은 것(wishlist) ─────────────────────────
-       아이 : 만들기 가능, 지우기는 '내가 만든 것'만. 수정(필요 포인트·선물 처리)은 부모만.
-       → 아이가 need(필요 포인트)나 boughtAt(선물 받은 날)을 스스로 바꿀 수 없습니다. */
+    function partnerShape() {
+      let d = request.resource.data;
+      return d.keys().hasAll(['partnerKey', 'updatedAt']) && d.keys().hasOnly(['partnerKey', 'sinceXp', 'growth', 'updatedAt', 'restoreIntent']) && d.partnerKey is string && d.partnerKey.matches('^[a-z0-9-]{1,40}$') && (!d.keys().hasAll(['sinceXp']) || (d.sinceXp is int && d.sinceXp >= 0 && d.sinceXp <= 10000000)) && (!d.keys().hasAll(['growth']) || partnerGrowthShape(d.growth)) && partnerGrowthForward(d) && d.updatedAt == request.time;
+    }
+
+    function partnerGrowthShape(g) {
+      return g is map && g.keys().hasAll(['cycleId','hatched','celebrated']) && g.keys().hasOnly(['cycleId','hatched','celebrated']) && g.cycleId is string && g.cycleId.matches('^[a-zA-Z0-9-]{1,80}$') && g.hatched is bool && g.celebrated is bool && g.hatched == g.celebrated;
+    }
+
+    function partnerGrowthForward(d) {
+      return !exists(/databases/$(database)/documents/households/main/child_state/partner) || !resource.data.keys().hasAll(['growth']) || (d.keys().hasAll(['growth']) && ( (d.growth.cycleId == resource.data.growth.cycleId && (!resource.data.growth.hatched || d.growth.hatched)) || (d.growth.cycleId != resource.data.growth.cycleId && !d.growth.hatched && !d.growth.celebrated) ));
+    }
+
     match /households/{hh}/wishlist/{itemId} {
       allow read: if isFamily();
       allow create: if isFamily() && wishCreate();
       allow update: if isParent();
-      allow delete: if isParent()
-        || (isFamily() && resource.data.createdBy == request.auth.uid);
+      allow delete: if isParent() || (isFamily() && resource.data.createdBy == request.auth.uid);
     }
 
     function wishCreate() {
       let d = request.resource.data;
-      return d.keys().hasAll(['id', 'title', 'need', 'cat', 'at', 'by', 'boughtAt', 'createdBy', 'createdAt'])
-        && d.keys().hasOnly(['id', 'title', 'need', 'cat', 'at', 'by', 'boughtAt', 'createdBy', 'createdAt'])
-        && d.title is string && d.title.size() > 0 && d.title.size() <= 40
-        && d.need is int && d.need >= 0 && d.need <= 100000
-        && d.cat in ['toy', 'supply', 'book', 'etc']
-        && d.at is string && d.at.size() <= 10
-        && d.by is string && d.by.size() <= 8
-        && d.createdBy == request.auth.uid
-        && d.createdAt == request.time
-        // 선물 처리(boughtAt)는 부모만 — 아이는 빈 값으로만 만들 수 있습니다
-        && (isParent() || (d.boughtAt == '' && d.by == 'm3'));
+      return d.keys().hasAll(['id', 'title', 'need', 'cat', 'at', 'by', 'boughtAt', 'createdBy', 'createdAt']) && d.keys().hasOnly(['id', 'title', 'need', 'cat', 'at', 'by', 'boughtAt', 'createdBy', 'createdAt']) && d.title is string && d.title.size() > 0 && d.title.size() <= 40 && d.need is int && d.need >= 0 && d.need <= 100000 && d.cat in ['toy', 'supply', 'book', 'etc'] && d.at is string && d.at.size() <= 10 && d.by is string && d.by.size() <= 8 && d.createdBy == request.auth.uid && d.createdAt == request.time && (isParent() || (d.boughtAt == '' && d.by == 'm3'));
     }
 
-    /* ───────────────────── 장보기 · 편지 (createdBy 기록) ─────────────────────
-       수정·삭제는 '만든 사람 또는 부모'만 가능합니다. */
     match /households/{hh}/shopping/{itemId} {
       allow read: if isFamily();
       allow create: if isFamily() && shoppingCreate();
-      allow update: if (isParent() || (isFamily() && resource.data.createdBy == request.auth.uid))
-        && shoppingUpdate();
-      allow delete: if isParent()
-        || (isFamily() && resource.data.createdBy == request.auth.uid);
+      allow update: if (isParent() || (isFamily() && resource.data.createdBy == request.auth.uid)) && shoppingUpdate();
+      allow delete: if isParent() || (isFamily() && resource.data.createdBy == request.auth.uid);
     }
 
     function shoppingCreate() {
       let d = request.resource.data;
-      return d.keys().hasAll(['id', 'cat', 'text', 'done', 'createdBy', 'createdAt'])
-        && d.keys().hasOnly(['id', 'cat', 'text', 'done', 'createdBy', 'createdAt'])
-        && d.cat in ['buy', 'fridge']
-        && d.text is string && d.text.size() > 0 && d.text.size() <= 80
-        && d.done is bool
-        && d.createdBy == request.auth.uid
-        && d.createdAt == request.time;
+      return d.keys().hasAll(['id', 'cat', 'text', 'done', 'createdBy', 'createdAt']) && d.keys().hasOnly(['id', 'cat', 'text', 'done', 'createdBy', 'createdAt']) && d.cat in ['buy', 'fridge'] && d.text is string && d.text.size() > 0 && d.text.size() <= 80 && d.done is bool && d.createdBy == request.auth.uid && d.createdAt == request.time;
     }
 
-    /* 수정 검증: 값·길이 규칙은 그대로, 만든 사람(createdBy)·만든 시각(createdAt)·id 는
-       바꿀 수 없습니다(다른 사람 항목을 가로채거나 기록을 위조하는 길을 막습니다).
-       · 예전 문서에 그 필드가 아예 없을 수 있어, '있을 때만 같아야 한다'로 씁니다. */
     function shoppingUpdate() {
-      let d = request.resource.data;      // 수정 뒤 문서
-      let p = resource.data;              // 수정 전 문서
-      return d.keys().hasAll(['id', 'cat', 'text', 'done', 'createdBy', 'createdAt'])
-        && d.keys().hasOnly(['id', 'cat', 'text', 'done', 'createdBy', 'createdAt'])
-        && d.cat in ['buy', 'fridge']
-        && d.text is string && d.text.size() > 0 && d.text.size() <= 80
-        && d.done is bool
-        && (!p.keys().hasAll(['id']) || d.id == p.id)
-        && (!p.keys().hasAll(['createdBy']) || d.createdBy == p.createdBy)
-        && (!p.keys().hasAll(['createdAt']) || d.createdAt == p.createdAt);
+      let d = request.resource.data;
+      let p = resource.data;
+      return d.keys().hasAll(['id', 'cat', 'text', 'done', 'createdBy', 'createdAt']) && d.keys().hasOnly(['id', 'cat', 'text', 'done', 'createdBy', 'createdAt']) && d.cat in ['buy', 'fridge'] && d.text is string && d.text.size() > 0 && d.text.size() <= 80 && d.done is bool && (!p.keys().hasAll(['id']) || d.id == p.id) && (!p.keys().hasAll(['createdBy']) || d.createdBy == p.createdBy) && (!p.keys().hasAll(['createdAt']) || d.createdAt == p.createdAt);
     }
 
     match /households/{hh}/letters/{letterId} {
       allow read: if isFamily();
       allow create: if isFamily() && letterCreate();
-      allow update: if (isParent() || (isFamily() && resource.data.createdBy == request.auth.uid))
-        && letterUpdate();
-      allow delete: if isParent()
-        || (isFamily() && resource.data.createdBy == request.auth.uid);
+      allow update: if (isParent() || (isFamily() && resource.data.createdBy == request.auth.uid)) && letterUpdate();
+      allow delete: if isParent() || (isFamily() && resource.data.createdBy == request.auth.uid);
     }
 
     function letterCreate() {
       let d = request.resource.data;
-      return d.keys().hasAll(['id', 'img', 'author', 'when', 'createdBy', 'createdAt'])
-        && d.keys().hasOnly(['id', 'img', 'author', 'when', 'createdBy', 'createdAt'])
-        // 그림은 data URL 문자열 — 문서 1MiB 한도 안에서만 허용
-        && d.img is string && d.img.size() > 32 && d.img.size() <= 700000
-        && d.author is string && d.author.size() <= 20
-        && d.when is string && d.when.size() <= 20
-        && d.createdBy == request.auth.uid
-        && d.createdAt == request.time;
+      return d.keys().hasAll(['id', 'img', 'author', 'when', 'createdBy', 'createdAt']) && d.keys().hasOnly(['id', 'img', 'author', 'when', 'createdBy', 'createdAt']) && d.img is string && d.img.size() > 32 && d.img.size() <= 700000 && d.author is string && d.author.size() <= 20 && d.when is string && d.when.size() <= 20 && d.createdBy == request.auth.uid && d.createdAt == request.time;
     }
 
-    /* 수정 검증: 그림·작성자·시각의 길이 한도를 그대로 지키고,
-       만든 사람·만든 시각·id 는 바꿀 수 없습니다. */
     function letterUpdate() {
       let d = request.resource.data;
       let p = resource.data;
-      return d.keys().hasAll(['id', 'img', 'author', 'when', 'createdBy', 'createdAt'])
-        && d.keys().hasOnly(['id', 'img', 'author', 'when', 'createdBy', 'createdAt'])
-        && d.img is string && d.img.size() > 32 && d.img.size() <= 700000
-        && d.author is string && d.author.size() <= 20
-        && d.when is string && d.when.size() <= 20
-        && (!p.keys().hasAll(['id']) || d.id == p.id)
-        && (!p.keys().hasAll(['createdBy']) || d.createdBy == p.createdBy)
-        && (!p.keys().hasAll(['createdAt']) || d.createdAt == p.createdAt);
+      return d.keys().hasAll(['id', 'img', 'author', 'when', 'createdBy', 'createdAt']) && d.keys().hasOnly(['id', 'img', 'author', 'when', 'createdBy', 'createdAt']) && d.img is string && d.img.size() > 32 && d.img.size() <= 700000 && d.author is string && d.author.size() <= 20 && d.when is string && d.when.size() <= 20 && (!p.keys().hasAll(['id']) || d.id == p.id) && (!p.keys().hasAll(['createdBy']) || d.createdBy == p.createdBy) && (!p.keys().hasAll(['createdAt']) || d.createdAt == p.createdAt);
+    }
+
+    function prBackupShape(d) {
+      let keys = ['v','kind','first','current','capturedAt','owner'];
+      return d.keys().hasAll(keys) && d.keys().hasOnly(keys) && d.v == 1 && d.kind in ['tablet','phone'] && (d.kind != 'tablet' || isChild()) && d.first is string && d.first.size() > 0 && d.first.size() <= 48000 && d.current is string && d.current.size() > 0 && d.current.size() <= 48000 && d.capturedAt == request.time && d.owner == request.auth.uid;
+    }
+
+    /* 놀이방 백업: 설치 ID별로 아이도 자기 백업을 만들고 갱신합니다. */
+    match /households/{hh}/playroom_backups/{install} {
+      allow list: if hh == 'main' && isParent();
+      allow get: if hh == 'main' && (isParent() || (isChild() && (resource == null || resource.data.owner == request.auth.uid)));
+      allow create: if hh == 'main' && isFamily() && install.matches('^[a-f0-9]{32}$') && prBackupShape(request.resource.data) && request.resource.data.first == request.resource.data.current;
+      allow update: if hh == 'main' && isFamily() && install.matches('^[a-f0-9]{32}$') && prBackupShape(request.resource.data) && resource.data.owner == request.auth.uid && request.resource.data.kind == resource.data.kind && request.resource.data.first == resource.data.first;
     }
   }
 }
