@@ -93,6 +93,22 @@ service cloud.firestore {
         : 0;
     }
 
+    /* ───────────────── 모험 배지 서버 동기화 ─────────────────
+       아이·보호자 계정 모두 읽을 수 있고, 없는 배지만 새로 만듭니다(덮어쓰기·삭제 없음).
+       grass 는 예전 복구 기록만 보호자가 'restored' 로 한 번 만들 수 있습니다. */
+    match /households/main/adventureBadges/{badgeId} {
+      allow get, list: if isFamily();
+      allow create: if isFamily()
+        && badgeId in ['grass','fairy','water','normal','bug','flying','rock','ground','electric','steel','fighting','poison','fire','ice','ghost','psychic','dark','dragon']
+        && request.resource.data.keys().hasAll(['mode','date'])
+        && request.resource.data.keys().hasOnly(['mode','date'])
+        && request.resource.data.date is string
+        && request.resource.data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && (request.resource.data.mode == 'earned'
+          || (isParent() && badgeId == 'grass' && request.resource.data.mode == 'restored'));
+      allow update, delete: if false;
+    }
+
     /* ───────────────────────── 가족 문서 ───────────────────────── */
     match /households/{hh} {
       allow read: if isFamily();
