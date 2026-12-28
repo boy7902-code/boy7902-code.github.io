@@ -434,10 +434,8 @@ return (Array.isArray(ids) ? ids : []).map(function (id) { return SPECIES[id] ||
 return s && s.types && s.types.length && s.types.every(function (t) { return DATA.types[t]; });
 });
 })();
-// 전설·환상·울트라비스트: 야생에는 나오지 않는다 (전설 둥지·섬 전설 배틀 전용)
-var LEGEND_IDS = [144,145,146,150,151,243,244,245,249,250,251,377,378,379,380,381,382,383,384,385,386,480,481,482,483,484,485,486,487,488,489,490,491,492,493,494,638,639,640,641,642,643,644,645,646,647,648,649,716,717,718,719,720,721,772,773,785,786,787,788,789,790,791,792,793,794,795,796,797,798,799,800,801,802,803,804,805,806,807,808,809,888,889,890,891,892,893,894,895,896,897,898,905,1001,1002,1003,1004,1007,1008,1014,1015,1016,1017,1024,1025];
-// 야생 만남: 메가·폼 등 대체 형태(id > 10000)와 전설은 제외
-var WILD = ALL.filter(function (s) { var id = Number(s.id); return id <= 10000 && LEGEND_IDS.indexOf(id) < 0; });
+// 야생 만남: 메가·폼 등 대체 형태(id > 10000)는 제외
+var WILD = ALL.filter(function (s) { return Number(s.id) <= 10000; });
 // 필드 야생 풀: 그 필드 타입을 가진 포켓몬 (아래 ISLANDS에서 채운다)
 var FIELD_POOLS = {};
 
@@ -485,7 +483,7 @@ var b = baseOf(m.id), lv = m.lv;
 var taken = typeof m.max === "number" ? m.max - m.hp : 0;
 var max = Math.floor(2 * b[0] * lv / 100) + lv + 10;
 // 상대 HP: 보스·전설 ×2, 야생 ×1.5 (수호 포켓몬은 그대로)
-m.max = m.boss ? Math.round(max * 5.2) : m.wild ? Math.round(max * 1.5 * (1 + 0.2 * Math.max(0, (state.wave || 1) - 1))) : max;
+m.max = m.boss ? Math.round(max * 6.5) : m.wild ? Math.round(max * 1.5 * (1 + 0.33 * Math.max(0, (state.wave || 1) - 1))) : max;
 m.atk = Math.floor(2 * b[1] * lv / 100) + 5;
 m.def = Math.floor(2 * b[2] * lv / 100) + 5;
 m.spe = Math.floor(2 * b[3] * lv / 100) + 5;
@@ -587,7 +585,7 @@ function fieldBg(id) { return IMGDIR + "bf_" + id + ".webp"; }
 var NEST_TYPES = ["풀", "불꽃", "물", "얼음", "전기", "에스퍼", "고스트", "노말", "벌레", "독", "땅", "바위", "비행", "드래곤", "악", "강철", "격투", "페어리"];
 var NEST_SEED = 2; // 날짜별 둥지 전설 추첨을 다시 돌릴 때 1씩 올린다
 var NEST_LEG = {};
-LEGEND_IDS.forEach(function (id) {
+[144,145,146,150,151,243,244,245,249,250,251,377,378,379,380,381,382,383,384,385,386,480,481,482,483,484,485,486,487,488,489,490,491,492,493,494,638,639,640,641,642,643,644,645,646,647,648,649,716,717,718,719,720,721,772,773,785,786,787,788,789,790,791,792,793,794,795,796,797,798,799,800,801,802,803,804,805,806,807,808,809,888,889,890,891,892,893,894,895,896,897,898,905,1001,1002,1003,1004,1007,1008,1014,1015,1016,1017,1024,1025].forEach(function (id) {
 var sp = SPECIES[id] || SPECIES[String(id)];
 if (!sp || !sp.types || !sp.types.length) return;
 sp.types.forEach(function (t) { (NEST_LEG[t] = NEST_LEG[t] || []).push(id); });
@@ -827,6 +825,15 @@ var good = list.filter(function (mv) { return eff(DATA.moves[mv].type, me.types)
 if (good.length && Math.random() < 0.6) return good[0];
 return list[Math.floor(Math.random() * list.length)];
 }
+// 웨이브별 난이도: 갈수록 어려워지고, 5·6웨이브는 숨 고르기(더 약하고 팀 HP를 절반 회복)
+//   t   = 기준 전투력 배율 (야생 후보의 세기)
+//   leg = 그 웨이브에 전설이 나올 확률 (지역 타입의 전설 중 무작위)
+var WAVE_CURVE = {
+1: { t: 1.00, leg: 0.18 }, 2: { t: 1.08, leg: 0.22 }, 3: { t: 1.16, leg: 0.26 },
+4: { t: 1.24, leg: 0.30 }, 5: { t: 0.55, leg: 0.02 }, 6: { t: 0.50, leg: 0.02 },
+7: { t: 1.34, leg: 0.36 }, 8: { t: 1.42, leg: 0.40 }, 9: { t: 1.50, leg: 0.44 },
+10: { t: 1.60, leg: 0.55 }
+};
 function newFoe() {
 var w;
 state.team.forEach(function (m) { m.braced = false; }); // 버티기는 판마다 포켓몬당 한 번
@@ -845,17 +852,24 @@ var teamAvg = 0;
 if (state.team.length) state.team.forEach(function (m) { teamAvg += bstOf(m.id); });
 teamAvg = state.team.length ? teamAvg / state.team.length : 0;
 var scale = teamAvg ? Math.max(0.6, Math.min(1.35, teamAvg / 360)) : 1;
-var limit = boss ? 300 + lvW * 5 : Math.round((220 + lvW * 25 + (state.wave === 5 ? 80 : 0)) * scale);
+var tune = WAVE_CURVE[state.wave] || { t: 1, leg: 0 };
+var limit = boss ? 300 + lvW * 5 : Math.round((220 + lvW * 25) * scale * tune.t);
 // 보스는 적어도 내 팀 평균 종족값만큼은 세게 (센 팀이면 보스도 세진다)
 if (boss && teamAvg) limit = Math.max(limit, Math.round(teamAvg));
+var fits = function (s) { var t = bstOf(s.id); return boss ? t >= limit : (t <= limit && t >= limit - 120); };
 var bp = (state.field && FIELD_POOLS[state.field.id]) || WILD;
 // 야생은 70%가 그 필드 타입, 보스는 항상 그 필드 타입
 var src = (boss || Math.random() < 0.7) && bp.length > 1 ? bp : WILD;
-// 기준이 그 풀의 최강 종족값을 넘으면 없는 포켓몬을 찾게 되어 최강 몇 종만 반복된다 → 실제 범위 안으로 자른다
-var byStrong = src.slice().sort(function (a, b) { return bstOf(b.id) - bstOf(a.id); });
-var lim = Math.min(limit, bstOf(byStrong[0].id));
-var pool = src.filter(function (s) { var t = bstOf(s.id); return boss ? t >= lim : (t <= lim && t >= lim - 120); });
-if (pool.length < 6) pool = byStrong.slice(0, Math.min(12, byStrong.length));
+var pool = src.filter(fits);
+if (!pool.length) {
+pool = src.slice().sort(function (a, b) { return Math.abs(bstOf(a.id) - limit) - Math.abs(bstOf(b.id) - limit); }).slice(0, 10);
+}
+// 전설은 가끔, 그 지역 타입의 전설 중 무작위로 (한 종만 반복하지 않게)
+var legendPool = state.field ? (NEST_LEG[state.field.type] || []) : [];
+if (legendPool.length && Math.random() < tune.leg) {
+var lsp = legendPool.map(function (id) { return SPECIES[id] || SPECIES[String(id)]; }).filter(function (s) { return s && s.types && s.types.length; });
+if (lsp.length) pool = lsp;
+}
 do { w = pool[Math.floor(Math.random() * pool.length)]; } while (pool.length > 1 && w.id === state.lastFoeId);
 state.lastFoeId = w.id;
 state.foe = makeMon(w, 4 + state.wave, boss);
@@ -4069,6 +4083,10 @@ if(state.shopEffect?.duration==='wave'&&state.shopEffect.wave!==state.wave)state
 if(!state.legend&&!resumeFoe)saveRun(state.wave);
 state.over = false;
 state.view = "menu";
+// 숨 고르기 웨이브: 팀 HP를 절반 회복한다 (이어하기로 되돌아온 경우는 제외)
+if (!resumeFoe && !state.legend && (state.wave === 5 || state.wave === 6)) {
+state.team.forEach(function (m) { if (m.hp > 0) m.hp = Math.min(m.max, Math.round(m.hp + m.max * 0.5)); });
+}
 if(resumeFoe&&SPECIES[resumeFoe.id]&&resumeFoe.hp>0)state.foe=resumeFoe;else newFoe();
 $("ov-result").hidden = true;
 closeSwitch();
