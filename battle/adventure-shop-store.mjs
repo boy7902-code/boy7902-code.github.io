@@ -28,7 +28,8 @@ export function shopStore({sdk:s,db,uid,valid=()=>true}){
   const present=new Set(ops.docs.map(x=>x.id)), map=new Map(defs.docs.map(x=>[x.id,x.data()]));let added=0;
   for(const row of logs.docs){const log=row.data(),id='E-'+row.id;
    if(present.has(id)||!eligibleMission(log,map.get(log.mid),policy,shopDay()))continue;
-   await apply({id,kind:'earn',logId:row.id});added++;
+   try{await apply({id,kind:'earn',logId:row.id});added++;}
+   catch(e){if(e?.code==='permission-denied')continue;throw e;}
   }return added;
  }
  function subscribePending(policy,next,err){

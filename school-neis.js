@@ -5,13 +5,44 @@
 (function (root) {
   'use strict';
   const KEY = 'family-neis-school-v1';
-  const ATPT = 'J10';        // 경기도교육청
-  const SCHOOL = '7751100';  // 어정초등학교
-  const GRADE = '1';
-  const CLASS_NM = '2';
+  const CONFIG_KEY = 'family-neis-school-config-v1';
   const KEEP_DATES = 14;         // 캐시에 남길 최근 날짜 수
   const REFRESH_MS = 60 * 60 * 1000; // 같은 날짜라도 이 시간이 지나면 다시 확인
   const MAX_LEN = 600;           // 앱의 학교 저장 한도와 같게
+
+  function readConfig() {
+    const fromGlobal = root.FAMILY_SCHOOL_CONFIG && typeof root.FAMILY_SCHOOL_CONFIG === 'object'
+      ? root.FAMILY_SCHOOL_CONFIG : null;
+    let fromStorage = null;
+    try {
+      const raw = root.localStorage && root.localStorage.getItem(CONFIG_KEY);
+      if (raw) fromStorage = JSON.parse(raw);
+    } catch (_) {}
+    const src = fromGlobal || fromStorage || {};
+    const atpt = String(src.atpt || '').trim();
+    const school = String(src.school || '').trim();
+    const grade = String(src.grade || '').trim();
+    const classNm = String(src.classNm || '').trim();
+    if (!/^[A-Z0-9]{2,6}$/.test(atpt) || !/^\d{5,10}$/.test(school)) return null;
+    return {
+      atpt,
+      school,
+      grade: /^\d{1,2}$/.test(grade) ? grade : '',
+      classNm: /^[0-9A-Za-z가-힣-]{1,10}$/.test(classNm) ? classNm : '',
+    };
+  }
+  function configure(cfg) {
+    if (!cfg || typeof cfg !== 'object') return false;
+    try {
+      root.localStorage.setItem(CONFIG_KEY, JSON.stringify({
+        atpt: String(cfg.atpt || '').trim(),
+        school: String(cfg.school || '').trim(),
+        grade: String(cfg.grade || '').trim(),
+        classNm: String(cfg.classNm || '').trim(),
+      }));
+      return !!readConfig();
+    } catch (_) { return false; }
+  }
 
   let cache = {}; // { 'YYYY-MM-DD': { meal, timetable, fetchedAt } }
 
@@ -86,15 +117,19 @@
   }
   let lastTry = 0;
   function refresh() {
+    const cfg = readConfig();
+    if (!cfg) return Promise.resolve(false);
     const date = todayStr();
     const now = Date.now();
     if (now - lastTry < 5 * 60 * 1000) return Promise.resolve(false); // 실패 연속 호출 방지
     lastTry = now;
     const day = compact(date);
     const base = 'https://open.neis.go.kr/hub';
-    const mealUrl = `${base}/mealServiceDietInfo?Type=json&ATPT_OFCDC_SC_CODE=${ATPT}&SD_SCHUL_CODE=${SCHOOL}&MLSV_YMD=${day}`;
-    const ttUrl = `${base}/elsTimetable?Type=json&ATPT_OFCDC_SC_CODE=${ATPT}&SD_SCHUL_CODE=${SCHOOL}&GRADE=${GRADE}&CLASS_NM=${CLASS_NM}&TI_FROM_YMD=${day}&TI_TO_YMD=${day}`;
-    return Promise.all([fetchJson(mealUrl).catch(() => null), fetchJson(ttUrl).catch(() => null)]).then(([mealJson, ttJson]) => {
+    const mealUrl = `${base}/mealServiceDietInfo?Type=json&ATPT_OFCDC_SC_CODE=${encodeURIComponent(cfg.atpt)}&SD_SCHUL_CODE=${encodeURIComponent(cfg.school)}&MLSV_YMD=${day}`;
+    const ttPromise = (cfg.grade && cfg.classNm)
+      ? fetchJson(`${base}/elsTimetable?Type=json&ATPT_OFCDC_SC_CODE=${encodeURIComponent(cfg.atpt)}&SD_SCHUL_CODE=${encodeURIComponent(cfg.school)}&GRADE=${encodeURIComponent(cfg.grade)}&CLASS_NM=${encodeURIComponent(cfg.classNm)}&TI_FROM_YMD=${day}&TI_TO_YMD=${day}`).catch(() => null)
+      : Promise.resolve(null);
+    return Promise.all([fetchJson(mealUrl).catch(() => null), ttPromise]).then(([mealJson, ttJson]) => {
       if (!mealJson && !ttJson) return false; // 둘 다 실패면 지난 캐시를 그대로 둡니다
       const meal = mealJson ? parseMeal(mealJson) : (cache[date] ? cache[date].meal : '');
       const timetable = ttJson ? parseTimetable(ttJson) : (cache[date] ? cache[date].timetable : '');
@@ -118,7 +153,7 @@
     root.document.addEventListener('visibilitychange', () => { if (!root.document.hidden) kick(); });
   }
 
-  root.FamilySchoolNeis = Object.freeze({ get, refresh, parseMeal, parseTimetable });
+  root.FamilySchoolNeis = Object.freeze({ get, refresh, configure, parseMeal, parseTimetable });
   try { load(); } catch (_) {}
   if (typeof root.fetch === 'function' && root.document) boot();
 })(globalThis);

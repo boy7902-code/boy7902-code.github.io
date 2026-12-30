@@ -6,7 +6,7 @@
   const KEY = 'family-school-board-v1';
   const DATA_URL = 'data/school-notices.json';
   const ORIGIN = 'https://www.goeyi.kr';
-  const PATH = '/eojeong-e/na/ntt/selectNttInfo.do';
+  const PATH_RE = /^\/[a-z0-9-]+\/na\/ntt\/selectNttInfo\.do$/;
   const REFRESH_MS = 30 * 60 * 1000;
   const doc = root.document;
   let items = [];
@@ -29,7 +29,7 @@
   function safeUrl(item) {
     try {
       const u = new URL(item.url);
-      return u.origin === ORIGIN && u.pathname === PATH ? u.href : '';
+      return u.origin === ORIGIN && PATH_RE.test(u.pathname) ? u.href : '';
     } catch (_) { return ''; }
   }
   function readState() {
@@ -82,7 +82,7 @@
     const top = el('div', 'sb-top');
     if (st !== 'read') top.append(el('span', 'sb-flag', st === 'new' ? 'NEW' : '업데이트'));
     top.append(el('span', 'sb-date', String(item.date)));
-    if (item.relevance === 'related') top.append(el('span', 'sb-tag', '수호 관련'));
+    if (item.relevance === 'related') top.append(el('span', 'sb-tag', '아이 관련'));
     else if (item.relevance === 'unknown') top.append(el('span', 'sb-tag sb-tag-unk', '대상 확인 필요'));
     else top.append(el('span', 'sb-tag sb-tag-other', '다른 대상'));
     art.append(top);
@@ -150,7 +150,7 @@
     else if (!shown.length) list.append(el('div', 'sb-empty', filter === 'unread' ? '확인하지 않은 알림이 없어요.' : '표시할 알림이 없어요.'));
     shown.forEach((i) => list.append(card(i, s)));
     const meta = dlg.querySelector('.sb-meta');
-    meta.textContent = '학교 공개 글 자동 수집(최근 ' + items.length + '건) · 1학년/전교생·가정 안내 기준 자동 분류로 누락될 수 있어요 · 확인 표시는 이 기기에만 저장돼요'
+    meta.textContent = '학교 공개 글 자동 수집(최근 ' + items.length + '건) · 해당 학년/전교생·가정 안내 기준 자동 분류로 누락될 수 있어요 · 확인 표시는 이 기기에만 저장돼요'
       + (root.__schoolBoardChecked ? ' · ' + root.__schoolBoardChecked + ' 수집' : '');
   }
 
@@ -182,7 +182,7 @@
     close.addEventListener('click', () => dlg.close());
     head.append(h, close);
     const tabs = el('div', 'sb-tabs');
-    [['related', '수호 관련'], ['unread', '미확인'], ['all', '전체']].forEach(([k, label]) => {
+    [['related', '아이 관련'], ['unread', '미확인'], ['all', '전체']].forEach(([k, label]) => {
       const t = el('button', 'sb-tab');
       t.type = 'button'; t.dataset.filter = k;
       t.append(doc.createTextNode(label + ' '), el('span', '', '0'));

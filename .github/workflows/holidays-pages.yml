@@ -24,6 +24,11 @@ jobs:
         with:
           python-version: '3.12'
       - name: Refresh public school notices
+        continue-on-error: true
+        env:
+          SCHOOL_NOTICE_LIST_URL: ${{ secrets.SCHOOL_NOTICE_LIST_URL }}
+          SCHOOL_NOTICE_DETAIL_PREFIX: ${{ secrets.SCHOOL_NOTICE_DETAIL_PREFIX }}
+          SCHOOL_TARGET_GRADE: ${{ secrets.SCHOOL_TARGET_GRADE }}
         run: python3 tools/fetch-school-notices.py data/school-notices.json
       - name: Refresh only public holiday data
         continue-on-error: true
@@ -51,14 +56,15 @@ jobs:
           fi
       - name: Syntax and unit checks
         run: |
-          node --check holiday-core.js
-          node --check app-dex-integrated.js
-          node --test tools/streak-core.test.mjs tools/holiday-core.test.mjs tools/content-validation.test.mjs
+          npm run check
+          node --check school-board.js
+          node --check battle/adventure-shop-store.mjs
+          node --test tools/mission-rewards.test.mjs tools/mission-ui.test.mjs tools/firebase-runtime.test.mjs tools/firebase-sync.test.mjs tools/legacy-sync.test.mjs tools/parent-session.test.mjs tools/standby-guard.test.mjs tools/fullscreen-guard.test.mjs tools/mission-fold.test.mjs tools/parent-only.test.mjs tools/alarm-core.test.mjs tools/dashboard-layout-contract.test.mjs tools/streak-core.test.mjs tools/dashboard-insights.test.mjs tools/holiday-core.test.mjs tools/school-neis.test.mjs tools/content-validation.test.mjs tools/mission-stars.test.mjs tools/mission-deadlines.test.mjs tools/mission-timebar.test.mjs tools/praise-gifts.test.mjs tools/special-missions-core.test.mjs tools/evolution-media.test.mjs tools/adventure-shop-store.test.mjs
       - uses: actions/configure-pages@v5
       - name: Prepare static site
         run: |
           mkdir _site
-          rsync -a --exclude='.git' --exclude='.github' --exclude='node_modules' --exclude='_site' --exclude='screenshots' --exclude='tools' ./ _site/
+          rsync -a --exclude='.git' --exclude='.github' --exclude='node_modules' --exclude='_site' --exclude='screenshots' --exclude='tools' --exclude='apps-script' --exclude='docs' --exclude='firestore.rules' --exclude='firestore.compact.rules' --exclude='firebase.json' --exclude='.firebaserc' --exclude='package.json' --exclude='package-lock.json' --exclude='README.md' ./ _site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

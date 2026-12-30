@@ -1,14 +1,16 @@
 """Read only public notice titles/dates/links; keep last good file on failure."""
 import datetime as dt
 import json
+import os
 import re
 import sys
 import urllib.request
 from html.parser import HTMLParser
 from pathlib import Path
 
-SOURCE = 'https://www.goeyi.kr/eojeong-e/na/ntt/selectNttList.do?bbsId=14080&mi=22366'
-DETAIL = 'https://www.goeyi.kr/eojeong-e/na/ntt/selectNttInfo.do?mi=22366&bbsId=14080&nttSn='
+SOURCE = os.environ.get('SCHOOL_NOTICE_LIST_URL', '').strip()
+DETAIL = os.environ.get('SCHOOL_NOTICE_DETAIL_PREFIX', '').strip()
+TARGET_GRADE = os.environ.get('SCHOOL_TARGET_GRADE', '1').strip() or '1'
 
 class Notices(HTMLParser):
     def __init__(self):
@@ -82,16 +84,17 @@ class BodyText(HTMLParser):
 
 def relevance(title, body):
     text = title + '\n' + body
-    if re.search(r'중등|고등|중학교|고등학교|교원|교직원', title) and not re.search(r'초등|1학년|전교생|전학년', title):
+    grade_re = rf'{re.escape(TARGET_GRADE)}\s*학년'
+    if re.search(r'중등|고등|중학교|고등학교|교원|교직원', title) and not re.search(rf'초등|{grade_re}|전교생|전학년', title):
         return 'other', '다른 학교급·교직원 대상'
     grades = re.findall(r'([1-6])\s*학년', text)
-    if grades and '1' not in grades and not re.search(r'전교생|전학년|전체\s*학년|모든\s*학년', text):
+    if grades and TARGET_GRADE not in grades and not re.search(r'전교생|전학년|전체\s*학년|모든\s*학년', text):
         return 'other', '다른 학년 대상'
     if re.search(r'전교생|전학년|전체\s*학년|모든\s*학년', text):
         return 'related', '전교생 대상'
-    if re.search(r'1\s*학년', text):
-        return 'related', '1학년 언급'
-    if re.search(r'거주|이용하는|희망자|해당.*학생', body) and not re.search(r'전교생|전학년|1\s*학년', body):
+    if re.search(grade_re, text):
+        return 'related', f'{TARGET_GRADE}학년 언급'
+    if re.search(r'거주|이용하는|희망자|해당.*학생', body) and not re.search(rf'전교생|전학년|{grade_re}', body):
         return 'unknown', '특정 대상만 해당, 확인 필요'
     if re.search(r'급식|식단|안전|예방|학부모|방과후|돌봄', title):
         return 'related', '가정·학교생활 안내'
@@ -121,6 +124,9 @@ def summarize(body):
     return [line for _, _, line in sorted(choices)[:3]]
 
 def refresh(path):
+    if not SOURCE or not DETAIL:
+        print('::notice::SCHOOL_NOTICE_LIST_URL/SCHOOL_NOTICE_DETAIL_PREFIX not set; keeping existing notices file')
+        return
     req = urllib.request.Request(SOURCE, headers={'User-Agent': 'SchoolNoticeReader/1.0'})
     with urllib.request.urlopen(req, timeout=30) as res:
         text = res.read(2_000_000).decode('utf-8')
