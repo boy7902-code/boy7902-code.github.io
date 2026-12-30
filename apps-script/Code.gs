@@ -146,10 +146,13 @@ function saveState_(sh, state, rev, device) {
     ['chunks', chunks.length]
   ];
   chunks.forEach(function (c, i) { rows.push(['c' + i, c]); });
-  sh.clearContents();
+  const prevLastRow = sh.getLastRow();
   const range = sh.getRange(1, 1, rows.length, 2);
   range.setNumberFormat('@');
   range.setValues(rows);
+  if (prevLastRow > rows.length) {
+    sh.getRange(rows.length + 1, 1, prevLastRow - rows.length, 2).clearContent();
+  }
 }
 
 /** 편집기에서 setup 을 한 번 실행하면 PIN 을 만들어 스크립트 속성에 저장합니다. */
