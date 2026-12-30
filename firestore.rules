@@ -167,7 +167,7 @@ service cloud.firestore {
     }
 
     function shopPrice(item) {
-      return item == 'potion' ? 2 : item == 'ball' ? 3 : item == 'super' ? 5 : item == 'revive' ? 7 : (item is string && item.matches('^(wave|run)-(normal|fire|water|grass|electric|ice|fighting|poison|ground|flying|psychic|bug|rock|ghost|dragon|dark|steel|fairy)$') ? (item.matches('^wave-.*') ? 4 : 6) : 0);
+      return item == 'potion' ? 2 : item == 'ball' ? 3 : item == 'super' ? 5 : item == 'revive' ? 7 : item == 'lump' ? 12 : (item is string && item.matches('^(wave|run)-(normal|fire|water|grass|electric|ice|fighting|poison|ground|flying|psychic|bug|rock|ghost|dragon|dark|steel|fairy)$') ? (item.matches('^wave-.*') ? 4 : 6) : 0);
     }
 
     function shopCreditAllowed(hh, op) {

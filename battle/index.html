@@ -469,7 +469,8 @@ ball: { name: "몬스터볼", rname: "몬스터볼 +2", icon: "🔴", desc: "야
 potion: { name: "상처약", icon: "🧴", desc: "HP 50% 회복 (한 마리)", c: "#b46ae0" },
 super: { name: "좋은상처약", icon: "💊", desc: "전원 HP 30% 회복", c: "#f05a8c" },
 boost: { name: "공격 부스터", icon: "💪", desc: "이번 모험 공격 ×1.2", c: "#f05a4f" },
-revive: { name: "기력의조각", icon: "", desc: "쓰러진 한 마리 HP 30% · 모험당 한 번", c: "#b4782b" },
+revive: { name: "기력의조각", icon: "", desc: "쓰러진 한 마리 HP 50% · 모험당 한 번", c: "#b4782b" },
+lump: { name: "부활의덩어리", icon: "", desc: "쓰러진 모든 포켓몬 HP 50% · 모험당 한 번", c: "#d8a12f" },
 candy: { name: "튼튼사탕", icon: "🍬", desc: "방어 ×1.2 (이번 판)", c: "#4f8bf0" }
 };
 // 종족값 [HP, 공격, 방어, 스피드] → 실능력치 (본가 공식, 개체값·노력치 없음)
@@ -1094,7 +1095,7 @@ async function debitShop(item, target, id, after) {
  state.shopPending=null;writeShopCheckpoint(true);return true;
 }
 function itemBlocked(key, me) {
-if (key === "revive") return state.shopRevived ? "이번 모험에서 이미 썼어요" : !state.team.some(function (m) {return m.hp <= 0;}) ? "쓰러진 포켓몬이 없어요" : "";
+if (key === "revive" || key === "lump") return state.shopRevived ? "이번 모험에서 이미 썼어요" : !state.team.some(function (m) {return m.hp <= 0;}) ? "쓰러진 포켓몬이 없어요" : "";
 if (key === "potion") return me.hp >= me.max ? "HP가 가득 차 있어요" : "";
 if (key === "super") return state.team.every(function (m) { return m.hp <= 0 || m.hp >= m.max; }) ? "모두 HP가 가득 차 있어요" : "";
 if (key === "boost") return (me.boost || 0) >= 3 ? "공격이 이미 최대예요" : "";
@@ -3695,8 +3696,16 @@ if(k==='revive'){
  setBusy(true);
  var target=pendingShop(k)?state.shopPending.target:await shopAPI()?.selectRevive(state.team);
  var mon=state.team.find(function(m){return m.id===target&&m.hp<=0;});
- if(!mon||!(await debitShop(k,target,null,function(){mon.hp=Math.max(1,Math.ceil(mon.max*.3));state.shopRevived=true;}))){setBusy(false);return;}
- sfx('heal');await say(mon.name+'의 HP가 30%로 회복되었다!',{wait:520});
+ if(!mon||!(await debitShop(k,target,null,function(){mon.hp=Math.max(1,Math.ceil(mon.max*.5));state.shopRevived=true;}))){setBusy(false);return;}
+ sfx('heal');await say(mon.name+'의 HP가 50%로 회복되었다!',{wait:520});
+ if(await foeTurn())return;
+ await say(me.name+josa(me.name,'은','는')+' 무엇을 할까?',{wait:0});setBusy(false);return;
+}
+if(k==='lump'){
+ setBusy(true);
+ var down=state.team.filter(function(m){return m.hp<=0;});
+ if(!down.length||!(await debitShop(k,0,null,function(){state.team.forEach(function(m){if(m.hp<=0)m.hp=Math.max(1,Math.ceil(m.max*.5));});state.shopRevived=true;}))){setBusy(false);return;}
+ sfx('heal');await say('부활의덩어리! 쓰러진 포켓몬 '+down.length+'마리가 HP 50%로 되살아났다!',{wait:600});
  if(await foeTurn())return;
  await say(me.name+josa(me.name,'은','는')+' 무엇을 할까?',{wait:0});setBusy(false);return;
 }
@@ -3861,7 +3870,7 @@ $("btn-reteam").focus();
 
 // 보상 고르기: 4개 중 3장
 function renderReward() {
-var keys = shuffled(Object.keys(ITEMS)).slice(0, 3);
+var keys = shuffled(Object.keys(ITEMS).filter(function (k) { return k !== "lump"; })).slice(0, 3);
 var box = $("reward-list");
 box.innerHTML = "";
 $("reward-title").textContent = "보상 고르기";

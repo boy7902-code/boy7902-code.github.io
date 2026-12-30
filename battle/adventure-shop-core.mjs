@@ -1,5 +1,5 @@
 export const stoneTypes=Object.freeze({normal:'노말',fire:'불꽃',water:'물',grass:'풀',electric:'전기',ice:'얼음',fighting:'격투',poison:'독',ground:'땅',flying:'비행',psychic:'에스퍼',bug:'벌레',rock:'바위',ghost:'고스트',dragon:'드래곤',dark:'악',steel:'강철',fairy:'페어리'});
-const base=Object.freeze({potion:{name:'상처약',price:2},ball:{name:'몬스터볼',price:3},super:{name:'좋은상처약',price:5},revive:{name:'기력의조각',price:7}});
+const base=Object.freeze({potion:{name:'상처약',price:2},ball:{name:'몬스터볼',price:3},super:{name:'좋은상처약',price:5},revive:{name:'기력의조각',price:7},lump:{name:'부활의덩어리',price:12}});
 const names={electric:'번개돌',fire:'불꽃돌',water:'물의돌'};
 export function itemOf(id){
  if(typeof id!=='string')return null;

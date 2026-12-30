@@ -1,7 +1,7 @@
 import {shopArt} from './adventure-shop-art.mjs';
 import {emptyWallet,itemOf,stoneTypes,nextStoneState} from './adventure-shop-core.mjs';
 const supplies=['potion','ball','super','revive'];
-const desc={potion:'한 마리 HP 50% 회복',ball:'야생 포켓몬 잡기',super:'살아 있는 팀원 HP 30% 회복',revive:'한 마리 HP 30%로 부활 · 모험당 한 번'};
+const desc={potion:'한 마리 HP 50% 회복',ball:'야생 포켓몬 잡기',super:'살아 있는 팀원 HP 30% 회복',revive:'한 마리 HP 50%로 부활 · 모험당 한 번',lump:'쓰러진 모든 포켓몬 HP 50%로 부활 · 모험당 한 번'};
 export function connectShopUI({doc=document,battle=window.FamilyAdventureShopBattle}){
  if(!battle)return null;
  const pane=doc.getElementById('adventure-shop'), content=doc.getElementById('shop-content'),title=doc.getElementById('shop-title'),notice=doc.getElementById('shop-notice');
@@ -74,6 +74,6 @@ export function connectShopUI({doc=document,battle=window.FamilyAdventureShopBat
    if(rows.length)rows.push({text:'이번 전투에 쓰지 않기',value:null});
    return choose('속성돌 고르기','고른 포켓몬이 처음 맞는 타입의 기술을 쓰면 발동해요.',rows);
   },
-  selectRevive:team=>choose('누구를 살릴까요?','HP 30%로 다시 싸울 수 있어요. 아이템을 쓰면 상대 차례가 돼요.',team.filter(m=>m.hp<=0).map(m=>({text:m.name,value:m.id})))
+  selectRevive:team=>choose('누구를 살릴까요?','HP 50%로 다시 싸울 수 있어요. 아이템을 쓰면 상대 차례가 돼요.',team.filter(m=>m.hp<=0).map(m=>({text:m.name,value:m.id})))
  };
 }
