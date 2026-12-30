@@ -1,7 +1,18 @@
 {
   "source": "https://www.goeyi.kr/eojeong-e/na/ntt/selectNttList.do?bbsId=14080&mi=22366",
-  "checkedAt": "2026-12-29T22:52:32.666097+00:00",
+  "checkedAt": "2026-12-30T11:58:15.064003+00:00",
   "items": [
+    {
+      "title": "2026년 학생 통학 지원 사업 만족도 조사",
+      "date": "2026-12-30",
+      "url": "https://www.goeyi.kr/eojeong-e/na/ntt/selectNttInfo.do?mi=22366&bbsId=14080&nttSn=1593500",
+      "body": "이번 설문조사는 용인시에서 만족도 조사를 합니다.",
+      "bodyVersion": 1,
+      "hasImages": false,
+      "summary": [],
+      "relevance": "unknown",
+      "reason": "대상 확인 필요"
+    },
     {
       "title": "2026년 12월 31일 종업식날 하교시 통학버스 운행시간표 변경 안내",
       "date": "2026-12-17",
@@ -87,17 +98,6 @@
       ],
       "relevance": "unknown",
       "reason": "특정 대상만 해당, 확인 필요"
-    },
-    {
-      "title": "2027학년도 용인 중등 신입생 학부모 대상 연수 ‘중등 교육과정 ․ 평가 및 고교학점제 이해’ 신청 안내",
-      "date": "2026-11-03",
-      "url": "https://www.goeyi.kr/eojeong-e/na/ntt/selectNttInfo.do?mi=22366&bbsId=14080&nttSn=1582061",
-      "body": "",
-      "bodyVersion": 1,
-      "hasImages": false,
-      "summary": [],
-      "relevance": "other",
-      "reason": "다른 학교급·교직원 대상"
     }
   ]
 }
