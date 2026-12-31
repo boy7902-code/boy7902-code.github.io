@@ -4011,7 +4011,8 @@ return m.doneOn === today || logs.some(function (l) { return l && l.date === tod
 // 하루 모험: 기본 1 + 미션 다 하면 1 + 부모님 PIN 한 번에 1씩 (최대 3번), 합쳐서 하루 최대 5번
 var ADV_MAX = 5, PARENT_MAX = 3;
 // 이 날짜만 부모님 허용 한도 없이 연다 (자정이 지나면 원래 규칙으로 자동 복귀)
-var ADV_FREE_DATE = "2026-12-27";
+// 2026-12-31 사용자 요청: "오늘만 오픈" → 오늘(KST)만 무제한, 1/1 0시부터 원래 한도로 자동 복귀
+var ADV_FREE_DATE = "2026-12-31";
 function advFree() { return kstToday() === ADV_FREE_DATE; }
 function advAllowed(r) { if (advFree()) return 999; return Math.min(ADV_MAX, 1 + (missionsDoneToday() ? 1 : 0) + Math.min(PARENT_MAX, r.parent | 0)); }
 function canParentAdd(r) { return (r.parent | 0) < PARENT_MAX && advAllowed(r) < ADV_MAX; }
