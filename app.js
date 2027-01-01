@@ -481,6 +481,7 @@
     quiet: false,
     dashboardTitle: '',          // 헤더·탭 제목 — 비우면 '우리 가족 대시보드'
     showAdultMissions: false,    // false = 아이(KID_ID) 미션만 보기 (성인 미션은 지우지 않고 숨김)
+    advFree: false,              // 🗺️ 모험 횟수 무제한 (부모 설정 · child_state/adventure 로 가족 기기와 공유)
     parentPin: '0000',           // 부모 모드 기본 PIN — 실제 PIN은 비공개 동기화 DB에서만 내려옵니다
     wishlist: [],                // 사고 싶은 것 { id, title, need, cat, at, by, boughtAt }
     pokemon: { key: 'pikachu', xp: 0, dex: [], caught: {} },   // 현재 파트너 계열(기본: 피카츄 계열) · 경험치 · 완성 트로피 · 만난 종
@@ -648,6 +649,7 @@
     // ---- 제목 · 아이 전용 미션 보기 · 부모 PIN · 사고 싶은 것(위시리스트) ----
     out.dashboardTitle = String(out.dashboardTitle == null ? '' : out.dashboardTitle).trim().slice(0, 40);
     out.showAdultMissions = out.showAdultMissions === true || out.showAdultMissions === 'true';
+    out.advFree = out.advFree === true || out.advFree === 'true';
     out.parentPin = /^\d{4,12}$/.test(String(out.parentPin == null ? '' : out.parentPin)) ? String(out.parentPin) : base.parentPin;
     out.wishlist = (Array.isArray(out.wishlist) ? out.wishlist : [])
       .filter((w) => w && typeof w === 'object')
@@ -681,6 +683,12 @@
   } catch (e) {
     S = mergeState(null);
   }
+  stampAdventureFree();
+
+  // 🗺️ 모험 페이지(battle/)가 읽는 무제한 스위치 — 보드를 열 때마다 지금 설정으로 맞춰 둡니다
+  function stampAdventureFree() {
+    try { localStorage.setItem('family-dashboard:adventureFree', S && S.advFree ? '1' : '0'); } catch (e) { /* noop */ }
+  }
 
   let saveTimer = null;
   let saveWarned = false;
@@ -695,6 +703,7 @@
           toast('저장 공간이 가득 찼어요. 편지 몇 장을 지우거나 백업 후 정리해 주세요.', 'coral', 5200);
         }
       }
+      stampAdventureFree();      // 🗺️ 모험 무제한 스위치를 모험 페이지 몫으로 남깁니다
       fbLocalChanged();          // 🔥 Firebase 연결 중이면 변경분만 Firestore 로 보냅니다 (연동 초안)
       evtSyncMaybe();            // 🎪 이벤트 설정·상태 → child_state/event_center (부모 기기만)
       schoolSyncMaybe();         // 🏫 급식·시간표 → child_state/today_school (부모 기기만)
@@ -4533,6 +4542,7 @@
   function renderSettings() {
     if ($('#titleInput')) $('#titleInput').value = S.dashboardTitle || '';
     if ($('#adultToggle')) $('#adultToggle').checked = !!S.showAdultMissions;
+    if ($('#advFreeToggle')) $('#advFreeToggle').checked = !!S.advFree;
     if ($('#pinInput')) $('#pinInput').value = '';
     $('#locPill').textContent = S.location ? `📍 ${S.location.name}` : '기본 위치(서울)';
     $('#latInput').value = S.location ? S.location.lat : '';
@@ -6035,6 +6045,16 @@
     save(); renderMissions(); renderSettings();
     toast(S.showAdultMissions ? '어른 미션도 함께 보여요' : '아이 미션만 보여요', 'mint', 2400);
   });
+  if ($('#advFreeToggle')) $('#advFreeToggle').addEventListener('change', (e) => {
+    S.advFree = !!e.target.checked;
+    save(); stampAdventureFree(); renderSettings();
+    if (FB.on && FB.role === 'parent' && FB.sync && FB.sync.saveAdvFree) {
+      FB.sync.saveAdvFree({ free: S.advFree, by: FB.uid }).then((r) => {
+        if (r && r.ok === false && !r.cancelled) toast('모험 설정을 가족 기기에 동기화하지 못했어요. 연결을 확인해 주세요.', 'coral', 3600);
+      }).catch(() => {});
+    }
+    toast(S.advFree ? '모험 무제한을 켰어요 🗺️ (가족 기기에 함께 적용)' : '모험 무제한을 껐어요 — 원래 한도로 돌아갑니다', 'mint', 2800);
+  });
   if ($('#pinSaveBtn')) $('#pinSaveBtn').addEventListener('click', async () => {
     const v = String($('#pinInput').value || '').replace(/\D/g, '');
     if (!/^\d{4}$/.test(v)) { toast('PIN은 숫자 4자리로 정해 주세요', 'coral', 2800); return; }
@@ -6568,6 +6588,17 @@
         parentSession.unlockedAt = 0;
         try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* noop */ }
         renderParentBtn();
+      }
+    }
+    else if (key === 'adventure') {
+      // 🗺️ 부모가 켜고 끈 모험 무제한 — 가족 기기(아이 태블릿)도 같은 값을 따릅니다
+      const free = !!(docs[0] && docs[0].free === true);
+      if (free !== !!S.advFree) {
+        S.advFree = free;
+        stampAdventureFree();
+        try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* noop */ }
+        if ($('#advFreeToggle')) $('#advFreeToggle').checked = free;
+        toast(free ? '모험 무제한이 켜졌어요 🗺️' : '모험 무제한이 꺼졌어요', 'mint', 2600);
       }
     }
     else if (key === 'streak') { FB.streak = docs[0] || null; }
