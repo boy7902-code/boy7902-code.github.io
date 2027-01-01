@@ -43,6 +43,8 @@ export const SCHOOL_PATH = `${FAMILY_ROOT}/child_state/today_school`;
 /** ⏰ 맞춤 알람 — 같은 child_state 규칙(가족 읽기 · 부모 쓰기)을 씁니다 */
 export const ALARM_PATH = `${FAMILY_ROOT}/child_state/custom_alarms`;
 export const PARENT_CONFIG_PATH = `${FAMILY_ROOT}/private/parent_config`;
+/** 🗺️ 모험 무제한 스위치 — child_state 규칙(가족 읽기 · 부모 쓰기)을 그대로 씁니다 */
+export const ADVENTURE_PATH = `${FAMILY_ROOT}/child_state/adventure`;
 export const FAMILY_PATH = FAMILY_ROOT;
 /** Firestore 는 빈 필드명('')을 허용하지 않습니다. 공용 미션 몫(byMember[''])은 '_shared' 로 저장합니다. */
 export const SHARED_KEY = '_shared';
@@ -844,6 +846,8 @@ export function createFamilySync(deps = {}) {
     unsubs.push(sdk.onSnapshot(docRef(pathOf('child_state/mission_streak')), push('streak'), fail('streak')));
     unsubs.push(sdk.onSnapshot(docRef(pathOf('child_state/holiday_calendar')), push('holidayCalendar'), fail('holidayCalendar')));
     unsubs.push(sdk.onSnapshot(docRef(pathOf('child_state/mission_stars')), push('missionStars'), fail('missionStars')));
+    // 🗺️ 모험 무제한 — 부모가 켜고 끄면 아이 기기·태블릿도 바로 따라갑니다
+    unsubs.push(sdk.onSnapshot(docRef(pathOf('child_state/adventure')), push('adventure'), fail('adventure')));
     // PIN은 비공개 문서이며, 부모 세션에만 구독을 열어 부모 기기끼리 맞춥니다.
     if (role === 'parent') {
       unsubs.push(sdk.onSnapshot(docRef(pathOf('private/parent_config')), push('parentConfig'), fail('parentConfig')));
@@ -1399,7 +1403,7 @@ export function createFamilySync(deps = {}) {
     if (!sessionIsCurrent(session.generation, 'parent', session.uid)) throw Object.assign(new Error('Session changed'), { code: 'auth/session-changed' });
     const familySnap = await sdk.getDoc(docRef(root));
     if (snapExists(familySnap)) records.push({ path: root, data: toPlain(familySnap.data()) });
-    for (const sub of ['stats/summary', 'child_state/partner', 'child_state/today_school', 'child_state/event_center', 'child_state/custom_alarms', 'child_state/mission_streak', 'child_state/mission_stars', 'private/parent_config']) {
+    for (const sub of ['stats/summary', 'child_state/partner', 'child_state/today_school', 'child_state/event_center', 'child_state/custom_alarms', 'child_state/mission_streak', 'child_state/mission_stars', 'child_state/adventure', 'private/parent_config']) {
       if (!sessionIsCurrent(session.generation, 'parent', session.uid)) throw Object.assign(new Error('Session changed'), { code: 'auth/session-changed' });
       const path = pathOf(sub);
       const s = await sdk.getDoc(docRef(path));
@@ -1546,6 +1550,21 @@ export function createFamilySync(deps = {}) {
     }
   }
 
+  /** 🗺️ 모험 무제한 스위치 저장 (부모 기기만) */
+  async function saveAdvFree({ free, by = uid } = {}) {
+    const session = activeSession({ by, r: 'parent' });
+    if (!session) return { ok: false, cancelled: true, error: sessionChanged() };
+    try {
+      if (!sessionIsCurrent(session.generation, 'parent', session.uid)) return { ok: false, cancelled: true, error: sessionChanged() };
+      await sdk.setDoc(docRef(pathOf('child_state/adventure')), { free: !!free, updatedAt: sdk.serverTimestamp() }, { merge: true });
+      if (!sessionIsCurrent(session.generation, 'parent', session.uid)) return { ok: false, cancelled: true, error: sessionChanged() };
+      return { ok: true };
+    } catch (e) {
+      if (!sessionIsCurrent(session.generation, 'parent', session.uid)) return { ok: false, cancelled: true, error: sessionChanged() };
+      return { ok: false, error: classifyFirestoreError(e) };
+    }
+  }
+
   async function signOut() {
     authGeneration += 1;
     stopAll(); role = ''; uid = '';
@@ -1579,7 +1598,7 @@ export function createFamilySync(deps = {}) {
     // 실시간
     startSubscriptions, stopAll,
     // 쓰기
-    buildLogPayload, writeLog, deleteLog, settleUnsettled, adoptPartner, claimPartnerHatch, saveParentPin, pushPatch,
+    buildLogPayload, writeLog, deleteLog, settleUnsettled, adoptPartner, claimPartnerHatch, saveParentPin, saveAdvFree, pushPatch,
     migrateMissionDeadlines, pushHolidayCalendar, pushEventCenter, pushSchool, pushAlarms, writeBonusLog, issuePraiseGift, claimPraiseGift, observeStreak, observeMissionStars,
     // 백업
     createBackup, restoreBackup, readAllRecords,
