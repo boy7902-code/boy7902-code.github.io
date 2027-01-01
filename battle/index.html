@@ -4014,9 +4014,15 @@ var ADV_MAX = 5, PARENT_MAX = 3;
 // 2026-12-31 사용자 요청: "오늘만 오픈" → 오늘(KST)만 무제한, 1/1 0시부터 원래 한도로 자동 복귀
 var ADV_FREE_DATE = "2026-12-31";
 function advFree() {
-// 부모님이 보드 설정에서 켠 "모험 무제한" 스위치 (보드가 같은 기기에 남긴 값)
+// 부모님이 보드 설정에서 켠 "모험 무제한" 스위치 — 보드가 같은 기기에 저장한 설정을 그대로 읽습니다
 var on = false;
-try { on = localStorage.getItem("family-dashboard:adventureFree") === "1"; } catch (e) {}
+try {
+if (localStorage.getItem("family-dashboard:adventureFree") === "1") on = true;
+else {
+var st = JSON.parse(localStorage.getItem("family-dashboard:v1") || "null");
+if (st && st.advFree === true) on = true;
+}
+} catch (e) {}
 return on || kstToday() === ADV_FREE_DATE;
 }
 function advAllowed(r) { if (advFree()) return 999; return Math.min(ADV_MAX, 1 + (missionsDoneToday() ? 1 : 0) + Math.min(PARENT_MAX, r.parent | 0)); }
