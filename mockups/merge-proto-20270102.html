@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>합체 성장 프로토타입 · 우리 가족 대시보드</title>
+<style>
+  :root{--cream:#fffaf0;--ink:#3b3327;--ink2:#6d6152;--line:#eadcc4;--gold:#e0a83a;--goldsoft:#ffe9b8;
+        --grass1:#cfe9a8;--grass2:#a9d47c;--green:#4f8f3a}
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(180deg,#fffdf7,#fdf3e2);color:var(--ink);
+       font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+       padding:20px 14px 56px;line-height:1.5}
+  .wrap{max-width:980px;margin:0 auto}
+  h1{font-size:21px;margin:0 0 4px}
+  .sub{color:var(--ink2);font-size:12.5px;margin:0 0 18px}
+  section{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:16px;
+          box-shadow:0 8px 20px rgba(120,95,60,.07)}
+  h2{font-size:15px;margin:0 0 3px}
+  .desc{font-size:12px;color:var(--ink2);margin:0 0 12px}
+  /* 놀이방 */
+  .yard{position:relative;height:132px;border-radius:14px;overflow:hidden;
+        background:radial-gradient(120% 90% at 50% 0%,#eaf7d2 0%,var(--grass1) 55%,var(--grass2) 100%);
+        border:2px solid rgba(126,190,96,.5)}
+  .yard::before{content:"";position:absolute;inset:auto 0 0 0;height:44px;
+        background:repeating-linear-gradient(86deg,rgba(84,158,64,.2) 0 2px,transparent 2px 11px),
+                   repeating-linear-gradient(93deg,rgba(126,196,96,.26) 0 2px,transparent 2px 15px)}
+  .mon{position:absolute;bottom:10px;display:flex;flex-direction:column;align-items:center;gap:2px}
+  .mon img{width:44px;height:44px;object-fit:contain;filter:drop-shadow(0 5px 5px rgba(38,78,28,.24))}
+  .mon .nm{font-size:8px;font-weight:900;color:#35632c;text-shadow:0 1px 0 rgba(255,255,255,.85);white-space:nowrap}
+  .mon .pin{position:absolute;top:-11px;left:50%;transform:translateX(-50%);font-size:8px;font-weight:900;
+      color:#fff;background:#8a5f16;border-radius:999px;padding:0 6px;white-space:nowrap}
+  .mon .pin.up{background:linear-gradient(180deg,#eab646,#c98f22)}
+  .mon.alpha .ring{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:54px;height:54px;border-radius:50%;
+      border:2.5px solid var(--gold);background:radial-gradient(circle at 50% 45%,rgba(255,235,180,.85),rgba(255,235,180,.12) 70%)}
+  .mon.alpha .nm{background:rgba(255,255,255,.92);border-radius:6px;padding:0 5px;position:relative;z-index:3;color:#8a5f16}
+  /* 도감 카드 */
+  .dexrow{display:flex;gap:10px;flex-wrap:wrap}
+  .dex{width:150px;border:1px solid var(--line);border-radius:14px;background:var(--cream);padding:9px 8px;text-align:center}
+  .dex .frame{width:70px;height:70px;margin:0 auto 5px;border-radius:50%;display:grid;place-items:center;
+      background:radial-gradient(circle at 50% 45%,#fff,#f4e7cd);position:relative}
+  .dex .frame img{width:60px;height:60px;object-fit:contain}
+  .dex .nm{font-size:11.5px;font-weight:900}
+  .dex .meta{font-size:9.5px;color:var(--ink2)}
+  .stars{font-size:11px;letter-spacing:1px;color:#d9a53a;line-height:1.2}
+  .stars .dim{color:#d8cdb8}
+  .stars .alp{color:#b9822a;font-weight:900}
+  .dex.alpha{border-color:var(--gold);box-shadow:0 0 0 2px var(--goldsoft) inset}
+  .dex.alpha .frame{border:2px solid var(--gold);background:radial-gradient(circle at 50% 45%,#fff8e3,#ffe9b8)}
+  .dex.alpha .nm{color:#8a5f16}
+  .bar{height:5px;border-radius:99px;background:#efe4cd;overflow:hidden;margin:6px 0 3px}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,#f0c96b,#d99f2e)}
+  /* 팝업 */
+  .popup{border:2px solid var(--goldsoft);border-radius:16px;background:linear-gradient(180deg,#fffdf6,#fff5e0);
+         padding:14px;text-align:center;max-width:420px;margin:0 auto}
+  .popup .em{font-size:22px}
+  .popup h3{margin:2px 0 6px;font-size:16px}
+  .popup p{margin:0;font-size:12.5px;color:var(--ink2)}
+  .popup .pic{width:76px;height:76px;object-fit:contain;margin:4px auto 2px;display:block}
+  .popup .gain{display:inline-block;margin-top:8px;font-size:11.5px;font-weight:900;color:#8a5f16;
+      background:var(--goldsoft);border-radius:999px;padding:3px 10px}
+  .popgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+  /* 전투 카드 */
+  .battle{display:flex;gap:10px;flex-wrap:wrap}
+  .bcard{width:172px;border:1px solid var(--line);border-radius:14px;background:var(--cream);padding:9px}
+  .bcard.alpha{border-color:var(--gold);box-shadow:0 0 0 2px var(--goldsoft) inset}
+  .bcard .top{display:flex;align-items:center;gap:7px}
+  .bcard .top img{width:40px;height:40px;object-fit:contain}
+  .bcard .top b{font-size:12px}
+  .bcard .tag{font-size:8.5px;font-weight:900;color:#fff;background:var(--gold);border-radius:999px;padding:1px 6px;margin-left:auto}
+  .stat{display:flex;justify-content:space-between;font-size:10.5px;margin-top:4px;color:var(--ink2)}
+  .stat b{color:var(--ink)}
+  .stat .up{color:#2f7d3a;font-weight:900}
+  .note{font-size:11px;color:var(--ink2);margin-top:10px}
+  .kv{font-size:11.5px;color:var(--ink2)}
+  .kv b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>합체 성장 프로토타입</h1>
+  <p class="sub">최종 확정 스펙 그대로 화면에 붙였을 때의 모습입니다. (실제 게임에는 아직 적용 전, 화면 확인용)</p>
+
+  <section>
+    <h2>① 놀이방 — 강화·알파 표시</h2>
+    <p class="desc">합체한 포켓몬은 머리 위에 강화 단계(+n%)가 붙고, 알파는 금빛 링이 생깁니다.</p>
+    <div class="yard">
+      <div class="mon" style="left:10%"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1.png" alt=""><span class="nm">이상해씨</span></div>
+      <div class="mon" style="left:30%"><span class="pin">+5%</span><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/4.png" alt=""><span class="nm">파이리</span></div>
+      <div class="mon" style="left:50%"><span class="pin up">+15% ★</span><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/7.png" alt=""><span class="nm">꼬부기</span></div>
+      <div class="mon alpha" style="left:76%"><span class="pin up">α +20%</span><span class="ring"></span><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/26.png" alt=""><span class="nm">라이츄</span></div>
+    </div>
+    <p class="note">왼쪽부터: 그냥 잡힘 · 합체 1회(+5%) · 만렙+별(+15% ★) · 5성 알파(α, +20%)</p>
+  </section>
+
+  <section>
+    <h2>② 도감 — 별과 알파 표시</h2>
+    <p class="desc">원래 별(★)은 그대로 두고, 만렙 도달로 오른 별은 금색으로 채워지고 옆에 강화 수치가 붙습니다. 5성은 별 대신 α.</p>
+    <div class="dexrow">
+      <div class="dex"><div class="frame"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/4.png" alt=""></div>
+        <div class="nm">파이리</div><div class="stars">★★★<span class="dim">☆☆</span></div><div class="meta">합체 1회 · +5%</div><div class="bar"><i style="width:33%"></i></div></div>
+
+      <div class="dex"><div class="frame"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/7.png" alt=""></div>
+        <div class="nm">꼬부기</div><div class="stars">★★★★<span class="dim">☆</span></div><div class="meta">만렙 · +15% <b style="color:#2f7d3a">+별5%</b></div><div class="bar"><i style="width:100%"></i></div></div>
+
+      <div class="dex alpha"><div class="frame"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/26.png" alt=""></div>
+        <div class="nm">라이츄 <span style="color:#8a5f16">α</span></div><div class="stars">★★★★★ <span class="alp">α</span></div><div class="meta">5성 알파 · +20%</div><div class="bar"><i style="width:100%"></i></div></div>
+    </div>
+    <p class="note">별이 오른 개체는 잡기 확률 계산에 영향 없음(원종 별 고정) — 같은 종을 계속 잡는 데 불이익이 없습니다.</p>
+  </section>
+
+  <section>
+    <h2>③ 획득 팝업 — 잡는 순간은 그대로, 결과만 성장</h2>
+    <p class="desc">포획 성공 연출 뒤에 합체 결과가 한 장 더 나옵니다.</p>
+    <div class="popgrid">
+      <div class="popup">
+        <div class="em">🎉</div><h3>잡았다!</h3>
+        <img class="pic" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png" alt="">
+        <p>피카츄가 기존 친구에게 합쳐져<br><b>강화 +1</b> 되었어요</p>
+        <span class="gain">공격·HP +5% · 합체 1/3</span>
+      </div>
+      <div class="popup">
+        <div class="em">✨</div><h3>합체 3번 — 진화!</h3>
+        <img class="pic" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/26.png" alt="">
+        <p>피카츄가 <b>라이츄로 진화</b>했어요!</p>
+        <span class="gain">진화 · 강화는 그대로 유지</span>
+      </div>
+      <div class="popup" style="border-color:var(--gold)">
+        <div class="em">👑</div><h3>알파로 각성!</h3>
+        <img class="pic" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/26.png" alt="">
+        <p>라이츄가 <b>알파</b>가 되었어요! (종당 1마리)</p>
+        <span class="gain">최대 +20% · 금빛 링</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>④ 전투 카드 — 숫자로 보이는 강화</h2>
+    <p class="desc">모험 팀 카드에 강화 수치가 함께 표시됩니다. (예시 수치)</p>
+    <div class="battle">
+      <div class="bcard"><div class="top"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1.png" alt=""><b>이상해씨</b></div>
+        <div class="stat"><span>공격</span><b>118</b></div><div class="stat"><span>HP</span><b>140</b></div>
+        <div class="stat"><span>강화</span><b>없음</b></div></div>
+
+      <div class="bcard"><div class="top"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/7.png" alt=""><b>꼬부기</b><span class="tag">+15% ★</span></div>
+        <div class="stat"><span>공격</span><b>138 <span class="up">(+18)</span></b></div><div class="stat"><span>HP</span><b>161 <span class="up">(+21)</span></b></div>
+        <div class="stat"><span>강화</span><b>만렙 3/3 · 별+1</b></div></div>
+
+      <div class="bcard alpha"><div class="top"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/26.png" alt=""><b>라이츄 α</b><span class="tag">+20%</span></div>
+        <div class="stat"><span>공격</span><b>182 <span class="up">(+30)</span></b></div><div class="stat"><span>HP</span><b>216 <span class="up">(+36)</span></b></div>
+        <div class="stat"><span>강화</span><b>알파 · 최대</b></div></div>
+    </div>
+    <p class="note">합체 1회 = +5%, 만렙(3회) = +15%, 별/알파 = +5% 추가 → 개체 최대 +20%.</p>
+  </section>
+
+  <section>
+    <h2>⑤ 밸런스 검증 (확정 스펙 · 시뮬)</h2>
+    <table style="width:100%;border-collapse:collapse;font-size:12.5px">
+      <tr><th style="text-align:left;border-bottom:1px solid var(--line);padding:7px 6px;color:var(--ink2)">상태</th><th style="text-align:left;border-bottom:1px solid var(--line);padding:7px 6px;color:var(--ink2)">9판째 승률</th><th style="text-align:left;border-bottom:1px solid var(--line);padding:7px 6px;color:var(--ink2)">보스 도달률</th><th style="text-align:left;border-bottom:1px solid var(--line);padding:7px 6px;color:var(--ink2)">비고</th></tr>
+      <tr><td style="border-bottom:1px solid var(--line);padding:7px 6px">지금(성장 없음)</td><td style="border-bottom:1px solid var(--line);padding:7px 6px">41.3%</td><td style="border-bottom:1px solid var(--line);padding:7px 6px">15.8%</td><td style="border-bottom:1px solid var(--line);padding:7px 6px">현재 밸런스 그대로</td></tr>
+      <tr><td style="border-bottom:1px solid var(--line);padding:7px 6px">4마리 만렙(+15%)</td><td style="border-bottom:1px solid var(--line);padding:7px 6px">64.9%</td><td style="border-bottom:1px solid var(--line);padding:7px 6px">40.4%</td><td style="border-bottom:1px solid var(--line);padding:7px 6px">성장 체감 확실</td></tr>
+      <tr><td style="border-bottom:1px solid var(--line);padding:7px 6px">4마리 최대(+20%)</td><td style="border-bottom:1px solid var(--line);padding:7px 6px">70.1%</td><td style="border-bottom:1px solid var(--line);padding:7px 6px">47.2%</td><td style="border-bottom:1px solid var(--line);padding:7px 6px">많이 모아야 도달</td></tr>
+    </table>
+    <p class="note">기준: 아이가 실제로 쓰는 상위 4마리(미라이돈·가이오가·그란돈·레시라무, 평균 459), 1,200판 시뮬. 보스(10판)는 어느 단계에서도 클리어 0% — 별도 설계로 미룸.</p>
+    <p class="note">적 스케일을 팀 평균 대신 <b>고정(1.0)</b>으로 바꾸면 진화가 실제 이득이 됩니다: 미진화 팀 평균 도달 4.74판 → 진화 후 6.56판. (현재 스케일에서는 진화가 오히려 손해)</p>
+  </section>
+</div>
+</body>
+</html>
