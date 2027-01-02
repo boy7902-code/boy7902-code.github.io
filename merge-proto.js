@@ -68,6 +68,13 @@
       t = setTimeout(function () { decorate(document); }, 120);
     }).observe(document.body, { childList: true, subtree: true });
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
-  else start();
+  function loadStone() {
+    if (document.querySelector('script[data-msp]')) return;
+    var s = document.createElement('script');
+    s.src = '/merge-stone-proto.js?v=20270102-1';
+    s.setAttribute('data-msp', '1');
+    document.head.appendChild(s);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { start(); loadStone(); });
+  else { start(); loadStone(); }
 })();
