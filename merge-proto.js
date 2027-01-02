@@ -44,7 +44,8 @@
     + '.mp-badge.mp-pips i{width:5px;height:5px;border-radius:50%;background:#5fa87c;display:block}'
     + '.mp-badge.mp-pips.max{background:#fbf1d6;border-color:#e3c473}'
     + '.mp-badge.mp-pips.max i{background:#c99a1e}'
-    + '.mp-badge.mp-pips b{font-size:9px;color:#c99a1e;line-height:1}';
+    + '.mp-badge.mp-pips b{font-size:9px;color:#c99a1e;line-height:1}'
+ + '.msp-tag.mp-pips{line-height:0!important;padding:3px 5px!important;top:2px!important;right:2px!important;display:inline-flex!important}';
   function style() {
     if (document.getElementById('mp-style')) return;
     var el = document.createElement('style');
