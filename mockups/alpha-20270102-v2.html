@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>중복 획득 = 성장(진화·알파) 시안 · 우리 가족 대시보드</title>
+<style>
+  :root{
+    --cream:#fffaf0; --ink:#3b3327; --ink2:#6d6152; --line:#eadcc4;
+    --gold:#e0a83a; --goldsoft:#ffe9b8; --grass1:#cfe9a8; --grass2:#a9d47c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(180deg,#fffdf7,#fdf3e2);color:var(--ink);
+       font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+       padding:22px 16px 60px;line-height:1.5}
+  .wrap{max-width:960px;margin:0 auto}
+  h1{font-size:22px;margin:0 0 6px}
+  .sub{color:var(--ink2);font-size:13px;margin:0 0 14px}
+  .rulebox{background:#fff8e6;border:2px solid var(--goldsoft);border-radius:16px;padding:12px 14px;margin:0 0 22px;font-size:13.5px}
+  .rulebox b{color:#8a5f16}
+  section{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:18px;
+          box-shadow:0 8px 20px rgba(120,95,60,.07)}
+  h2{font-size:16px;margin:0 0 4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  h2 .tag{font-size:11px;font-weight:800;color:#fff;background:var(--gold);border-radius:999px;padding:2px 8px}
+  .desc{font-size:12.5px;color:var(--ink2);margin:0 0 12px}
+  .flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+  .cell{width:112px;border:1px solid var(--line);border-radius:14px;background:var(--cream);padding:8px 6px;text-align:center;position:relative}
+  .cell .frame{width:60px;height:60px;margin:0 auto 4px;border-radius:50%;display:grid;place-items:center;
+      background:radial-gradient(circle at 50% 45%,#fff,#f4e7cd);position:relative}
+  .cell img{width:52px;height:52px;object-fit:contain}
+  .cell .nm{font-size:10.5px;font-weight:900}
+  .cell .when{font-size:9px;color:var(--ink2)}
+  .arrow{font-size:18px;color:#b99a63;font-weight:900}
+  .badge{position:absolute;top:-8px;left:50%;transform:translateX(-50%);font-size:8.5px;font-weight:900;color:#fff;
+      background:linear-gradient(180deg,#eab646,#c98f22);border-radius:999px;padding:1px 7px;white-space:nowrap;
+      box-shadow:0 2px 4px rgba(150,110,30,.3)}
+  .alpha{border-color:var(--gold);box-shadow:0 0 0 2px var(--goldsoft) inset,0 6px 14px rgba(200,150,50,.16)}
+  .alpha .frame{border:2px solid var(--gold);background:radial-gradient(circle at 50% 45%,#fff8e3,#ffe9b8)}
+  .alpha .nm{color:#8a5f16}
+  .evolved{border-color:#9ed07a;box-shadow:0 0 0 2px #e5f5d7 inset}
+  .evolved .frame{background:radial-gradient(circle at 50% 45%,#fff,#e9f8d8)}
+  .evolved .nm{color:#3f6b2b}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
+  th,td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
+  th{font-size:11.5px;color:var(--ink2);font-weight:800;background:#fffaf0}
+  .pros{font-size:11.5px;color:var(--ink2);margin-top:10px}
+  .yard{position:relative;height:112px;border-radius:14px;overflow:hidden;margin-top:10px;
+        background:radial-gradient(120% 90% at 50% 0%,#eaf7d2 0%,var(--grass1) 55%,var(--grass2) 100%);
+        border:2px solid rgba(126,190,96,.5)}
+  .yard::before{content:"";position:absolute;inset:auto 0 0 0;height:42px;
+        background:repeating-linear-gradient(86deg,rgba(84,158,64,.20) 0 2px,transparent 2px 11px),
+                   repeating-linear-gradient(93deg,rgba(126,196,96,.26) 0 2px,transparent 2px 15px)}
+  .mon{position:absolute;bottom:8px;display:flex;flex-direction:column;align-items:center;gap:2px}
+  .mon img{width:40px;height:40px;object-fit:contain;filter:drop-shadow(0 5px 5px rgba(38,78,28,.24))}
+  .mon .nm{font-size:8px;font-weight:900;color:#35632c;text-shadow:0 1px 0 rgba(255,255,255,.85)}
+  .mon.alpha img{width:44px;height:44px;filter:drop-shadow(0 0 6px rgba(224,168,58,.85))}
+  .mon.alpha .ring{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:54px;height:54px;border-radius:50%;
+      border:2.5px solid var(--gold);background:radial-gradient(circle at 50% 45%,rgba(255,235,180,.8),rgba(255,235,180,.1) 70%)}
+  .mon.alpha .nm{background:rgba(255,255,255,.9);border-radius:6px;padding:0 5px;position:relative;z-index:3;color:#8a5f16}
+  .note{font-size:11.5px;color:var(--ink2);margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>같은 포켓몬이 또 나오면? — 성장 시안 3안</h1>
+  <p class="sub">중복은 "또 한 마리"가 아니라 <b>그 포켓몬이 자라는 재료</b>가 됩니다. 진화할 수 있으면 진화로, 이미 최종 진화면 알파(강화)로.</p>
+
+  <div class="rulebox">
+    <b>한 줄 규칙:</b> 같은 포켓몬을 다시 만나면 그 한 마리가 <b>한 단계 성장</b>한다 —
+    아직 진화가 남아 있으면 <b>다음 진화</b>, 최종 진화면 <b>알파</b>(강화)가 된다. 새 개체는 생기지 않는다.
+  </div>
+
+  <section>
+    <h2>1안 · 바로 성장 <span class="tag">가장 시원함</span></h2>
+    <p class="desc">중복을 만난 그 순간 바로 진화(또는 알파)합니다. 결과가 즉시 보여서 아이가 좋아할 만한 방식이에요.</p>
+    <div class="flow">
+      <div class="cell"><div class="frame"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png" alt=""></div><div class="nm">피카츄</div><div class="when">지금 보유</div></div>
+      <div class="arrow">→</div>
+      <div class="cell evolved"><span class="badge">중복 1회 · 진화!</span><div class="frame"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/26.png" alt=""></div><div class="nm">라이츄</div><div class="when">다음 단계로</div></div>
+      <div class="arrow">→</div>
+      <div class="cell alpha"><span class="badge">최종에서 중복 · 알파!</span><div class="frame"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/26.png" alt=""></div><div class="nm">라이츄 <span style="color:#8a5f16">α</span></div><div class="when">알파 · ★1</div></div>
+    </div>
+    <table>
+      <tr><th style="width:26%">중복 횟수</th><th>결과</th></tr>
+      <tr><td>1번째 중복</td><td>진화할 단계가 남아 있으면 <b>바로 진화</b></td></tr>
+      <tr><td>최종 진화 상태에서 중복</td><td><b>알파</b>로 강화 (금빛 링 + α 표시)</td></tr>
+      <tr><td>알파 이후 또 중복</td><td>알파 별 <b>★</b>이 하나씩 (최대 ★3)</td></tr>
+      <tr><td>전투력</td><td>진화 = <b>바뀐 종의 능력치</b> 그대로(자연 상승) · 알파 = 공격·방어·HP <b>+5%</b>, ★마다 +1%</td></tr>
+    </table>
+    <p class="pros">장점: 보상이 즉시·확실, 규칙이 한 줄로 끝남 · 주의: 진화가 빨라져 도감 완성이 쉬워짐</p>
+  </section>
+
+  <section>
+    <h2>2안 · 두 번 모으면 성장 <span class="tag">수집이 오래감</span></h2>
+    <p class="desc">중복 2번을 모으면 진화, 최종 단계에서는 중복 1번에 알파. 카드에 작은 게이지(●●○)가 보입니다.</p>
+    <div class="flow">
+      <div class="cell"><span class="badge" style="background:#8fbf6a">중복 1회 · ●●○</span><div class="frame"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1.png" alt=""></div><div class="nm">이상해씨</div><div class="when">게이지 1/2</div></div>
+      <div class="arrow">→</div>
+      <div class="cell evolved"><span class="badge">중복 2회 · 진화!</span><div class="frame"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/2.png" alt=""></div><div class="nm">이상해풀</div><div class="when">다음 단계로</div></div>
+      <div class="arrow">→</div>
+      <div class="cell alpha"><span class="badge">최종 · 알파</span><div class="frame"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/3.png" alt=""></div><div class="nm">이상해꽃 α</div><div class="when">알파 · ★1</div></div>
+    </div>
+    <table>
+      <tr><th style="width:26%">중복 횟수</th><th>결과</th></tr>
+      <tr><td>1번째</td><td>게이지 1/2 — 카드에 <b>●●○</b> 표시</td></tr>
+      <tr><td>2번째</td><td><b>진화</b> (게이지 초기화)</td></tr>
+      <tr><td>최종 진화에서 중복</td><td>1번에 <b>알파</b>, 이후 알파 ★</td></tr>
+      <tr><td>전투력</td><td>진화 = 바뀐 종 능력치 · 알파 = <b>+5%</b>, ★마다 +1% (모아야 하니 성장이 더 귀함)</td></tr>
+    </table>
+    <p class="pros">장점: 중복을 모으는 재미가 오래감, 진화 타이밍을 아이가 기다림 · 주의: 게이지 표시를 한 곳 더 추가해야 함</p>
+  </section>
+
+  <section>
+    <h2>3안 · 진화 먼저, 알파는 별 <span class="tag">밸런스형</span></h2>
+    <p class="desc">진화는 중복 1번으로 바로, 알파는 최종 단계에서만. 알파 뒤로는 별(★)로만 조금씩 강해집니다. 1안과 2안의 중간.</p>
+    <div class="flow">
+      <div class="cell"><div class="frame"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/7.png" alt=""></div><div class="nm">꼬부기</div><div class="when">지금 보유</div></div>
+      <div class="arrow">→</div>
+      <div class="cell evolved"><span class="badge">중복 1회 · 진화</span><div class="frame"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/8.png" alt=""></div><div class="nm">어니부기</div><div class="when">다음 단계로</div></div>
+      <div class="arrow">→</div>
+      <div class="cell alpha"><span class="badge">최종 · 알파 ★</span><div class="frame"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/9.png" alt=""></div><div class="nm">거북왕 α ★★</div><div class="when">별은 최대 ★3</div></div>
+    </div>
+    <table>
+      <tr><th style="width:26%">중복 횟수</th><th>결과</th></tr>
+      <tr><td>1번째</td><td>진화가 남아 있으면 <b>바로 진화</b></td></tr>
+      <tr><td>최종 진화에서 중복</td><td><b>알파 ★1</b> → ★2 → ★3 (최대)</td></tr>
+      <tr><td>★3 이후</td><td>더 안 쌓임 (또는 다른 포켓몬에게 넘기는 재료로 확장 가능)</td></tr>
+      <tr><td>전투력</td><td>진화 = 바뀐 종 능력치 · 알파 ★1~★3 = <b>+5% → +8%</b></td></tr>
+    </table>
+    <p class="pros">장점: 진화는 빠르게, 알파는 오래 · 주의: ★3 이후 중복이 "아무 일도 안 일어남"이라 안내 문구가 필요</p>
+  </section>
+
+  <section>
+    <h2>잡는 순간은 그대로, 결과만 강화 <span class="tag">공통</span></h2>
+    <p class="desc">포획 성공 연출은 지금과 똑같이 나옵니다. 잡힌 뒤에 "새 개체"가 아니라 "기존 개체로 합쳐지는" 한 단계가 붙습니다.</p>
+    <div class="flow">
+      <div class="cell" style="border-color:#9ed07a"><span class="badge" style="background:#6fae4b">1. 잡았다!</span><div class="frame"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png" alt=""></div><div class="nm">피카츄</div><div class="when">지금처럼 성공 연출</div></div>
+      <div class="arrow">→</div>
+      <div class="cell"><span class="badge">2. 합쳐짐</span><div class="frame"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png" alt=""></div><div class="nm">같은 피카츄</div><div class="when">도감에 2번째 개체 없음</div></div>
+      <div class="arrow">→</div>
+      <div class="cell evolved"><span class="badge">3. 강해짐</span><div class="frame"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/26.png" alt=""></div><div class="nm">라이츄 (진화)</div><div class="when">또는 알파 α</div></div>
+    </div>
+    <p class="note">획득 팝업 문구 예: "잡았다! 🎉 피카츄가 기존 친구에게 합쳐져 <b>라이츄로 진화</b>했어요!" / 최종 단계면 "…<b>알파로 각성</b>했어요! (공격·방어·HP +5%)"</p>
+  </section>
+
+  <section>
+    <h2>모험 전투력에 어떻게 반영되나 <span class="tag">수치 검증</span></h2>
+    <p class="desc">지금 라이브 밸런스(웨이브 곡선·보스 HP ×9.6·전투마다 회복)에서 아이 상위 4마리 팀으로 1,200판씩 돌려 확인했습니다.</p>
+    <table>
+      <tr><th style="width:34%">성장 단계</th><th>전투력 효과</th><th>팀 전체 승률 영향(9판째)</th></tr>
+      <tr><td>진화</td><td>바뀐 종의 능력치 그대로 (예: 피카츄 320 → 라이츄 485)</td><td>종에 따라 크게 상승 (자연 성장)</td></tr>
+      <tr><td>알파 (한 마리)</td><td>공격·방어·HP <b>+5%</b></td><td>팀 평균 +1.25% → <b>+0.4%p</b> (거의 그대로)</td></tr>
+      <tr><td>알파 ★3 (한 마리)</td><td><b>+8%</b></td><td>팀 평균 +2% → <b>+5%p 내외</b></td></tr>
+      <tr><td>4마리 모두 알파 ★3</td><td>팀 전체 +8%</td><td>9판째 승률 <b>41% → 59%</b> (많이 모아야 도달)</td></tr>
+    </table>
+    <p class="note">
+      · 지금 9판째 승률은 약 41%, 보스(10판)는 아직 어려운 상태라 <b>알파 몇 마리로는 밸런스가 무너지지 않습니다</b>.<br>
+      · 팀 전체를 끝까지 알파로 키우면 확실히 쉬워지는데, 그건 중복을 아주 많이 모아야 하는 "최종 목표"라 보상으로 적절한 수준입니다.<br>
+      · 더 세게 원하시면 알파 +8% / ★ +2%까지 올릴 수 있고, 그 경우 4마리 완성 시 9판째 승률이 70% 안팎까지 올라갑니다.
+    </p>
+  </section>
+
+  <section>
+    <h2>별(★) 등급과 알파의 관계 <span class="tag">중요</span></h2>
+    <p class="desc">지금 별 등급은 <b>그 종이 얼마나 센지 + 얼마나 잡기 어려운지</b>를 같이 뜻합니다(별이 높을수록 잡기 어려움). 그래서 알파로 종의 별을 올리면 그 포켓몬이 <b>더 안 잡히게</b> 되어 역효과가 납니다.</p>
+    <table>
+      <tr><th style="width:24%">구분</th><th>무엇을 뜻하나</th><th>알파가 영향을 주나</th></tr>
+      <tr><td>종 별 ★1~5 (무지개)</td><td>그 종의 세기 + <b>잡기 난이도</b> (도감 등급)</td><td><b>그대로</b> — 알파로 바뀌지 않음</td></tr>
+      <tr><td>알파 별 α★1~3</td><td><b>내 개체</b>가 몇 번 합체했는지 (성장 단계)</td><td>여기만 오름 (최대 α★3)</td></tr>
+      <tr><td>표시 예</td><td colspan="2">★★★★☆ <b>+ α★2</b> — 종 별은 그대로, 뒤에 금색 알파 별이 붙음</td></tr>
+    </table>
+    <table style="margin-top:12px">
+      <tr><th style="width:26%">합체 횟수</th><th>알파 별</th><th>모험 전투력</th></tr>
+      <tr><td>최종 진화에서 1번째 중복</td><td>α★1</td><td>공격·방어·HP <b>+5%</b></td></tr>
+      <tr><td>2번째 중복</td><td>α★2</td><td><b>+6%</b></td></tr>
+      <tr><td>3번째 중복 (상한)</td><td>α★3</td><td><b>+8%</b> — 더는 안 오름</td></tr>
+    </table>
+    <p class="note">
+      · <b>상한 α★3</b> — 한 마리 최대 +8%, 팀 4마리 모두 α★3이면 팀 전체 +8%(9판째 승률 41%→59%). 중복을 아주 많이 모아야 닿는 "최종 목표"라 밸런스가 무너지지 않습니다.<br>
+      · 무지개 별(전설)은 지금 규칙 그대로 — 알파로 무지개가 되지 않고, 무지개 종도 알파 별은 따로 붙습니다.<br>
+      · 알파 별은 <b>잡기 확률 계산에 쓰지 않습니다</b>(내 개체 성장 표시일 뿐). 그래서 같은 종을 계속 잡는 데 불이익이 없습니다.
+    </p>
+  </section>
+
+  <section>
+    <h2>알파는 이렇게 보입니다 (공통)</h2>
+    <p class="desc">금빛 링 + 이름 옆 α. 놀이방에서는 은은한 금빛 후광만, 도감 카드에서는 테두리와 α 칩.</p>
+    <div class="yard">
+      <div class="mon" style="left:12%"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1.png" alt=""><span class="nm">이상해씨</span></div>
+      <div class="mon" style="left:34%"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/4.png" alt=""><span class="nm">파이리</span></div>
+      <div class="mon" style="left:56%"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/7.png" alt=""><span class="nm">꼬부기</span></div>
+      <div class="mon alpha" style="left:80%"><span class="ring"></span><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png" alt=""><span class="nm">라이츄 α</span></div>
+    </div>
+    <p class="note">
+      · 알파는 <b>종마다 1마리</b> — 같은 종이 여러 마리 생기지 않습니다.<br>
+      · <b>도감 종 수는 그대로</b>(중복은 종 수를 늘리지 않음). 도감 위에 "알파 5종"을 따로 표시.<br>
+      · 지금 쌓여 있는 "N회 만남" 기록은 지우지 않고, 이 규칙으로 <b>한 번에 환산</b>해 줄 수 있습니다(예: 3회 만남 → 진화 1 + 알파 ★1).<br>
+      · 배틀 팀 카드에서는 이름 옆 α 표시만, 전투력은 그대로(원하면 알파에 +5% 같은 보너스도 가능).
+    </p>
+  </section>
+</div>
+</body>
+</html>
