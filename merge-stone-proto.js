@@ -36,9 +36,9 @@
       var n2 = Math.min(level, 3);
       var p2 = { 1: ['#e2f2e6', '#7cba8c', '#2f7d3a'], 2: ['#e3edfa', '#7ba5d6', '#2d5f9e'], 3: ['#fbf0d4', '#d9b45a', '#9a7312'] }[n2];
       return '<span class="' + cls + ' mp-shield s' + n2 + '">'
-        + '<svg viewBox="0 0 24 26" width="22" height="24" aria-hidden="true">'
+        + '<svg viewBox="0 0 24 26" width="24" height="26" aria-hidden="true">'
         + '<path d="M12 1.6 22 5v9.4c0 5.6-4.2 8.9-10 11-5.8-2.1-10-5.4-10-11V5z" fill="' + p2[0] + '" stroke="' + p2[1] + '" stroke-width="1.8" stroke-linejoin="round"/>'
-        + '<text x="12" y="16.6" text-anchor="middle" font-size="10.5" font-weight="800" fill="' + p2[2] + '">+' + n2 + '</text>'
+        + '<text x="12" y="16.6" text-anchor="middle" font-size="11.2" font-weight="900" fill="' + p2[2] + '">+' + n2 + '</text>'
         + '</svg></span>';
     }
     if (MODE === 'pips') {
@@ -52,7 +52,7 @@
   function labelOf(level) { var p = pctOf(level); if (!level) return ''; return '+' + p + '%' + (level >= 3 ? ' ★' : ''); }
   function shieldSvg(n, cls) {
     var pal = { 1: ['#e2f2e6', '#7cba8c', '#2f7d3a'], 2: ['#e3edfa', '#7ba5d6', '#2d5f9e'], 3: ['#fbf0d4', '#d9b45a', '#9a7312'] }[n] || ['#e2f2e6', '#7cba8c', '#2f7d3a'];
-    return '<span class="' + (cls || 'msp-shield-mini') + '"><svg viewBox="0 0 24 26" width="16" height="18" aria-hidden="true">'
+    return '<span class="' + (cls || 'msp-shield-mini') + '"><svg viewBox="0 0 24 26" width="17" height="19" aria-hidden="true">'
       + '<path d="M12 1.6 22 5v9.4c0 5.6-4.2 8.9-10 11-5.8-2.1-10-5.4-10-11V5z" fill="' + pal[0] + '" stroke="' + pal[1] + '" stroke-width="2" stroke-linejoin="round"/>'
       + '<text x="12" y="16.6" text-anchor="middle" font-size="11" font-weight="800" fill="' + pal[2] + '">+' + n + '</text>'
       + '</svg></span>';
@@ -89,14 +89,16 @@
     + '.msp-result .em{font-size:34px}'
     + '.msp-result h3{margin:6px 0 4px;font-size:16px}'
     + '.msp-tag.mp-pips{display:inline-flex;gap:2px;align-items:center;line-height:0;padding:3px 5px;top:2px;right:2px;background:#eaf4ee;border:1px solid #b9dcc6}'
-    + '.msp-tag.mp-shield{background:none;border:0;padding:0;width:22px;height:24px;line-height:0;top:3px;right:3px;display:block}'
-    + '.msp-tag.mp-shield svg{display:block;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.18))}'
+    + '.msp-tag.mp-shield{background:none;border:0;padding:0;width:24px;height:26px;line-height:0;top:4px;right:4px;display:block}'
+    + '.msp-tag.mp-shield svg{display:block;filter:drop-shadow(0 0 1px rgba(255,255,255,.95)) drop-shadow(0 1px 2px rgba(0,0,0,.22))}'
     + '.msp-sample{display:inline-flex;gap:2px;vertical-align:middle;margin-left:4px}'
     + '.msp-shield-mini svg{display:block}'
+    + '.msp-shield-inline{display:inline-flex;line-height:0}'
+    + '.msp-shield-inline svg{display:block}'
     + '.msp-tag.mp-pips i{width:5px;height:5px;border-radius:50%;background:#5fa87c;display:block}'
     + '.msp-tag.mp-pips.max{background:#fbf1d6;border-color:#e3c473}'
     + '.msp-tag.mp-pips.max i{background:#c99a1e}'
-    + '.msp-pill{display:inline-block;background:#eaf4d9;color:#2f6b2a;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:800;margin-top:6px}';
+    + '.msp-pill{display:inline-flex;align-items:center;gap:5px;background:#eaf4d9;color:#2f6b2a;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:800;margin-top:6px}';
 
   function style() {
     if (document.getElementById('msp-style')) return;
@@ -159,7 +161,7 @@
       card.appendChild(el('<div class="msp-h"><b>결과</b><button class="msp-x" type="button">✕</button></div>'));
       var res = el('<div class="msp-result"><div class="em">' + (maxed ? '⭐' : '✨') + '</div><h3>' + title + '</h3>'
         + '<img src="' + sprite(payload.id) + '" alt="" style="width:96px;height:96px;object-fit:contain">'
-        + '<div class="msp-pill">' + body + '</div></div>');
+        + '<div class="msp-pill">' + (MODE === 'shield' ? shieldSvg(Math.min(total,3), 'msp-shield-inline') + '<span>' + body + '</span>' : body) + '</div></div>');
       card.appendChild(res);
       var again = el('<div style="text-align:center;margin-top:10px"><button class="msp-btn ghost" type="button">보관함으로</button></div>');
       again.querySelector('button').addEventListener('click', function () { render('shop'); });
