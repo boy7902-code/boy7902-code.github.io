@@ -4,8 +4,10 @@
 (function () {
   var CORE = window.MergeCore;
   if (!CORE) return;
-  var on = /[?&]proto=merge\b/.test(location.search) || localStorage.getItem('family-dashboard:mergeProto') === '1';
-  if (!on) return;
+  var PROTO = /[?&]proto=merge\b/.test(location.search) || localStorage.getItem('family-dashboard:mergeProto') === '1';
+  // 2027-01-02 사용자 승인: 평소 화면에서도 강화 표시(방패 배지)를 보여준다.
+  // 합체 로직·합체의 돌 상점은 계속 프로토 화면(?proto=merge)에서만 동작한다.
+  if (/[?&]badges=off\b/.test(location.search)) return;
 
   var DEMO = /[?&]demo=1\b/.test(location.search) ? { '25': 4, '26': 3, '1': 2, '4': 4, '7': 3, '133': 2, '92': 4, '459': 3 } : null;
 
@@ -118,6 +120,7 @@
     s.setAttribute('data-msp', '1');
     document.head.appendChild(s);
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { start(); loadStone(); });
-  else { start(); loadStone(); }
+  function boot() { start(); if (PROTO) loadStone(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else { boot(); }
 })();
