@@ -87,7 +87,7 @@
   function loadStone() {
     if (document.querySelector('script[data-msp]')) return;
     var s = document.createElement('script');
-    s.src = '/merge-stone-proto.js?v=20270102-2';
+    s.src = '/merge-stone-proto.js?v=20270102-3';
     s.setAttribute('data-msp', '1');
     document.head.appendChild(s);
   }
