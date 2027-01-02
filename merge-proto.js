@@ -20,9 +20,9 @@
       var n = Math.min(level, 3);
       var pal = { 1: ['#e2f2e6', '#7cba8c', '#2f7d3a'], 2: ['#e3edfa', '#7ba5d6', '#2d5f9e'], 3: ['#fbf0d4', '#d9b45a', '#9a7312'] }[n];
       return '<span class="mp-badge mp-shield s' + n + '" title="' + n + '단계">'
-        + '<svg viewBox="0 0 24 26" width="22" height="24" aria-hidden="true">'
+        + '<svg viewBox="0 0 24 26" width="24" height="26" aria-hidden="true">'
         + '<path d="M12 1.6 22 5v9.4c0 5.6-4.2 8.9-10 11-5.8-2.1-10-5.4-10-11V5z" fill="' + pal[0] + '" stroke="' + pal[1] + '" stroke-width="1.8" stroke-linejoin="round"/>'
-        + '<text x="12" y="16.6" text-anchor="middle" font-size="10.5" font-weight="800" fill="' + pal[2] + '">+' + n + '</text>'
+        + '<text x="12" y="16.6" text-anchor="middle" font-size="11.2" font-weight="900" fill="' + pal[2] + '">+' + n + '</text>'
         + '</svg></span>';
     }
     if (MODE === 'pips') {
@@ -55,8 +55,8 @@
     + '.mp-badge.mp-pips.max i{background:#c99a1e}'
     + '.mp-badge.mp-pips b{font-size:9px;color:#c99a1e;line-height:1}'
  + '.msp-tag.mp-pips{line-height:0!important;padding:3px 5px!important;top:2px!important;right:2px!important;display:inline-flex!important}'
- + '.mp-badge.mp-shield{background:none;border:0;padding:0;width:22px;height:24px;line-height:0;box-shadow:none;display:block}'
- + '.mp-badge.mp-shield svg{display:block;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.18))}';
+ + '.mp-badge.mp-shield{background:none;border:0;padding:0;width:24px;height:26px;line-height:0;box-shadow:none;display:block}'
+ + '.mp-badge.mp-shield svg{display:block;filter:drop-shadow(0 0 1px rgba(255,255,255,.95)) drop-shadow(0 1px 2px rgba(0,0,0,.22))}';
   function style() {
     if (MODE === 'shield' && !document.getElementById('mp-shield-hide')) {
       var hs = document.createElement('style');
