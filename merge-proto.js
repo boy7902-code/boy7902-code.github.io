@@ -77,7 +77,6 @@
   }
   function start() {
     style();
-    legend();
     decorate(document);
     var t = null;
     new MutationObserver(function () {
