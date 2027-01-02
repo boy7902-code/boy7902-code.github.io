@@ -1102,6 +1102,13 @@ if (key === "boost") return (me.boost || 0) >= 3 ? "공격이 이미 최대예�
 if (key === "ball") return state.foe && state.foe.legend ? "전설은 부모님 허락 볼로만 잡을 수 있어요" : (shopTotal("ball") > 0 || pendingShop("ball")) ? "" : "몬스터볼이 없어요";
 return "";
 }
+// 표시용: 확률을 4단계 말로 바꾼다 (계산은 그대로, 문구만)
+function catchWord(p) {
+if (p >= 30) return "아주 잘 잡힐 것 같아!";
+if (p >= 20) return "잘 잡힐 것 같아";
+if (p >= 12) return "조금 어려울 것 같아";
+return "잡기 힘들 것 같아";
+}
 // 잡기 기본 확률: 20% × (1 − HP/최대HP) (풀HP는 0). 타이밍 보너스는 일반 최대 +22%p, 보스는 +18%p로 조금 낮다
 function catchBase(f) {
 var b = 0.2 * (1 - f.hp / f.max);
@@ -1120,7 +1127,7 @@ function updateCatchHint() {
 var f = state.foe;
 var show = !!(f && !f.legend && !state.over && f.hp > 0 && (shopTotal("ball") > 0 || pendingShop("ball")));
 $("catch-hint").hidden = !show;
-if (show) $("catch-hint").textContent = "잡을 확률 약 " + Math.round(catchChance(f, 0) * 20) * 5 + "%";
+if (show) $("catch-hint").textContent = catchWord(Math.round(catchChance(f, 0) * 20) * 5);
 }
 // 명령창: 메뉴(싸운다/교체/가방/도망) 또는 하위 목록(기술, 가방)
 function renderCmd() {
@@ -3611,7 +3618,7 @@ title: "몬스터볼을 꽉 잡아!",
 color: "#e83b3b",
 btn: "잡기!",
 secs: 3,
-live: function (f) { return "잡을 확률 약 " + Math.round(catchAt(f) * 100) + "%"; }
+live: function (f) { return catchWord(Math.round(catchAt(f) * 100)); }
 });
 if(boughtBall && !(await debitShop('ball',0))){setBusy(false);return;}
 var caught = Math.random() < catchAt(cf);
