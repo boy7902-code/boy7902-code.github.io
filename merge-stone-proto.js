@@ -23,6 +23,17 @@
         .map(function (id) { return { id: id, merges: CORE.mergeLevel(times[String(id)]) }; });
     } catch (e) { return []; }
   }
+  var MODE = (function () { var m = /[?&]badge=(step|pips)\b/.exec(location.search); return m ? m[1] : 'step'; })();
+  function markHTML(level, cls) {
+    if (!level) return '';
+    var maxed = level >= CORE.MAX_MERGE;
+    if (MODE === 'pips') {
+      var dots = ''; for (var i = 0; i < Math.min(level, 3); i++) dots += '<i></i>';
+      return '<span class="' + cls + ' mp-pips' + (maxed ? ' max' : '') + '">' + dots + (maxed ? '<b>★</b>' : '') + '</span>';
+    }
+    return '<span class="' + cls + (maxed ? ' max' : '') + '">' + (maxed ? '3단계 ★' : level + '단계') + '</span>';
+  }
+  function stepText(level) { return level >= 3 ? '3단계 ★' : level + '단계'; }
   function pctOf(level) { return Math.min(20, level * 5 + (level >= 3 ? 5 : 0)); }
   function labelOf(level) { var p = pctOf(level); if (!level) return ''; return '+' + p + '%' + (level >= 3 ? ' ★' : ''); }
   function sprite(id) { return 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/' + id + '.png'; }
@@ -52,6 +63,10 @@
     + '.msp-result{text-align:center;padding:8px 4px 2px}'
     + '.msp-result .em{font-size:34px}'
     + '.msp-result h3{margin:6px 0 4px;font-size:16px}'
+    + '.msp-tag.mp-pips{display:inline-flex;gap:2px;align-items:center;background:#eaf4ee;border:1px solid #b9dcc6}'
+    + '.msp-tag.mp-pips i{width:5px;height:5px;border-radius:50%;background:#5fa87c;display:block}'
+    + '.msp-tag.mp-pips.max{background:#fbf1d6;border-color:#e3c473}'
+    + '.msp-tag.mp-pips.max i{background:#c99a1e}'
     + '.msp-pill{display:inline-block;background:#eaf4d9;color:#2f6b2a;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:800;margin-top:6px}';
 
   function style() {
@@ -70,9 +85,9 @@
     bg.addEventListener('click', function (e) { if (e.target === bg) close(); });
 
     if (step === 'shop') {
-      card.appendChild(el('<div class="msp-h"><b>모험 상점 · 보관함 (프로토타입)</b><button class="msp-x" type="button">✕</button></div>'));
-      card.appendChild(el('<div class="msp-note">가진 카드 ' + w.cards + '장 · 보관한 합체의 돌 ' + w.stones + '개</div>'));
-      var row = el('<div class="msp-row"><img src="' + sprite(133) + '" alt=""><div class="g"><b>합체의 돌</b><span>선택한 포켓몬 합체 +1 (공격·HP +5%) · ' + PRICE + '장</span></div><button class="msp-btn" type="button">구매</button></div>');
+      card.appendChild(el('<div class="msp-h"><b>모험 상점</b><button class="msp-x" type="button">✕</button></div>'));
+      card.appendChild(el('<div class="msp-note">카드 ' + w.cards + '장 · 돌 ' + w.stones + '개</div>'));
+      var row = el('<div class="msp-row"><img src="' + sprite(133) + '" alt=""><div class="g"><b>합체의 돌</b><span>한 단계 강해져요 · ' + PRICE + '장</span></div><button class="msp-btn" type="button">구매</button></div>');
       row.querySelector('button').disabled = w.cards < PRICE;
       row.querySelector('button').addEventListener('click', function () {
         if (w.cards < PRICE) return;
@@ -83,17 +98,16 @@
       inv.querySelector('button').disabled = w.stones < 1;
       inv.querySelector('button').addEventListener('click', function () { render('pick'); });
       card.appendChild(inv);
-      card.appendChild(el('<div class="msp-note">보관함에서 돌을 누르면 내 포켓몬 선택 화면이 열립니다. (가격 ' + PRICE + '장 · 숫자만 바꾸면 됨)</div>'));
     }
 
     if (step === 'pick') {
       card.appendChild(el('<div class="msp-h"><b>합체할 포켓몬 선택</b><button class="msp-x" type="button">✕</button></div>'));
-      card.appendChild(el('<div class="msp-note">보관한 돌 ' + w.stones + '개 · 강화할 친구를 고르세요. 3회(만렙)인 친구는 고를 수 없어요.</div>'));
+      card.appendChild(el('<div class="msp-note">강화할 친구를 골라요</div>'));
       var grid = el('<div class="msp-grid"></div>');
       owned().forEach(function (m) {
         var lv = m.merges + (w.used[String(m.id)] || 0);
         var maxed = lv >= CORE.MAX_MERGE;
-        var cell = el('<button class="msp-cell" type="button"' + (maxed ? ' disabled' : '') + '><img src="' + sprite(m.id) + '" alt=""><b>No.' + m.id + '</b>' + (lv ? '<span class="msp-tag' + (maxed ? ' max' : '') + '">' + labelOf(lv) + '</span>' : '') + '</button>');
+        var cell = el('<button class="msp-cell" type="button"' + (maxed ? ' disabled' : '') + '><img src="' + sprite(m.id) + '" alt=""><b>No.' + m.id + '</b>' + (lv ? markHTML(lv, 'msp-tag') : '') + '</button>');
         if (!maxed) cell.addEventListener('click', function () {
           var ww = load();
           if (ww.stones < 1) return;
@@ -112,7 +126,7 @@
       var total = payload.total, maxed = total >= CORE.MAX_MERGE;
       var pct = pctOf(total);
       var title = maxed ? '만렙! 별이 올랐어요 ★' : '합체!';
-      var body = '공격·HP +' + pct + '% · 합체 ' + Math.min(total,3) + '/3' + (maxed ? ' · 최대치' : '');
+      var body = maxed ? '3단계 · 더는 강해질 수 없어요' : stepText(total) + ' · 한 단계 강해졌어요 (' + Math.min(total, 3) + '/3)';
       card.appendChild(el('<div class="msp-h"><b>결과</b><button class="msp-x" type="button">✕</button></div>'));
       var res = el('<div class="msp-result"><div class="em">' + (maxed ? '⭐' : '✨') + '</div><h3>' + title + '</h3>'
         + '<img src="' + sprite(payload.id) + '" alt="" style="width:96px;height:96px;object-fit:contain">'
