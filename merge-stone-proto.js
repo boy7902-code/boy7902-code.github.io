@@ -14,7 +14,12 @@
     return { cards: 40, stones: 0, used: {} };
   }
   function save(w) { try { localStorage.setItem(WKEY, JSON.stringify(w)); } catch (e) {} }
+  var DEMO = /[?&]demo=1\b/.test(location.search) ? { '25': 4, '26': 3, '1': 2, '4': 4, '7': 3, '133': 2, '92': 4, '459': 3 } : null;
   function owned() {
+    if (DEMO) {
+      return Object.keys(DEMO).map(Number).sort(function (a, b) { return a - b; })
+        .map(function (id) { return { id: id, merges: CORE.mergeLevel(DEMO[String(id)]) }; });
+    }
     try {
       var s = JSON.parse(localStorage.getItem('family-dashboard:v1') || '{}');
       var p = (s && s.pokemon) || {};
@@ -23,10 +28,19 @@
         .map(function (id) { return { id: id, merges: CORE.mergeLevel(times[String(id)]) }; });
     } catch (e) { return []; }
   }
-  var MODE = (function () { var m = /[?&]badge=(step|pips)\b/.exec(location.search); return m ? m[1] : 'step'; })();
+  var MODE = (function () { var m = /[?&]badge=(step|pips|shield)\b/.exec(location.search); return m ? m[1] : 'step'; })();
   function markHTML(level, cls) {
     if (!level) return '';
     var maxed = level >= CORE.MAX_MERGE;
+    if (MODE === 'shield') {
+      var n2 = Math.min(level, 3);
+      var p2 = { 1: ['#e2f2e6', '#7cba8c', '#2f7d3a'], 2: ['#e3edfa', '#7ba5d6', '#2d5f9e'], 3: ['#fbf0d4', '#d9b45a', '#9a7312'] }[n2];
+      return '<span class="' + cls + ' mp-shield s' + n2 + '">'
+        + '<svg viewBox="0 0 24 26" width="22" height="24" aria-hidden="true">'
+        + '<path d="M12 1.6 22 5v9.4c0 5.6-4.2 8.9-10 11-5.8-2.1-10-5.4-10-11V5z" fill="' + p2[0] + '" stroke="' + p2[1] + '" stroke-width="1.8" stroke-linejoin="round"/>'
+        + '<text x="12" y="16.6" text-anchor="middle" font-size="10.5" font-weight="800" fill="' + p2[2] + '">+' + n2 + '</text>'
+        + '</svg></span>';
+    }
     if (MODE === 'pips') {
       var dots = ''; for (var i = 0; i < Math.min(level, 3); i++) dots += '<i></i>';
       return '<span class="' + cls + ' mp-pips' + (maxed ? ' max' : '') + '">' + dots + (maxed ? '<b>★</b>' : '') + '</span>';
@@ -36,6 +50,17 @@
   function stepText(level) { return level >= 3 ? '3단계 ★' : level + '단계'; }
   function pctOf(level) { return Math.min(20, level * 5 + (level >= 3 ? 5 : 0)); }
   function labelOf(level) { var p = pctOf(level); if (!level) return ''; return '+' + p + '%' + (level >= 3 ? ' ★' : ''); }
+  function shieldSvg(n, cls) {
+    var pal = { 1: ['#e2f2e6', '#7cba8c', '#2f7d3a'], 2: ['#e3edfa', '#7ba5d6', '#2d5f9e'], 3: ['#fbf0d4', '#d9b45a', '#9a7312'] }[n] || ['#e2f2e6', '#7cba8c', '#2f7d3a'];
+    return '<span class="' + (cls || 'msp-shield-mini') + '"><svg viewBox="0 0 24 26" width="16" height="18" aria-hidden="true">'
+      + '<path d="M12 1.6 22 5v9.4c0 5.6-4.2 8.9-10 11-5.8-2.1-10-5.4-10-11V5z" fill="' + pal[0] + '" stroke="' + pal[1] + '" stroke-width="2" stroke-linejoin="round"/>'
+      + '<text x="12" y="16.6" text-anchor="middle" font-size="11" font-weight="800" fill="' + pal[2] + '">+' + n + '</text>'
+      + '</svg></span>';
+  }
+  function shieldSample() {
+    if (MODE !== 'shield') return '';
+    return '<span class="msp-sample">' + shieldSvg(1) + shieldSvg(2) + shieldSvg(3) + '</span>';
+  }
   function sprite(id) { return 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/' + id + '.png'; }
 
   var CSS = ''
@@ -64,6 +89,10 @@
     + '.msp-result .em{font-size:34px}'
     + '.msp-result h3{margin:6px 0 4px;font-size:16px}'
     + '.msp-tag.mp-pips{display:inline-flex;gap:2px;align-items:center;line-height:0;padding:3px 5px;top:2px;right:2px;background:#eaf4ee;border:1px solid #b9dcc6}'
+    + '.msp-tag.mp-shield{background:none;border:0;padding:0;width:22px;height:24px;line-height:0;top:3px;right:3px;display:block}'
+    + '.msp-tag.mp-shield svg{display:block;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.18))}'
+    + '.msp-sample{display:inline-flex;gap:2px;vertical-align:middle;margin-left:4px}'
+    + '.msp-shield-mini svg{display:block}'
     + '.msp-tag.mp-pips i{width:5px;height:5px;border-radius:50%;background:#5fa87c;display:block}'
     + '.msp-tag.mp-pips.max{background:#fbf1d6;border-color:#e3c473}'
     + '.msp-tag.mp-pips.max i{background:#c99a1e}'
@@ -87,7 +116,7 @@
     if (step === 'shop') {
       card.appendChild(el('<div class="msp-h"><b>모험 상점</b><button class="msp-x" type="button">✕</button></div>'));
       card.appendChild(el('<div class="msp-note">카드 ' + w.cards + '장 · 돌 ' + w.stones + '개</div>'));
-      var row = el('<div class="msp-row"><img src="' + sprite(133) + '" alt=""><div class="g"><b>합체의 돌</b><span>한 단계 강해져요 · ' + PRICE + '장</span></div><button class="msp-btn" type="button">구매</button></div>');
+      var row = el('<div class="msp-row"><img src="' + sprite(133) + '" alt=""><div class="g"><b>합체의 돌 ' + shieldSample() + '</b><span>한 단계 강해져요 · ' + PRICE + '장</span></div><button class="msp-btn" type="button">구매</button></div>');
       row.querySelector('button').disabled = w.cards < PRICE;
       row.querySelector('button').addEventListener('click', function () {
         if (w.cards < PRICE) return;
