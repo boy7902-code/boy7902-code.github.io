@@ -23,6 +23,8 @@
         .map(function (id) { return { id: id, merges: CORE.mergeLevel(times[String(id)]) }; });
     } catch (e) { return []; }
   }
+  function pctOf(level) { return Math.min(20, level * 5 + (level >= 3 ? 5 : 0)); }
+  function labelOf(level) { var p = pctOf(level); if (!level) return ''; return '+' + p + '%' + (level >= 3 ? ' ★' : ''); }
   function sprite(id) { return 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/' + id + '.png'; }
 
   var CSS = ''
@@ -91,7 +93,7 @@
       owned().forEach(function (m) {
         var lv = m.merges + (w.used[String(m.id)] || 0);
         var maxed = lv >= CORE.MAX_MERGE;
-        var cell = el('<button class="msp-cell" type="button"' + (maxed ? ' disabled' : '') + '><img src="' + sprite(m.id) + '" alt=""><b>No.' + m.id + '</b>' + (lv ? '<span class="msp-tag' + (maxed ? ' max' : '') + '">' + CORE.label(lv + 1, 4) + '</span>' : '') + '</button>');
+        var cell = el('<button class="msp-cell" type="button"' + (maxed ? ' disabled' : '') + '><img src="' + sprite(m.id) + '" alt=""><b>No.' + m.id + '</b>' + (lv ? '<span class="msp-tag' + (maxed ? ' max' : '') + '">' + labelOf(lv) + '</span>' : '') + '</button>');
         if (!maxed) cell.addEventListener('click', function () {
           var ww = load();
           if (ww.stones < 1) return;
@@ -108,9 +110,9 @@
 
     if (step === 'result') {
       var total = payload.total, maxed = total >= CORE.MAX_MERGE;
-      var pct = Math.round(CORE.totalBonus(total, 4) * 100);
-      var title = maxed ? (pct >= 20 ? '만렙! 별이 올랐어요 ★' : '합체! 만렙 도달') : '합체!';
-      var body = maxed ? '공격·HP +' + pct + '% (별/알파 보너스 포함) · 최대치' : '공격·HP +' + pct + '% · 합체 ' + total + '/3';
+      var pct = pctOf(total);
+      var title = maxed ? '만렙! 별이 올랐어요 ★' : '합체!';
+      var body = '공격·HP +' + pct + '% · 합체 ' + Math.min(total,3) + '/3' + (maxed ? ' · 최대치' : '');
       card.appendChild(el('<div class="msp-h"><b>결과</b><button class="msp-x" type="button">✕</button></div>'));
       var res = el('<div class="msp-result"><div class="em">' + (maxed ? '⭐' : '✨') + '</div><h3>' + title + '</h3>'
         + '<img src="' + sprite(payload.id) + '" alt="" style="width:96px;height:96px;object-fit:contain">'
