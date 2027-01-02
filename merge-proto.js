@@ -11,7 +11,7 @@
 
   var MODE = (function () {
     var m = /[?&]badge=(step|pips|shield)\b/.exec(location.search);
-    return m ? m[1] : 'step';
+    return m ? m[1] : 'shield';
   })();
   function badgeMarkup(level) {
     if (!level) return '';
