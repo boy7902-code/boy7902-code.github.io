@@ -104,10 +104,12 @@
     style();
     decorate(document);
     var t = null;
-    new MutationObserver(function () {
+    function queue() {
       clearTimeout(t);
       t = setTimeout(function () { decorate(document); }, 120);
-    }).observe(document.body, { childList: true, subtree: true });
+    }
+    try { new MutationObserver(queue).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
+    setInterval(function () { decorate(document); }, 1500);
   }
   function loadStone() {
     if (document.querySelector('script[data-msp]')) return;
