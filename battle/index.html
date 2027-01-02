@@ -3799,6 +3799,18 @@ $("btn-next").disabled = false;
 $("btn-again").classList.add("x-hidden");
 $("btn-reteam").classList.toggle("x-hidden", !runOver);
 $("btn-reteam").textContent = "🗺️ 지도로";
+// 모험 결과 기록(서버): 판이 끝난 경우에만 남긴다. 기록 실패가 게임 진행을 막지 않는다.
+if (runOver) {
+try {
+window.dispatchEvent(new CustomEvent("family-adventure-run", { detail: {
+date: kstToday(), at: new Date().toTimeString().slice(0, 5),
+wave: state.wave, bossReached: !!(state.foe && state.foe.boss), bossWon: !!clear,
+gaveUp: win === "run", legend: !!state.legend, best: Math.max(state.best || 0, state.wave),
+team: (state.team || []).map(function (m) { return m.id; }),
+field: (state.field && state.field.id) || "", isle: (state.field && state.field.isle) || 0
+} }));
+} catch (e) {}
+}
 if (isWin) state.team.forEach(function (m) { m.hp = m.max; });
 if (isWin && !runOver) saveRun(state.wave + 1); else clearRun();
 fill.style.width = "0";
@@ -4487,6 +4499,7 @@ renderCollection();
     <dialog id="adventure-shop" aria-labelledby="shop-title"><div class="shop-frame"><header><h2 id="shop-title">모험 상점</h2><button id="shop-close" type="button">닫기</button></header><p id="shop-notice" role="status"></p><div id="shop-content"></div></div></dialog>
     <script src="../firebase-config.js?v=1"></script>
     <script type="module" src="adventure-badge-sync.mjs?v=20261213-1" onerror="document.documentElement.dataset.adventureBadgeSync='unavailable'"></script>
+    <script type="module" src="adventure-run-log.mjs?v=20270102-1" onerror="document.documentElement.dataset.adventureRunLog='unavailable'"></script>
     <script type="module" src="adventure-shop-boot.mjs"></script>
   </body>
   </html>
