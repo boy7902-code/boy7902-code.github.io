@@ -7,7 +7,9 @@
   var on = /[?&]proto=merge\b/.test(location.search) || localStorage.getItem('family-dashboard:mergeProto') === '1';
   if (!on) return;
 
+  var DEMO = /[?&]demo=1\b/.test(location.search) ? { '25': 4, '26': 3, '1': 2, '4': 4, '7': 3, '133': 2, '92': 4, '459': 3 } : null;
   function times() {
+    if (DEMO) return DEMO;
     try {
       var s = JSON.parse(localStorage.getItem('family-dashboard:v1') || '{}');
       var p = (s && s.pokemon) || {};
@@ -34,15 +36,15 @@
   }
   function decorate(root) {
     var scope = root || document;
-    var cards = scope.querySelectorAll('[data-id]');
+    var cards = scope.querySelectorAll('[data-id],[data-dexid]');
     for (var i = 0; i < cards.length; i++) {
       var el = cards[i];
-      var id = el.getAttribute('data-id');
+      var id = el.getAttribute('data-dexid') || el.getAttribute('data-id');
       if (!id || el.querySelector('.mp-badge')) continue;
       var txt = badgeText(id);
       if (!txt) continue;
       var host = el.querySelector('.dex-img-frame') || el;
-      if (getComputedStyle(host).position === 'static') host.classList.add('mp-badge-wrap');
+      if (getComputedStyle(host).position === 'static') { host.classList.add('mp-badge-wrap'); host.style.position = 'relative'; }
       var b = document.createElement('span');
       b.className = 'mp-badge' + (txt.indexOf('★') >= 0 ? ' max' : '');
       b.textContent = txt;
@@ -53,7 +55,7 @@
     if (document.querySelector('.mp-legend')) return;
     var d = document.createElement('div');
     d.className = 'mp-legend';
-    d.textContent = '합체 프로토타입 · 같은 종 재포획 = 강화 +5% (최대 3회) · 만렙이면 별/알파 +5% · 개체 최대 +20%';
+    d.textContent = '합체 프로토타입' + (DEMO ? ' (예시 데이터)' : '') + ' · 같은 종 재포획 = 강화 +5% (최대 3회) · 만렙이면 별/알파 +5% · 개체 최대 +20%';
     document.body.appendChild(d);
   }
   function start() {
