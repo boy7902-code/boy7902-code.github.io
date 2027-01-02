@@ -8,6 +8,22 @@
   if (!on) return;
 
   var DEMO = /[?&]demo=1\b/.test(location.search) ? { '25': 4, '26': 3, '1': 2, '4': 4, '7': 3, '133': 2, '92': 4, '459': 3 } : null;
+
+  var MODE = (function () {
+    var m = /[?&]badge=(step|pips)\b/.exec(location.search);
+    return m ? m[1] : 'step';
+  })();
+  function badgeMarkup(level) {
+    if (!level) return '';
+    var maxed = level >= CORE.MAX_MERGE;
+    if (MODE === 'pips') {
+      var dots = '';
+      for (var i = 0; i < Math.min(level, CORE.MAX_MERGE); i++) dots += '<i></i>';
+      return '<span class="mp-badge mp-pips' + (maxed ? ' max' : '') + '">' + dots + (maxed ? '<b>★</b>' : '') + '</span>';
+    }
+    var label = maxed ? '3단계 ★' : level + '단계';
+    return '<span class="mp-badge' + (maxed ? ' max' : '') + '">' + label + '</span>';
+  }
   function times() {
     if (DEMO) return DEMO;
     try {
@@ -18,15 +34,17 @@
   }
   function badgeText(id) {
     var t = times()[String(id)];
-    var lv = CORE.mergeLevel(t);
-    if (!lv) return '';
-    var pct = Math.round(CORE.totalBonus(t, 4) * 100);
-    return CORE.isMaxed(t) ? '+' + pct + '% ★' : '+' + pct + '%';
+    return badgeMarkup(CORE.mergeLevel(t));
   }
   var CSS = '.mp-badge{position:absolute;top:2px;right:2px;z-index:5;background:#2f7d3a;color:#fff;font-size:9px;font-weight:900;padding:1px 4px;border-radius:6px;line-height:1.25;box-shadow:0 1px 2px rgba(0,0,0,.25)}'
     + '.mp-badge.max{background:#c99a1e}'
     + '.mp-legend{position:fixed;right:10px;bottom:10px;z-index:9999;background:rgba(35,32,28,.86);color:#fff;font-size:11px;padding:6px 9px;border-radius:10px;max-width:210px;line-height:1.35}'
-    + '.mp-badge-wrap{position:relative}';
+    + '.mp-badge-wrap{position:relative}'
+    + '.mp-badge.mp-pips{display:inline-flex;gap:2px;align-items:center;background:#eaf4ee;border:1px solid #b9dcc6;padding:2px 4px}'
+    + '.mp-badge.mp-pips i{width:5px;height:5px;border-radius:50%;background:#5fa87c;display:block}'
+    + '.mp-badge.mp-pips.max{background:#fbf1d6;border-color:#e3c473}'
+    + '.mp-badge.mp-pips.max i{background:#c99a1e}'
+    + '.mp-badge.mp-pips b{font-size:9px;color:#c99a1e;line-height:1}';
   function style() {
     if (document.getElementById('mp-style')) return;
     var el = document.createElement('style');
@@ -45,10 +63,9 @@
       if (!txt) continue;
       var host = el.querySelector('.dex-img-frame') || el;
       if (getComputedStyle(host).position === 'static') { host.classList.add('mp-badge-wrap'); host.style.position = 'relative'; }
-      var b = document.createElement('span');
-      b.className = 'mp-badge' + (txt.indexOf('★') >= 0 ? ' max' : '');
-      b.textContent = txt;
-      host.appendChild(b);
+      var wrap = document.createElement('span');
+      wrap.innerHTML = txt;
+      host.appendChild(wrap.firstElementChild);
     }
   }
   function legend() {
@@ -71,7 +88,7 @@
   function loadStone() {
     if (document.querySelector('script[data-msp]')) return;
     var s = document.createElement('script');
-    s.src = '/merge-stone-proto.js?v=20270102-1';
+    s.src = '/merge-stone-proto.js?v=20270102-2';
     s.setAttribute('data-msp', '1');
     document.head.appendChild(s);
   }
