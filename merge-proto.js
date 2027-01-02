@@ -76,7 +76,8 @@
     for (var i = 0; i < cards.length; i++) {
       var el = cards[i];
       var id = el.getAttribute('data-dexid') || el.getAttribute('data-id');
-      if (!id) continue;
+      if (!id || !/^\d+$/.test(id)) continue;
+      try {
       if (MODE === 'shield') {
         var stale = el.querySelectorAll('.mp-badge:not(.mp-shield)');
         for (var k = 0; k < stale.length; k++) stale[k].remove();
@@ -89,6 +90,7 @@
       var wrap = document.createElement('span');
       wrap.innerHTML = txt;
       host.appendChild(wrap.firstElementChild);
+      } catch (e) {}
     }
   }
   function legend() {
